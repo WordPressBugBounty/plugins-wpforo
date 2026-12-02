@@ -2,6 +2,8 @@
 
 namespace wpforo\admin\listtables;
 
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 use WP_List_Table;
 
 require_once( ABSPATH . 'wp-admin/includes/template.php' );

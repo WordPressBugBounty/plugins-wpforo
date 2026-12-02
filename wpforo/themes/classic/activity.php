@@ -76,11 +76,11 @@ $has_more      = ( $paged * $items_per_page ) < $items_count;
 						}
 					}
 					?>
-					<div class="wpf-timeline-item wpf-timeline-<?php echo esc_attr( $activity['type'] ) ?>" data-activity-id="<?php echo esc_attr( $activity['id'] ) ?>" style="--delay: <?php echo $index * 0.03 ?>s">
+					<div class="wpf-timeline-item wpf-timeline-<?php echo esc_attr( $activity['type'] ) ?>" data-activity-id="<?php echo esc_attr( $activity['id'] ) ?>" style="--delay: <?php echo esc_attr( $index * 0.03 ) ?>s">
 						<!-- Left Side: User Info -->
 						<div class="wpf-timeline-left">
 							<?php if( WPF()->usergroup->can( 'va' ) && wpforo_setting( 'profiles', 'avatars' ) ) : ?>
-								<div class="wpf-timeline-avatar"><?php echo wpforo_user_avatar( $member, 40 ) ?></div>
+								<div class="wpf-timeline-avatar"><?php echo wpforo_user_avatar( $member, 40 ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Avatar <img> markup returned by WPF()->member->get_avatar(). ?></div>
 							<?php endif; ?>
 							<div class="wpf-timeline-user"><?php wpforo_member_link( $member ) ?></div>
                             <div class="wpf-timeline-date" style="margin-right: -51px; color: #8a969a;"><?php wpforo_date( $activity['date'], 'ago' ) ?> <span class="wpf-timeline-date-stick">&nbsp</span></div>
@@ -88,7 +88,7 @@ $has_more      = ( $paged * $items_per_page ) < $items_count;
 
 						<!-- Center: Icon Node -->
 						<div class="wpf-timeline-node">
-							<div class="wpf-timeline-icon"><?php echo $icon ?></div>
+							<div class="wpf-timeline-icon"><?php echo $icon // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icon markup registered with the activity type. ?></div>
 						</div>
 
 						<!-- Right Side: Activity Content -->
@@ -104,7 +104,7 @@ $has_more      = ( $paged * $items_per_page ) < $items_count;
 									<div class="wpf-timeline-date"><?php wpforo_date( $activity['date'], 'ago' ) ?></div>
 									<div class="wpf-timeline-user"><?php wpforo_member_link( $member ) ?></div>
 								</div>
-								<div class="wpf-timeline-activity"><?php echo $info_html ?></div>
+								<div class="wpf-timeline-activity"><?php echo $info_html // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup returned by a wpForo template helper. ?></div>
 								<?php if( $show_excerpt && $excerpt ) : ?>
 									<div class="wpf-timeline-excerpt"><?php echo esc_html( $excerpt ) ?></div>
 								<?php endif; ?>

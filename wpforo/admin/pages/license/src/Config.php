@@ -67,7 +67,8 @@ class Config {
     }
     
     public function get_manifest_public_key(): string {
-        // @TODO Replace with your production public key before release.
+        // Ed25519 public key (hex) of the store's signing key. The store signs every addon manifest with it; a
+        // manifest without a signature (copies from before April 2026) is accepted only for a licensed copy
         return '008aed68f1caf91cce7fbf679091879091c8f8c660cd3a64107c9db11d2f62af';
     }
     
@@ -95,10 +96,10 @@ class Config {
     }
     
     public function get_proxy_checkout_loading_url(): string {
-        return $this->proxy_server_url . '/checkout-loading.html';
+        return untrailingslashit( $this->get_proxy_server_url() ) . '/checkout-loading.html';
     }
     
     public function get_proxy_checkout_base_url(): string {
-        return $this->proxy_server_url . '/pay/index.php';
+        return untrailingslashit( $this->get_proxy_server_url() ) . '/pay/index.php';
     }
 }

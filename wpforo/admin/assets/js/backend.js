@@ -15,6 +15,7 @@ jQuery(document).ready(function ($) {
 		$.ajax({
 			type: 'POST', url: ajaxurl, data: {
 				backend: 1, action: 'wpforo_dissmiss_recaptcha_note',
+				_wpfnonce: (typeof wpforo !== 'undefined' && wpforo.nonces) ? wpforo.nonces.wpforo_dissmiss_recaptcha_note : '',
 			},
 		}).done(function (response) {
 			if (parseInt(response)) {

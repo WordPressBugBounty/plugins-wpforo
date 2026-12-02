@@ -2,6 +2,8 @@
 
 namespace wpforo\admin\listtables;
 
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 use WP_List_Table;
 
 require_once( ABSPATH . 'wp-admin/includes/template.php' );
@@ -201,6 +203,7 @@ class Phrases extends WP_List_Table {
      * @uses $this->set_pagination_args()
      **************************************************************************/
     function prepare_items() {
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
         /**
          * First, lets decide how many records per page to show
          */
@@ -254,10 +257,11 @@ class Phrases extends WP_List_Table {
                                             'per_page'    => $per_page,                     //WE have to determine how many items to show on a page
                                             'total_pages' => ceil( $items_count / $per_page ),   //WE have to calculate the total number of pages
                                     ] );
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     public function get_filter_by_langid_var() {
-        $filter_by_langid = wpfval( $_REQUEST, 'filter_by_langid' );
+        $filter_by_langid = wpfval( $_REQUEST, 'filter_by_langid' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
         if( ! is_null( $filter_by_langid ) && $filter_by_langid !== '-1' ) {
             $langid = $filter_by_langid;
         } else {
@@ -268,7 +272,7 @@ class Phrases extends WP_List_Table {
     }
 
     public function get_filter_by_package_var() {
-        $filter_by_package = wpfval( $_REQUEST, 'filter_by_package' );
+        $filter_by_package = wpfval( $_REQUEST, 'filter_by_package' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
         if( ! is_null( $filter_by_package ) && $filter_by_package !== '-1' ) {
             $package = $filter_by_package;
         } else {
@@ -281,7 +285,7 @@ class Phrases extends WP_List_Table {
     public function packages_dropdown() { ?>
         <label>
             <select name="filter_by_package">
-                <option value="-1">-- <?php _e( 'filter by package', 'wpforo' ) ?> --</option>
+                <option value="-1">-- <?php esc_html_e( 'filter by package', 'wpforo' ) ?> --</option>
                 <?php
                 if( $packages = WPF()->phrase->get_distinct_packages() ) {
                     $selected = $this->get_filter_by_package_var();

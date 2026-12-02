@@ -60,7 +60,7 @@ $posts  = WPF()->current_object['posts'];
                         <?php if( ! $is_tag && isset( $post['matches'] ) && $post['matches'] ): ?>
                             <div class="wpf-sr-meta-item wpf-sr-relevance">
                                 <i class="fas fa-bullseye"></i>
-                                <span><?php echo ceil( $post['matches'] ) ?> <?php wpforo_phrase( 'relevance' ) ?></span>
+                                <span><?php echo esc_html( ceil( $post['matches'] ) ) ?> <?php wpforo_phrase( 'relevance' ) ?></span>
                             </div>
                         <?php endif; ?>
                     </div>
@@ -68,7 +68,7 @@ $posts  = WPF()->current_object['posts'];
                     <!-- Result Body: Snippet or Tags -->
                     <?php if( ! $is_tag ): ?>
                         <div class="wpf-sr-body">
-                            <?php echo wpforo_sanitize_search_body( $post['body'], $args['needle'], $post ); ?>
+                            <?php echo wpforo_sanitize_search_body( $post['body'], $args['needle'], $post ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Search excerpt built in wpforo_sanitize_search_body(), which strips tags before adding highlight markup. ?>
                         </div>
                     <?php else: ?>
                         <div class="wpf-sr-tags">

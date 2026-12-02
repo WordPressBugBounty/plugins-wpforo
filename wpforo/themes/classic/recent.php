@@ -121,7 +121,7 @@ if( $type === 'topics' ) {
 					break;
 				}
 				?>
-				<?php echo apply_filters( 'wpforo_recent_posts_page_title', $page_title, $args, $view ); ?>
+				<?php echo wp_kses_post( apply_filters( 'wpforo_recent_posts_page_title', $page_title, $args, $view ) ); ?>
             </h1>
             <div class="wpforo-feed" style="float: none;">
 				<?php if( wpforo_setting( 'rss', 'feed' ) ): ?>
@@ -146,35 +146,35 @@ if( $type === 'topics' ) {
             <div class="wpf-head-buttons">
                 <div class="wpf-head-filter">
                     <select onchange="window.location.assign(this.value)">
-                        <option value="?view=<?php echo $prefix_query ?>" <?php wpfo_check( $view, 'recent', 'selected' ) ?>>
+                        <option value="?view=<?php echo esc_attr( $prefix_query ) ?>" <?php wpfo_check( $view, 'recent', 'selected' ) ?>>
 							<?php wpforo_phrase( 'Recent Posts' ) ?>
                         </option>
-                        <option value="?view=unread<?php echo $prefix_query ?>" <?php wpfo_check( $view, 'unread', 'selected' ) ?>>
+                        <option value="?view=unread<?php echo esc_attr( $prefix_query ) ?>" <?php wpfo_check( $view, 'unread', 'selected' ) ?>>
 							<?php wpforo_phrase( 'Unread Posts' ) ?>
                         </option>
-                        <option value="?view=no-replies<?php echo $prefix_query ?>" <?php wpfo_check( $view, 'no-replies', 'selected' ) ?>>
+                        <option value="?view=no-replies<?php echo esc_attr( $prefix_query ) ?>" <?php wpfo_check( $view, 'no-replies', 'selected' ) ?>>
 							<?php wpforo_phrase( 'Not Replied Topics' ) ?>
                         </option>
-                        <option value="?view=solved<?php echo $prefix_query ?>" <?php wpfo_check( $view, 'solved', 'selected' ) ?>>
+                        <option value="?view=solved<?php echo esc_attr( $prefix_query ) ?>" <?php wpfo_check( $view, 'solved', 'selected' ) ?>>
 							<?php wpforo_phrase( 'Solved Topics' ) ?>
                         </option>
-                        <option value="?view=unsolved<?php echo $prefix_query ?>" <?php wpfo_check( $view, 'unsolved', 'selected' ) ?>>
+                        <option value="?view=unsolved<?php echo esc_attr( $prefix_query ) ?>" <?php wpfo_check( $view, 'unsolved', 'selected' ) ?>>
 							<?php wpforo_phrase( 'Unsolved Topics' ) ?>
                         </option>
-                        <option value="?view=closed<?php echo $prefix_query ?>" <?php wpfo_check( $view, 'closed', 'selected' ) ?>>
+                        <option value="?view=closed<?php echo esc_attr( $prefix_query ) ?>" <?php wpfo_check( $view, 'closed', 'selected' ) ?>>
 							<?php wpforo_phrase( 'Closed Topics' ) ?>
                         </option>
-                        <option value="?view=opened<?php echo $prefix_query ?>" <?php wpfo_check( $view, 'opened', 'selected' ) ?>>
+                        <option value="?view=opened<?php echo esc_attr( $prefix_query ) ?>" <?php wpfo_check( $view, 'opened', 'selected' ) ?>>
 							<?php wpforo_phrase( 'Open Topics' ) ?>
                         </option>
-                        <option value="?view=sticky<?php echo $prefix_query ?>" <?php wpfo_check( $view, 'sticky', 'selected' ) ?>>
+                        <option value="?view=sticky<?php echo esc_attr( $prefix_query ) ?>" <?php wpfo_check( $view, 'sticky', 'selected' ) ?>>
 							<?php wpforo_phrase( 'Sticky Topics' ) ?>
                         </option>
 						<?php if( wpforo_current_user_is( 'admin' ) || wpforo_current_user_is( 'moderator' ) ): ?>
-                            <option value="?view=private<?php echo $prefix_query ?>" <?php wpfo_check( $view, 'private', 'selected' ) ?>>
+                            <option value="?view=private<?php echo esc_attr( $prefix_query ) ?>" <?php wpfo_check( $view, 'private', 'selected' ) ?>>
 								<?php wpforo_phrase( 'Private Topics' ) ?>
                             </option>
-                            <option value="?view=unapproved<?php echo $prefix_query ?>" <?php wpfo_check( $view, 'unapproved', 'selected' ) ?>>
+                            <option value="?view=unapproved<?php echo esc_attr( $prefix_query ) ?>" <?php wpfo_check( $view, 'unapproved', 'selected' ) ?>>
 								<?php wpforo_phrase( 'Unapproved Posts' ) ?>
                             </option>
 						<?php endif; ?>
@@ -224,7 +224,7 @@ if( $type === 'topics' ) {
                         <tr class="wpf-ttr <?php wpforo_unread( $topic['topicid'], 'topic' ); ?>">
                             <td class="wpf-spost-avatar">
 								<?php if( WPF()->usergroup->can( 'va' ) && wpforo_setting( 'profiles', 'avatars' ) ): ?>
-									<?php echo wpforo_user_avatar( $member, 30 ) ?>
+									<?php echo wpforo_user_avatar( $member, 30 ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Avatar <img> markup returned by WPF()->member->get_avatar(). ?>
 								<?php endif; ?>
                             </td>
                             <td class="wpf-spost-title">
@@ -234,7 +234,7 @@ if( $type === 'topics' ) {
 										$last_post['created']
 									); ?></p>
                             </td>
-                            <td class="wpf-spost-forum"><a href="<?php echo $forum['url'] ?>"><?php echo esc_html( $forum['title'] ); ?></a></td>
+                            <td class="wpf-spost-forum"><a href="<?php echo esc_url( $forum['url'] ) ?>"><?php echo esc_html( $forum['title'] ); ?></a></td>
                         </tr>
 						<?php if( ! empty( $posts ) && is_array( $posts ) ) : ?>
                             <tr class="wpf-ptr">
@@ -250,7 +250,7 @@ if( $type === 'topics' ) {
 													                                                                   wpforo_text( $post['body'], 100, false )
 												                                                                   ) ?>"><?php echo( ( $post_body = esc_html(
 														wpforo_text( $post['body'], wpforo_setting( 'topics', 'layout_extended_intro_posts_length' ), false )
-													) ) ? $post_body : esc_html( $post['title'] ) ) ?></a>
+													) ) ? esc_html( $post_body ) : esc_html( $post['title'] ) ) ?></a>
                                                 <div class="wpf-spost-topic-recent-posts"><?php wpforo_date( $post['created'] ); ?>&nbsp; <?php wpforo_member_link( $poster, 'by %s', 5 ); ?> </div>
                                                 <br class="wpf-clear">
                                             </li>
@@ -294,7 +294,7 @@ if( $type === 'topics' ) {
                         <tr class="wpf-ttr <?php wpforo_unread( $post['topicid'], 'post', true, $post['postid'] ); ?>">
                             <td class="wpf-spost-avatar">
 								<?php if( WPF()->usergroup->can( 'va' ) && wpforo_setting( 'profiles', 'avatars' ) ): ?>
-									<?php echo wpforo_user_avatar( $member, 40 ) ?>
+									<?php echo wpforo_user_avatar( $member, 40 ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Avatar <img> markup returned by WPF()->member->get_avatar(). ?>
 								<?php endif; ?>
                             </td>
                             <td class="wpf-spost-title">
@@ -302,7 +302,7 @@ if( $type === 'topics' ) {
                                    title="<?php wpforo_phrase( 'View entire post' ) ?>"><?php echo esc_html( $title ) ?> &nbsp;<i class="fas fa-chevron-right" style="font-size:11px;"></i></a>
                                 <p style="font-size:12px"><?php wpforo_member_link( $member, 'by' ); ?>, <?php wpforo_date( $post['created'] ); ?></p>
                             </td>
-                            <td class="wpf-spost-forum"><a href="<?php echo $forum['url'] ?>"><?php echo esc_html( $forum['title'] ); ?></a></td>
+                            <td class="wpf-spost-forum"><a href="<?php echo esc_url( $forum['url'] ) ?>"><?php echo esc_html( $forum['title'] ); ?></a></td>
                         </tr>
 						<?php if( apply_filters( 'wpforo_recent_posts_intro', true, $post ) ): ?>
                             <tr class="wpf-ptr">
@@ -310,7 +310,7 @@ if( $type === 'topics' ) {
                                 <td colspan="2" class="wpf-stext">
 									<?php
 									$body = wpforo_content_filter( $body, $post );
-									$body = preg_replace( '#\[attach][^\[\]]*\[/attach]#i', '', strip_tags( $body ) );
+									$body = preg_replace( '#\[attach][^\[\]]*\[/attach]#i', '', wp_strip_all_tags( $body ) );
 									wpforo_text( $body, 200 );
 									?>
                                 </td>

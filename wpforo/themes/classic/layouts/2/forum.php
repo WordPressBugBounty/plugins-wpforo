@@ -15,7 +15,7 @@ if( ! defined( 'ABSPATH' ) ) exit;
 
 <div class="wpfl-2 wpforo-section">
     <div class="wpforo-category">
-        <div class="cat-title" title="<?php echo esc_attr( strip_tags( $cat['description'] ) ); ?>"><?php echo esc_html( $cat['title'] ); ?></div>
+        <div class="cat-title" title="<?php echo esc_attr( wp_strip_all_tags( $cat['description'] ) ); ?>"><?php echo esc_html( $cat['title'] ); ?></div>
         <div class="cat-lastpostinfo"><?php wpforo_phrase( 'Last Post Info' ); ?></div>
         <br class="wpf-clear"/>
     </div><!-- wpforo-category -->
@@ -42,9 +42,9 @@ if( ! defined( 'ABSPATH' ) ) exit;
                     <div class="wpforo-forum-description"><?php echo wp_kses_post( $forum['description'] ) ?></div>
 					<?php $counts = wpforo_forum( $forum['forumid'], 'counts' ); ?>
                     <span class="wpforo-forum-stat">
-		            	<?php wpforo_phrase( 'Topics' ) ?>: <?php echo wpforo_print_number( $counts['topics'] ) ?> &nbsp;<span class="wpfcl-1">|</span>&nbsp; <?php wpforo_phrase(
+		            	<?php wpforo_phrase( 'Topics' ) ?>: <?php echo esc_html( wpforo_print_number( $counts['topics'] ) ) ?> &nbsp;<span class="wpfcl-1">|</span>&nbsp; <?php wpforo_phrase(
 							'Posts'
-						); ?>: <?php echo wpforo_print_number( $counts['posts'] ) ?>
+						); ?>: <?php echo esc_html( wpforo_print_number( $counts['posts'] ) ) ?>
 		        	</span>
 					
 					<?php $sub_forums = WPF()->forum->get_forums( [ "parentid" => $forum['forumid'], "type" => 'forum' ] ); ?>

@@ -65,7 +65,7 @@ class Template {
             add_action( 'wp_footer', [ $this, 'add_footer_html' ], 999999 );
 
             add_action( 'wpforo_profile_head_right', function( $user ) {
-                echo $this->change_cover_button( $user );
+                echo $this->change_cover_button( $user ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
             } );
 
             //ajax actions hooks
@@ -257,7 +257,7 @@ class Template {
                             return (bool) WPF()->ram_cache->get( 'USER_LOGIN_REFERER' );
                         },
                         'callback_for_page'          => function() {
-                            echo $this->cantlogin_page();
+                            echo $this->cantlogin_page(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
                         },
                         'callback_for_can_view_menu' => '__return_false',
                         'add_in_member_menu'         => 0,
@@ -296,7 +296,7 @@ class Template {
                             } else {
                                 printf(
                                         '<p class="wpf-p-error">%1$s</p>',
-                                        wpforo_phrase( 'You should have minimum number of approved posts to be able edit your profile information', false )
+                                        esc_html( wpforo_phrase( 'You should have minimum number of approved posts to be able edit your profile information', false ) )
                                 );
                             }
                         },
@@ -339,7 +339,7 @@ class Template {
                         'is_default'        => 1,
                         'callback_for_page' => function() {
                             echo '<div class="wpf-add-topic-wrap">';
-                            printf( '<h2 class="wpf-add-topic-title">%1$s</h2>', wpforo_phrase( 'Add New Topic', false ) );
+                            printf( '<h2 class="wpf-add-topic-title">%1$s</h2>', esc_html( wpforo_phrase( 'Add New Topic', false ) ) );
                             $forumid = (int) wpfval( WPF()->current_object['qvars'], 0 );
                             $this->portable_topic_form( $forumid );
                             echo '</div>';
@@ -637,12 +637,12 @@ class Template {
         if( $template = $this->get_template( $template ) ) {
             if( $template['type'] === 'callback' && is_callable( $template['callback_for_page'] ) ) { ?>
                 <?php if( $template['key'] === 'add-topic' ): ?>
-                    <?php echo call_user_func( $template['callback_for_page'], $template ); ?>
+                    <?php echo call_user_func( $template['callback_for_page'], $template ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Page HTML returned by the registered template callback. ?>
                 <?php else: ?>
                     <div class="wpforo-profile-content <?php echo esc_attr( 'wpf-pt-' . wpfval( WPF()->current_object, 'template' ) ) ?>">
                         <div class="wpf-profile-section wpf-mi-section">
                             <div class="wpf-profile-body">
-                                <?php echo call_user_func( $template['callback_for_page'], $template ); ?>
+                                <?php echo call_user_func( $template['callback_for_page'], $template ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Page HTML returned by the registered template callback. ?>
                             </div>
                         </div>
                     </div>
@@ -651,7 +651,7 @@ class Template {
             } elseif( $template['type'] === 'html' && is_string( $template['value'] ) && $template['value'] ) { ?>
                 <div class="wpforo-profile-content <?php echo esc_attr( 'wpf-pt-' . wpfval( WPF()->current_object, 'template' ) ) ?>">
                     <div class="wpf-profile-section wpf-mi-section">
-                        <?php echo wpautop( do_shortcode( wpforo_apply_ucf_shortcode( $template['value'] ) ) ); ?>
+                        <?php echo wpautop( do_shortcode( wpforo_apply_ucf_shortcode( $template['value'] ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Shortcode output of a custom profile template. ?>
                     </div>
                 </div>
                 <?php
@@ -685,8 +685,8 @@ class Template {
                             '<a class="wpf-profile-menu %1$s" href="%2$s">%3$s <span class="wpf-profile-menu-label">%4$s</span></a>',
                             WPF()->current_object['template'] === $key ? 'wpforo-active' : '',
                             esc_url( $this->get_url( $template, WPF()->current_object['user'], WPF()->member->get_profile_url( WPF()->current_object['user'], $key ) ) ),
-                            $template['ico'],
-                            wpforo_phrase( $template['title'], false )
+                            $template['ico'], // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icon markup registered with the profile template.
+                            esc_html( wpforo_phrase( $template['title'], false ) )
                     );
                 }
             }
@@ -700,12 +700,12 @@ class Template {
                     if( $template['add_in_member_buttons'] && $this->can_view_template( $template, $member ) ) {
                         printf(
                                 '<a class="wpf-member-profile-button" title="%1$s" href="%2$s" %3$s>%4$s</a>',
-                                wpforo_phrase( $template['title'], false ),
+                                esc_attr( wpforo_phrase( $template['title'], false ) ),
                                 esc_url( $this->get_url( $template, $member, WPF()->member->get_profile_url( $member, $template['key'] ) ) ),
-                                ( ( $button_attrs = wpfval( $template, 'button_attrs' ) ) ? implode( ' ', array_map( function( $attr, $attrval ) use ( $called_from ) {
-                                    return sprintf( '%1$s="%2$s"', $attr, ( is_callable( $attrval ) ? call_user_func( $attrval, $called_from ) : $attrval ) );
+                                ( ( $button_attrs = wpfval( $template, 'button_attrs' ) ) ? implode( ' ', array_map( function( $attr, $attrval ) use ( $called_from ) { // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Attribute list built in the callback with esc_attr().
+                                    return sprintf( '%1$s="%2$s"', esc_attr( $attr ), esc_attr( is_callable( $attrval ) ? call_user_func( $attrval, $called_from ) : $attrval ) );
                                 }, array_keys( $button_attrs ), $button_attrs ) ) : '' ),
-                                $template['ico']
+                                $template['ico'] // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icon markup registered with the profile template.
                         );
                     }
                 }
@@ -749,7 +749,7 @@ class Template {
     public function show_msg( $msg ) {
         ?>
         <div class="wpfbg-7 wpf-page-message-wrap">
-        <div class="wpf-page-message-text"><?php echo $msg ?></div></div><?php
+        <div class="wpf-page-message-text"><?php echo wp_kses_post( $msg ) ?></div></div><?php
     }
 
     /**
@@ -846,7 +846,7 @@ class Template {
             $menu = wp_nav_menu( $defaults );
             // Remove whitespace between menu items to prevent gaps with inline-block display
             $menu = preg_replace( '/>\s+</', '><', $menu );
-            echo $menu;
+            echo $menu; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Menu markup generated by wp_nav_menu().
         }
     }
 
@@ -876,9 +876,9 @@ class Template {
     }
 
     function add_tinymce_translations( $mce_translation ) {
-        $mce_translation['Insert link']            = __( 'Insert link' );
-        $mce_translation['Link Text']              = __( 'Link Text' );
-        $mce_translation['Open link in a new tab'] = __( 'Open link in a new tab' );
+        $mce_translation['Insert link']            = __( 'Insert link', 'wpforo' );
+        $mce_translation['Link Text']              = __( 'Link Text', 'wpforo' );
+        $mce_translation['Open link in a new tab'] = __( 'Open link in a new tab', 'wpforo' );
         $mce_translation['Insert Spoiler']         = __( 'Insert Spoiler', 'wpforo' );
         $mce_translation['Spoiler']                = __( 'Spoiler', 'wpforo' );
 
@@ -890,7 +890,7 @@ class Template {
             <div class="wpf-default-attachment">
                 <label for="wpf_file"><?php wpforo_phrase( 'Attach file:' ) ?> </label> <input id="wpf_file" type="file" name="attachfile"/>
                 <p><?php wpforo_phrase( 'Maximum allowed file size is' );
-                    echo ' ' . wpforo_print_size( wpforo_setting( 'posting', 'max_upload_size' ) ); ?></p>
+                    echo ' ' . esc_html( wpforo_print_size( wpforo_setting( 'posting', 'max_upload_size' ) ) ); ?></p>
                 <div class="wpf-clear"></div>
             </div>
             <?php
@@ -909,11 +909,11 @@ class Template {
         ?>
         <div class="wpf-topic-form-extra-wrap">
             <div class="wpf-topic-forum-field" style="padding: 0 10px 15px; text-align: center; margin: 0 auto 10px;">
-                <label for="wpf-choose-forum-<?php echo $uniqid ?>" class="wpf-choose-forum" style="font-size: 15px; padding-bottom: 5px; display: block;">
+                <label for="wpf-choose-forum-<?php echo esc_attr( $uniqid ) ?>" class="wpf-choose-forum" style="font-size: 15px; padding-bottom: 5px; display: block;">
                     <?php wpforo_phrase( 'Select Forum' ) ?>
                 </label>
                 <div class="wpf-topic-forum-wrap" style="width: 70%; margin: 0 auto; padding-bottom: 15px; min-width: 222px; border-bottom: 1px dashed #cccccc;">
-                    <select id="wpf-choose-forum-<?php echo $uniqid ?>" class="wpf-topic-form-forumid" style="width: 100%; max-width: 100%;">
+                    <select id="wpf-choose-forum-<?php echo esc_attr( $uniqid ) ?>" class="wpf-topic-form-forumid" style="width: 100%; max-width: 100%;">
                         <option class="wpf-topic-form-no-selected-forum" value="0">-- <?php wpforo_phrase( 'No forum selected' ); ?> --</option>
                         <?php WPF()->forum->tree( 'select_box', false, (array) $forumid, true, [], $parent_forumid ); ?>
                     </select>
@@ -938,14 +938,14 @@ class Template {
         WPF()->form->current['varname'] = 'thread';
         ?>
         <div class="wpf-form-wrapper wpf-topic-create" data-suggestion="<?php echo( apply_filters( 'wpforo_topic_suggestion', true ) ? 'true' : 'false' ) ?>">
-            <form enctype="multipart/form-data" method="POST" class="wpforoeditor" data-bodyminlength="<?php echo wpforo_setting( 'posting', 'topic_body_min_length' ) ?>"
-                  data-bodymaxlength="<?php echo wpforo_setting( 'posting', 'topic_body_max_length' ) ?>">
+            <form enctype="multipart/form-data" method="POST" class="wpforoeditor" data-bodyminlength="<?php echo esc_attr( wpforo_setting( 'posting', 'topic_body_min_length' ) ) ?>"
+                  data-bodymaxlength="<?php echo esc_attr( wpforo_setting( 'posting', 'topic_body_max_length' ) ) ?>">
                 <?php wp_nonce_field( 'wpforo_verify_form', '_wpfnonce' ); ?>
                 <input type="hidden" name="wpfaction" value="<?php echo ! $values ? 'topic_add' : 'topic_edit' ?>">
-                <input type="hidden" name="thread[forumid]" value="<?php echo $forumid ?>">
+                <input type="hidden" name="thread[forumid]" value="<?php echo esc_attr( $forumid ) ?>">
                 <?php if( $values ) : ?>
-                    <input type="hidden" name="thread[topicid]" value="<?php echo wpforo_bigintval( wpfval( $values, 'topicid' ) ) ?>">
-                    <input type="hidden" name="thread[postid]" value="<?php echo wpforo_bigintval( wpfval( $values, 'postid' ) ) ?>">
+                    <input type="hidden" name="thread[topicid]" value="<?php echo esc_attr( wpforo_bigintval( wpfval( $values, 'topicid' ) ) ) ?>">
+                    <input type="hidden" name="thread[postid]" value="<?php echo esc_attr( wpforo_bigintval( wpfval( $values, 'postid' ) ) ) ?>">
                 <?php endif ?>
 
                 <div class="wpf-topic-form-wrap">
@@ -955,9 +955,9 @@ class Template {
                         <div class="wpf-main-fields">
                             <?php if( ! $values ) : ?>
                                 <?php if( WPF()->perm->forum_can( 's', $forumid ) ) : ?>
-                                    <input id="wpf_t_sticky_<?php echo $uniqid ?>" name="thread[type]" type="checkbox" value="1">&nbsp;&nbsp;
+                                    <input id="wpf_t_sticky_<?php echo esc_attr( $uniqid ) ?>" name="thread[type]" type="checkbox" value="1">&nbsp;&nbsp;
                                     <i class="fas fa-exclamation wpfsx"></i>&nbsp;&nbsp;
-                                    <label for="wpf_t_sticky_<?php echo $uniqid ?>" style="padding-bottom:2px; cursor: pointer;"><?php wpforo_phrase( 'Set Topic Sticky' ); ?>&nbsp;</label>
+                                    <label for="wpf_t_sticky_<?php echo esc_attr( $uniqid ) ?>" style="padding-bottom:2px; cursor: pointer;"><?php wpforo_phrase( 'Set Topic Sticky' ); ?>&nbsp;</label>
                                     <span class="wpfbs">&nbsp;&nbsp;|&nbsp;&nbsp;</span>
                                 <?php endif; ?>
                                 <?php
@@ -970,9 +970,9 @@ class Template {
                                     <i class="fas fa-lock wpfsx wpfcl-5"></i>&nbsp;&nbsp;
                                     <span style="padding-bottom:2px;" title="<?php wpforo_phrase( 'Only Admins and Moderators can see your private topics.' ); ?>"><?php wpforo_phrase( 'This topic will be private' ); ?></span>
                                 <?php elseif( WPF()->perm->forum_can( 'p', $forumid ) || WPF()->perm->forum_can( 'op', $forumid ) ) : ?>
-                                    <input id="wpf_t_private_<?php echo $uniqid ?>" name="thread[private]" type="checkbox" value="1">&nbsp;&nbsp;
+                                    <input id="wpf_t_private_<?php echo esc_attr( $uniqid ) ?>" name="thread[private]" type="checkbox" value="1">&nbsp;&nbsp;
                                     <i class="fas fa-eye-slash wpfsx"></i>&nbsp;&nbsp;
-                                    <label for="wpf_t_private_<?php echo $uniqid ?>" style="padding-bottom:2px; cursor: pointer;"
+                                    <label for="wpf_t_private_<?php echo esc_attr( $uniqid ) ?>" style="padding-bottom:2px; cursor: pointer;"
                                            title="<?php wpforo_phrase( 'Only Admins and Moderators can see your private topics.' ); ?>"><?php wpforo_phrase( 'Private Topic' ); ?>&nbsp;</label>
                                 <?php endif; ?>
                             <?php endif ?>
@@ -983,14 +983,14 @@ class Template {
                     <?php if( wpforo_is_module_enabled( 'tags' ) && WPF()->perm->forum_can( 'tag', $forumid ) ) : ?>
                         <div class="wpf-topic-tags">
                             <p class="wpf-topic-tags-label">
-                                <label for="wpf_tags_<?php echo $uniqid ?>">
+                                <label for="wpf_tags_<?php echo esc_attr( $uniqid ) ?>">
                                     <i class="fas fa-tag"></i>
                                     <?php $layout == 3 ? wpforo_phrase( 'Question Tags' ) : wpforo_phrase( 'Topic Tags' ) ?>
                                     <span>(<?php wpforo_phrase( 'Separate tags using a comma' ) ?>)</span>
                                 </label>
                             </p>
-                            <input id="wpf_tags_<?php echo $uniqid ?>" class="wpf-tags"
-                                   placeholder="<?php echo sprintf( wpforo_phrase( 'Start typing tags here (maximum %d tags are allowed)...', false ), wpforo_setting( 'tags', 'max_per_topic' ) ) ?>"
+                            <input id="wpf_tags_<?php echo esc_attr( $uniqid ) ?>" class="wpf-tags"
+                                   placeholder="<?php echo sprintf( esc_attr( wpforo_phrase( 'Start typing tags here (maximum %d tags are allowed)...', false ) ), esc_attr( wpforo_setting( 'tags', 'max_per_topic' ) ) ) ?>"
                                    name="thread[tags]" autocomplete="off" value="<?php echo esc_attr( wpfval( $values, 'tags' ) ) ?>" type="text">
                         </div>
                     <?php endif; ?>
@@ -1030,19 +1030,19 @@ class Template {
         $v        = $values;
         if( ! trim( (string) wpfval( $v, 'title' ) ) ) $v['title'] = $topic['title'];
         ?>
-        <div class="wpf-form-wrapper wpfel-<?php echo $layout ?>" <?php echo $style ?>>
+        <div class="wpf-form-wrapper wpfel-<?php echo esc_attr( $layout ) ?>" <?php echo $style // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static attribute string set above. ?>>
             <?php if( ! $values ): ?>
-                <p class="wpf-reply-form-title"><?php echo apply_filters( 'wpforo_reply_form_head', wpforo_phrase( 'Leave a reply', false ), $topic ) ?></p>
+                <p class="wpf-reply-form-title"><?php echo wp_kses_post( apply_filters( 'wpforo_reply_form_head', wpforo_phrase( 'Leave a reply', false ), $topic ) ) ?></p>
             <?php endif ?>
             <div class="wpf-post-create">
                 <form enctype="multipart/form-data" method="POST" class="wpforoeditor <?php echo( ! $values ? 'wpforo-main-form' : '' ) ?>"
-                      data-bodyminlength="<?php echo wpforo_setting( 'posting', 'post_body_min_length' ) ?>" data-bodymaxlength="<?php echo wpforo_setting( 'posting', 'post_body_max_length' ) ?>">
+                      data-bodyminlength="<?php echo esc_attr( wpforo_setting( 'posting', 'post_body_min_length' ) ) ?>" data-bodymaxlength="<?php echo esc_attr( wpforo_setting( 'posting', 'post_body_max_length' ) ) ?>">
                     <?php wp_nonce_field( 'wpforo_verify_form', '_wpfnonce' ); ?>
                     <input type="hidden" name="wpfaction" value="<?php echo ! $values ? 'post_add' : 'post_edit' ?>">
                     <input type="hidden" class="wpf-form-forumid" name="post[forumid]" value="<?php echo intval( $topic['forumid'] ) ?>">
                     <input type="hidden" class="wpf-form-topicid" name="post[topicid]" value="<?php echo intval( $topic['topicid'] ) ?>">
-                    <input type="hidden" class="wpf-form-post-parentid" name="post[parentid]" value="<?php echo $parentid ?>">
-                    <input type="hidden" class="wpf-form-postid" name="post[postid]" value="<?php echo wpforo_bigintval( wpfval( $values, 'postid' ) ) ?>">
+                    <input type="hidden" class="wpf-form-post-parentid" name="post[parentid]" value="<?php echo esc_attr( $parentid ) ?>">
+                    <input type="hidden" class="wpf-form-postid" name="post[postid]" value="<?php echo esc_attr( wpforo_bigintval( wpfval( $values, 'postid' ) ) ) ?>">
                     <?php wpforo_fields( WPF()->post->get_post_fields( $forum, $topic, $v, ! WPF()->current_userid ) ); ?>
                     <div class="wpf-extra-fields">
                         <?php do_action( 'wpforo_reply_form_extra_before', $topic, $values, $forum ) ?>
@@ -1088,31 +1088,31 @@ class Template {
         $submit_value  = ( $layout == 3 ? wpforo_phrase( 'Add a comment', false ) : wpforo_phrase( 'Reply', false ) );
         $uniqid        = uniqid();
         ?>
-        <form enctype="multipart/form-data" method="POST" class="wpforo-post-form" style="display: none;" data-textareaid="<?php echo $textareaid ?>" data-bodyminlength="<?php echo $bodyminlength ?>"
-              data-bodymaxlength="<?php echo $bodymaxlength ?>">
+        <form enctype="multipart/form-data" method="POST" class="wpforo-post-form" style="display: none;" data-textareaid="<?php echo esc_attr( $textareaid ) ?>" data-bodyminlength="<?php echo esc_attr( $bodyminlength ) ?>"
+              data-bodymaxlength="<?php echo esc_attr( $bodymaxlength ) ?>">
             <?php wp_nonce_field( 'wpforo_verify_form', '_wpfnonce' ); ?>
             <input type="hidden" name="wpfaction" value="post_add">
-            <input type="hidden" class="wpf_post_forumid" name="post[forumid]" value="<?php echo wpforo_bigintval( wpfval( WPF()->current_object, 'forumid' ) ) ?>">
-            <input type="hidden" class="wpf_post_topicid" name="post[topicid]" value="<?php echo wpforo_bigintval( wpfval( WPF()->current_object, 'topicid' ) ) ?>">
+            <input type="hidden" class="wpf_post_forumid" name="post[forumid]" value="<?php echo esc_attr( wpforo_bigintval( wpfval( WPF()->current_object, 'forumid' ) ) ) ?>">
+            <input type="hidden" class="wpf_post_topicid" name="post[topicid]" value="<?php echo esc_attr( wpforo_bigintval( wpfval( WPF()->current_object, 'topicid' ) ) ) ?>">
             <input type="hidden" class="wpf_post_parentid" name="post[parentid]" value="0">
             <?php if( ! is_user_logged_in() ): ?>
                 <?php $guest = WPF()->member->get_guest_cookies(); ?>
                 <div class="wpf-post-guest-fields" style="display: table;">
                     <div class="wpf-post-guest-name" style="display: table-row;">
-                        <label for="wpf-name-<?php echo $uniqid ?>" style="padding-left:8px; display: table-cell;"> <?php wpforo_phrase( 'Author Name' ) ?> * </label>
-                        <input id="wpf-name-<?php echo $uniqid ?>" class="wpf_user_name" style="display: table-cell;" type="text" placeholder="<?php esc_attr( wpforo_phrase( 'Your name' ) ) ?>"
+                        <label for="wpf-name-<?php echo esc_attr( $uniqid ) ?>" style="padding-left:8px; display: table-cell;"> <?php wpforo_phrase( 'Author Name' ) ?> * </label>
+                        <input id="wpf-name-<?php echo esc_attr( $uniqid ) ?>" class="wpf_user_name" style="display: table-cell;" type="text" placeholder="<?php esc_attr( wpforo_phrase( 'Your name' ) ) ?>"
                                name="post[name]" value="<?php echo esc_attr( $guest['name'] ) ?>" required>
                     </div>
                     <div class="wpf-post-guest-email" style="display: table-row;">
-                        <label for="wpf-email-<?php echo $uniqid ?>" style="padding-left:8px; display: table-cell;"> <?php wpforo_phrase( 'Author Email' ) ?> * </label>
-                        <input id="wpf-email-<?php echo $uniqid ?>" class="wpf_user_email" style="display: table-cell;" type="text" placeholder="<?php esc_attr( wpforo_phrase( 'Your email' ) ) ?>"
+                        <label for="wpf-email-<?php echo esc_attr( $uniqid ) ?>" style="padding-left:8px; display: table-cell;"> <?php wpforo_phrase( 'Author Email' ) ?> * </label>
+                        <input id="wpf-email-<?php echo esc_attr( $uniqid ) ?>" class="wpf_user_email" style="display: table-cell;" type="text" placeholder="<?php esc_attr( wpforo_phrase( 'Your email' ) ) ?>"
                                name="post[email]" value="<?php echo esc_attr( $guest['email'] ) ?>" required>
                     </div>
                     <div class="wpf-clear"></div>
                 </div>
             <?php endif; ?>
             <div class="wpf_post_form_textarea_wrap" data-textareatype="simple_editor">
-                <label for="<?php echo $textareaid ?>"></label><textarea id="<?php echo $textareaid ?>" required class="wpf_post_body" name="post[body]"
+                <label for="<?php echo esc_attr( $textareaid ) ?>"></label><textarea id="<?php echo esc_attr( $textareaid ) ?>" required class="wpf_post_body" name="post[body]"
                                                                          placeholder="<?php wpforo_phrase( 'Write here . . .' ) ?>"></textarea>
             </div>
             <div class="wpf-extra-fields">
@@ -1122,8 +1122,8 @@ class Template {
             </div>
             <?php do_action( 'wpforo_portable_editor_post_submit_before', $topic, [], $forum ) ?>
             <button type="submit" name="post[save]" class="wpf-button" title="Ctrl+Enter">
-                <?php echo $submit_ico ?>
-                <?php echo $submit_value ?>
+                <?php echo wp_kses_post( $submit_ico ) ?>
+                <?php echo esc_html( $submit_value ) ?>
             </button>
             <button type="reset" class="wpf-button-secondary wpf-button-close-form">
                 <i class="fas fa-times"></i>
@@ -1148,31 +1148,31 @@ class Template {
         $submit_value  = ( $layout == 3 ? wpforo_phrase( 'Add a comment', false ) : wpforo_phrase( 'Reply', false ) );
         $uniqid        = uniqid();
         ?>
-        <form enctype="multipart/form-data" method="POST" class="wpforo-post-form" style="display: none;" data-textareaid="<?php echo $textareaid ?>" data-bodyminlength="<?php echo $bodyminlength ?>"
-              data-bodymaxlength="<?php echo $bodymaxlength ?>">
+        <form enctype="multipart/form-data" method="POST" class="wpforo-post-form" style="display: none;" data-textareaid="<?php echo esc_attr( $textareaid ) ?>" data-bodyminlength="<?php echo esc_attr( $bodyminlength ) ?>"
+              data-bodymaxlength="<?php echo esc_attr( $bodymaxlength ) ?>">
             <?php wp_nonce_field( 'wpforo_verify_form', '_wpfnonce' ); ?>
             <input type="hidden" name="wpfaction" value="post_add">
-            <input type="hidden" class="wpf_post_forumid" name="post[forumid]" value="<?php echo wpforo_bigintval( wpfval( WPF()->current_object, 'forumid' ) ) ?>">
-            <input type="hidden" class="wpf_post_topicid" name="post[topicid]" value="<?php echo $topicid ?>">
+            <input type="hidden" class="wpf_post_forumid" name="post[forumid]" value="<?php echo esc_attr( wpforo_bigintval( wpfval( WPF()->current_object, 'forumid' ) ) ) ?>">
+            <input type="hidden" class="wpf_post_topicid" name="post[topicid]" value="<?php echo esc_attr( $topicid ) ?>">
             <input type="hidden" class="wpf_post_parentid" name="post[parentid]" value="0">
             <?php if( ! is_user_logged_in() ): ?>
                 <?php $guest = WPF()->member->get_guest_cookies(); ?>
                 <div class="wpf-post-guest-fields" style="display: table;">
                     <div class="wpf-post-guest-name" style="display: table-row;">
-                        <label for="wpf-name-<?php echo $uniqid ?>" style="padding-left:8px; display: table-cell;"> <?php wpforo_phrase( 'Author Name' ) ?> * </label>
-                        <input id="wpf-name-<?php echo $uniqid ?>" class="wpf_user_name" style="display: table-cell;" type="text" placeholder="<?php esc_attr( wpforo_phrase( 'Your name' ) ) ?>"
+                        <label for="wpf-name-<?php echo esc_attr( $uniqid ) ?>" style="padding-left:8px; display: table-cell;"> <?php wpforo_phrase( 'Author Name' ) ?> * </label>
+                        <input id="wpf-name-<?php echo esc_attr( $uniqid ) ?>" class="wpf_user_name" style="display: table-cell;" type="text" placeholder="<?php esc_attr( wpforo_phrase( 'Your name' ) ) ?>"
                                name="post[name]" value="<?php echo esc_attr( $guest['name'] ) ?>" required>
                     </div>
                     <div class="wpf-post-guest-email" style="display: table-row;">
-                        <label for="wpf-email-<?php echo $uniqid ?>" style="padding-left:8px; display: table-cell;"> <?php wpforo_phrase( 'Author Email' ) ?> * </label>
-                        <input id="wpf-email-<?php echo $uniqid ?>" class="wpf_user_email" style="display: table-cell;" type="text" placeholder="<?php esc_attr( wpforo_phrase( 'Your email' ) ) ?>"
+                        <label for="wpf-email-<?php echo esc_attr( $uniqid ) ?>" style="padding-left:8px; display: table-cell;"> <?php wpforo_phrase( 'Author Email' ) ?> * </label>
+                        <input id="wpf-email-<?php echo esc_attr( $uniqid ) ?>" class="wpf_user_email" style="display: table-cell;" type="text" placeholder="<?php esc_attr( wpforo_phrase( 'Your email' ) ) ?>"
                                name="post[email]" value="<?php echo esc_attr( $guest['email'] ) ?>" required>
                     </div>
                     <div class="wpf-clear"></div>
                 </div>
             <?php endif; ?>
             <div class="wpf_post_form_textarea_wrap wpf-post-create" data-textareatype="rich_editor">
-                <textarea id="<?php echo $textareaid ?>" class="wpf_post_body" name="post[body]"></textarea>
+                <textarea id="<?php echo esc_attr( $textareaid ) ?>" class="wpf_post_body" name="post[body]"></textarea>
             </div>
             <div class="wpf-extra-fields">
                 <?php do_action( 'wpforo_portable_form_extra_fields_before', $topic, [], $forum ) ?>
@@ -1181,8 +1181,8 @@ class Template {
             </div>
             <?php do_action( 'wpforo_portable_editor_post_submit_before', $topic, [], $forum ) ?>
             <button type="submit" name="post[save]" class="wpf-button" title="Ctrl+Enter">
-                <?php echo $submit_ico ?>
-                <?php echo $submit_value ?>
+                <?php echo wp_kses_post( $submit_ico ) ?>
+                <?php echo esc_html( $submit_value ) ?>
             </button>
             <button type="reset" class="wpf-button-secondary wpf-button-close-form">
                 <i class="fas fa-times"></i>
@@ -1202,10 +1202,10 @@ class Template {
         ?>
         <div class="wpf-tool-tabs">
             <?php foreach( $tabs as $tab ) : $tab = wpforo_parse_args( $tab, $default_tab ); ?>
-                <div id="<?php echo esc_attr( $tab['id'] ) ?>" class="wpf-tool-tab <?php echo $tab['class'];
+                <div id="<?php echo esc_attr( $tab['id'] ) ?>" class="wpf-tool-tab <?php echo esc_attr( $tab['class'] );
                 echo( $tab['active'] ? ' wpf-tt-active' : '' ); ?>">
-                    <i class="<?php echo $tab['icon'] ?>"></i>&nbsp;
-                    <?php echo $tab['title'] ?>
+                    <i class="<?php echo esc_attr( $tab['icon'] ) ?>"></i>&nbsp;
+                    <?php echo esc_html( $tab['title'] ) ?>
                 </div>
             <?php endforeach; ?>
         </div>
@@ -1295,7 +1295,7 @@ class Template {
                                     ?>
                                     <li>
                                         <label title="<?php echo esc_attr( $title ) ?>">
-                                            <input type="checkbox" name="wpforo[posts][]" value="<?php echo $post['postid'] ?>">
+                                            <input type="checkbox" name="wpforo[posts][]" value="<?php echo esc_attr( $post['postid'] ) ?>">
                                             <?php echo esc_html( $value ) ?>
                                         </label>
                                     </li>
@@ -1371,7 +1371,7 @@ class Template {
                                     ?>
                                     <li>
                                         <label title="<?php echo esc_attr( $title ) ?>">
-                                            <input type="checkbox" name="wpforo[posts][]" value="<?php echo $post['postid'] ?>">
+                                            <input type="checkbox" name="wpforo[posts][]" value="<?php echo esc_attr( $post['postid'] ) ?>">
                                             <?php echo esc_html( $value ) ?>
                                         </label>
                                     </li>
@@ -1425,6 +1425,7 @@ class Template {
     }
 
     public function post_search_form( $values ) {
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
         $type          = wpfval( $values, 'type' );
         $is_tag        = $type === 'tag';
         $needle        = wpfval( $values, 'needle' );
@@ -1434,7 +1435,7 @@ class Template {
         $forumids      = (array) wpfval( $_GET, 'wpff' );
         $search_fields = WPF()->post->get_search_fields( (array) wpfval( $_GET, 'data' ) );
         ?>
-        <form action="<?php echo wpforo_home_url() ?>" method="get">
+        <form action="<?php echo esc_url( wpforo_home_url() ) ?>" method="get">
             <?php wpforo_make_hidden_fields_from_url( wpforo_home_url() ) ?>
             <div class="wpforo-table">
                 <div class="wpforo-tr">
@@ -1542,13 +1543,14 @@ class Template {
             </div>
         </form>
         <?php
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     public function member_search_form() {
         do_action( 'wpforo_member_search_form_start' );
         $boardid = ( is_callable( [ WPF()->board, 'get_current' ] ) ? WPF()->board->get_current( 'boardid' ) : 0 );
         ?>
-        <form action="<?php echo wpforo_members_url() ?>" method="get">
+        <form action="<?php echo esc_url( wpforo_members_url() ) ?>" method="get">
             <?php if( $boardid ): ?>
                 <input type="hidden" name="boardid" value="<?php echo intval($boardid) ?>" />
             <?php endif; ?>
@@ -1559,7 +1561,7 @@ class Template {
             <div class="wpf-tr">
                 <div class="wpf-td wpfw-1">
                     <div class="wpf-field wpf-field-type-submit">
-                        <a href="<?php echo wpforo_members_url() ?>">
+                        <a href="<?php echo esc_url( wpforo_members_url() ) ?>">
                             <input type="button" class="wpf-button-secondary" value="<?php wpforo_phrase( 'Reset Search' ) ?>">
                         </a>
                         <?php if( wpforo_setting( 'members', 'search_type' ) === 'filter' ): ?>
@@ -1620,7 +1622,7 @@ class Template {
                     <option value="<?php echo esc_url( WPF()->user_trailingslashit( $sanitized_current_url ) ) ?>" <?php wpfo_check( $paged, 1, 'selected' ) ?>>1</option>
                     <?php for( $i = 2; $i <= $pages_count; $i ++ ) : ?>
                         <option value="<?php echo esc_url( WPF()->user_trailingslashit( sprintf( $url, $i ) ) ) ?>" <?php wpfo_check( $paged, $i, 'selected' ) ?>>
-                            <?php echo $i ?>
+                            <?php echo esc_html( $i ) ?>
                         </option>
                     <?php endfor; ?>
                 </select>
@@ -1969,7 +1971,7 @@ class Template {
         $after  = '</span>';
         $html   = $before . implode( '', $button_html ) . $after;
 
-        if( $echo ) echo $html;
+        if( $echo ) echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup assembled above.
 
         return $html;
     }
@@ -1983,10 +1985,11 @@ class Template {
      */
     public function vote_count( $post ) {
         $votes = ( ! empty( $post['votes'] ) ? $post['votes'] : 0 );
-        printf( '<span class="wpfvote-num wpfcl-0">%d</span>', $votes );
+        printf( '<span class="wpfvote-num wpfcl-0">%d</span>', esc_html( $votes ) );
     }
 
     function breadcrumb( $current_object = null ) {
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
         if( ! $current_object ) $current_object = WPF()->current_object;
 
         $lenght = apply_filters( 'wpforo_breadcrumb_text_length', 19 ); ?>
@@ -1997,7 +2000,7 @@ class Template {
         <div class="wpf-breadcrumb" itemscope="" itemtype="https://schema.org/BreadcrumbList">
             <?php switch( $current_object['template'] ) :
                 case 'search': ?>
-                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item" href="<?php echo wpforo_home_url() ?>"
+                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item" href="<?php echo esc_url( wpforo_home_url() ) ?>"
                                                                                                                                              title="<?php esc_attr( wpforo_phrase( 'Forums' ) ) ?>"><i
                                     class="fas fa-home"></i><span itemprop="name" style="display:none;"><?php wpforo_phrase( 'Forums' ) ?></span></a>
                         <meta itemprop="position" content="1">
@@ -2006,7 +2009,7 @@ class Template {
                     <span class="wpf-end">&nbsp;</span>
                     <?php break;
                 case 'signup': ?>
-                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item" href="<?php echo wpforo_home_url() ?>"
+                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item" href="<?php echo esc_url( wpforo_home_url() ) ?>"
                                                                                                                                              title="<?php esc_attr( wpforo_phrase( 'Forums' ) ) ?>"><i
                                     class="fas fa-home"></i><span itemprop="name" style="display:none;"><?php wpforo_phrase( 'Forums' ) ?></span></a>
                         <meta itemprop="position" content="1">
@@ -2015,7 +2018,7 @@ class Template {
                     <span class="wpf-end">&nbsp;</span>
                     <?php break;
                 case 'signin': ?>
-                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item" href="<?php echo wpforo_home_url() ?>"
+                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item" href="<?php echo esc_url( wpforo_home_url() ) ?>"
                                                                                                                                              title="<?php esc_attr( wpforo_phrase( 'Forums' ) ) ?>"><i
                                     class="fas fa-home"></i><span itemprop="name" style="display:none;"><?php wpforo_phrase( 'Forums' ) ?></span></a>
                         <meta itemprop="position" content="1">
@@ -2024,14 +2027,14 @@ class Template {
                     <span class="wpf-end">&nbsp;</span>
                     <?php break;
                 case 'members': ?>
-                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item" href="<?php echo wpforo_home_url() ?>"
+                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item" href="<?php echo esc_url( wpforo_home_url() ) ?>"
                                                                                                                                              title="<?php esc_attr( wpforo_phrase( 'Forums' ) ) ?>"><i
                                     class="fas fa-home"></i><span itemprop="name" style="display:none;"><?php wpforo_phrase( 'Forums' ) ?></span></a>
                         <meta itemprop="position" content="1">
                     </div>
                     <?php if( isset( $_GET['wpfms'] ) ) : ?>
                         <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element"><a itemprop="item"
-                                                                                                                                        href="<?php echo wpforo_members_url() ?>"><span itemprop="name"><?php wpforo_phrase(
+                                                                                                                                        href="<?php echo esc_url( wpforo_members_url() ) ?>"><span itemprop="name"><?php wpforo_phrase(
                                         'Members'
                                 ) ?></span></a>
                             <meta itemprop="position" content="2">
@@ -2043,7 +2046,7 @@ class Template {
                     <span class="wpf-end">&nbsp;</span>
                     <?php break;
                 case 'recent': ?>
-                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item" href="<?php echo wpforo_home_url() ?>"
+                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item" href="<?php echo esc_url( wpforo_home_url() ) ?>"
                                                                                                                                              title="<?php esc_attr( wpforo_phrase( 'Forums' ) ) ?>"><i
                                     class="fas fa-home"></i><span itemprop="name" style="display:none;"><?php wpforo_phrase( 'Forums' ) ?></span></a>
                         <meta itemprop="position" content="1">
@@ -2058,7 +2061,7 @@ class Template {
                     <span class="wpf-end">&nbsp;</span>
                     <?php break;
                 case 'tags': ?>
-                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item" href="<?php echo wpforo_home_url() ?>"
+                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item" href="<?php echo esc_url( wpforo_home_url() ) ?>"
                                                                                                                                              title="<?php esc_attr( wpforo_phrase( 'Forums' ) ) ?>"><i
                                     class="fas fa-home"></i><span itemprop="name" style="display:none;"><?php wpforo_phrase( 'Forums' ) ?></span></a>
                         <meta itemprop="position" content="1">
@@ -2067,12 +2070,12 @@ class Template {
                     <span class="wpf-end">&nbsp;</span>
                     <?php break;
                 case 'profile': ?>
-                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item" href="<?php echo wpforo_home_url() ?>"
+                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item" href="<?php echo esc_url( wpforo_home_url() ) ?>"
                                                                                                                                              title="<?php esc_attr( wpforo_phrase( 'Forums' ) ) ?>"><i
                                     class="fas fa-home"></i><span itemprop="name" style="display:none;"><?php wpforo_phrase( 'Forums' ) ?></span></a>
                         <meta itemprop="position" content="1">
                     </div>
-                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element"><a itemprop="item" href="<?php echo wpforo_members_url() ?>"><span
+                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element"><a itemprop="item" href="<?php echo esc_url( wpforo_members_url() ) ?>"><span
                                     itemprop="name"><?php wpforo_phrase( 'Members' ) ?></span></a>
                         <meta itemprop="position" content="2">
                     </div>
@@ -2082,12 +2085,12 @@ class Template {
                     <span class="wpf-end">&nbsp;</span>
                     <?php break;
                 case 'account': ?>
-                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item" href="<?php echo wpforo_home_url() ?>"
+                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item" href="<?php echo esc_url( wpforo_home_url() ) ?>"
                                                                                                                                              title="<?php esc_attr( wpforo_phrase( 'Forums' ) ) ?>"><i
                                     class="fas fa-home"></i><span itemprop="name" style="display:none;"><?php wpforo_phrase( 'Forums' ) ?></span></a>
                         <meta itemprop="position" content="1">
                     </div>
-                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element"><a itemprop="item" href="<?php echo wpforo_members_url() ?>"><span
+                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element"><a itemprop="item" href="<?php echo esc_url( wpforo_members_url() ) ?>"><span
                                     itemprop="name"><?php wpforo_phrase( 'Members' ) ?></span></a>
                         <meta itemprop="position" content="2">
                     </div>
@@ -2102,12 +2105,12 @@ class Template {
                     <span class="wpf-end">&nbsp;</span>
                     <?php break;
                 case 'activity': ?>
-                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item" href="<?php echo wpforo_home_url() ?>"
+                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item" href="<?php echo esc_url( wpforo_home_url() ) ?>"
                                                                                                                                              title="<?php esc_attr( wpforo_phrase( 'Forums' ) ) ?>"><i
                                     class="fas fa-home"></i><span itemprop="name" style="display:none;"><?php wpforo_phrase( 'Forums' ) ?></span></a>
                         <meta itemprop="position" content="1">
                     </div>
-                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element"><a itemprop="item" href="<?php echo wpforo_members_url() ?>"><span
+                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element"><a itemprop="item" href="<?php echo esc_url( wpforo_members_url() ) ?>"><span
                                     itemprop="name"><?php wpforo_phrase( 'Members' ) ?></span></a>
                         <meta itemprop="position" content="2">
                     </div>
@@ -2122,12 +2125,12 @@ class Template {
                     <span class="wpf-end">&nbsp;</span>
                     <?php break;
                 case 'subscriptions': ?>
-                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item" href="<?php echo wpforo_home_url() ?>"
+                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item" href="<?php echo esc_url( wpforo_home_url() ) ?>"
                                                                                                                                              title="<?php esc_attr( wpforo_phrase( 'Forums' ) ) ?>"><i
                                     class="fas fa-home"></i><span itemprop="name" style="display:none;"><?php wpforo_phrase( 'Forums' ) ?></span></a>
                         <meta itemprop="position" content="1">
                     </div>
-                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element"><a itemprop="item" href="<?php echo wpforo_members_url() ?>"><span
+                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element"><a itemprop="item" href="<?php echo esc_url( wpforo_members_url() ) ?>"><span
                                     itemprop="name"><?php wpforo_phrase( 'Members' ) ?></span></a>
                         <meta itemprop="position" content="2">
                     </div>
@@ -2142,12 +2145,12 @@ class Template {
                     <span class="wpf-end">&nbsp;</span>
                     <?php break;
                 case 'messages': ?>
-                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-root"><a itemprop="item" href="<?php echo wpforo_home_url() ?>"
+                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-root"><a itemprop="item" href="<?php echo esc_url( wpforo_home_url() ) ?>"
                                                                                                                             title="<?php esc_attr( wpforo_phrase( 'Forums' ) ) ?>"><i
                                     class="fas fa-home"></i><span itemprop="name" style="display:none;"><?php wpforo_phrase( 'Forums' ) ?></span></a>
                         <meta itemprop="position" content="1">
                     </div>
-                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element"><a itemprop="item" href="<?php echo wpforo_members_url() ?>"><span
+                    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element"><a itemprop="item" href="<?php echo esc_url( wpforo_members_url() ) ?>"><span
                                     itemprop="name"><?php wpforo_phrase( 'Members' ) ?></span></a>
                         <meta itemprop="position" content="2">
                     </div>
@@ -2164,7 +2167,7 @@ class Template {
                 case 'topic':
                 case 'forum': ?>
                     <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root<?php echo( ! $current_object['forumid'] ? ' active' : '' ) ?>">
-                        <a itemprop="item" href="<?php echo( ! $current_object['forumid'] ? '#' : wpforo_home_url() ) ?>" title="<?php esc_attr( wpforo_phrase( 'Forums' ) ) ?>"><i
+                        <a itemprop="item" href="<?php echo( ! $current_object['forumid'] ? '#' : esc_attr( wpforo_home_url() ) ) ?>" title="<?php esc_attr( wpforo_phrase( 'Forums' ) ) ?>"><i
                                     class="fas fa-home"></i><span itemprop="name" style="display:none;"><?php wpforo_phrase( 'Forums' ) ?></span></a>
                         <meta itemprop="position" content="1">
                     </div>
@@ -2178,7 +2181,7 @@ class Template {
                                     <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element"><a itemprop="item" href="<?php echo esc_url(
                                                 (string) $forum['url']
                                         ) ?>" title="<?php echo esc_attr( $forum['title'] ) ?>"><span itemprop="name"><?php wpforo_text( $forum['title'], $lenght ) ?></span></a>
-                                        <meta itemprop="position" content="<?php echo $key + 2; ?>">
+                                        <meta itemprop="position" content="<?php echo esc_attr( $key + 2 ); ?>">
                                     </div>
                                 <?php else : ?>
                                     <div class="wpf-item-element active"><span><?php wpforo_text( $forum['title'], $lenght ) ?></span></div>
@@ -2190,7 +2193,7 @@ class Template {
                     <?php break;
                 case 'post': ?>
                     <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root<?php echo( ! $current_object['forumid'] ? ' active' : '' ) ?>">
-                        <a itemprop="item" href="<?php echo( ! $current_object['forumid'] ? '#' : wpforo_home_url() ) ?>" title="<?php esc_attr( wpforo_phrase( 'Forums' ) ) ?>"><i
+                        <a itemprop="item" href="<?php echo( ! $current_object['forumid'] ? '#' : esc_attr( wpforo_home_url() ) ) ?>" title="<?php esc_attr( wpforo_phrase( 'Forums' ) ) ?>"><i
                                     class="fas fa-home"></i><span itemprop="name" style="display:none;"><?php wpforo_phrase( 'Forums' ) ?></span></a>
                         <meta itemprop="position" content="1">
                     </div>
@@ -2204,7 +2207,7 @@ class Template {
                                                                                                                                                 href="<?php echo esc_url( (string) $forum['url'] ) ?>"
                                                                                                                                                 title="<?php echo esc_attr( $forum['title'] ) ?>"><span
                                                 itemprop="name"><?php wpforo_text( $forum['title'], $lenght ) ?></span></a>
-                                    <meta itemprop="position" content="<?php echo $key + 2; ?>">
+                                    <meta itemprop="position" content="<?php echo esc_attr( $key + 2 ); ?>">
                                 </div>
                             <?php endif ?>
                         <?php endforeach ?>
@@ -2216,12 +2219,12 @@ class Template {
                     <?php break;
                 default: ?>
                     <?php if( wpforo_is_member_template( $current_object['template'] ) && ( $template = $this->get_template( $current_object['template'] ) ) ) : ?>
-                        <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-root"><a itemprop="item" href="<?php echo wpforo_home_url() ?>"
+                        <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-root"><a itemprop="item" href="<?php echo esc_url( wpforo_home_url() ) ?>"
                                                                                                                                 title="<?php esc_attr( wpforo_phrase( 'Forums' ) ) ?>"><i
                                         class="fas fa-home"></i><span itemprop="name" style="display:none;"><?php wpforo_phrase( 'Forums' ) ?></span></a>
                             <meta itemprop="position" content="1">
                         </div>
-                        <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element"><a itemprop="item" href="<?php echo wpforo_members_url() ?>"><span
+                        <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element"><a itemprop="item" href="<?php echo esc_url( wpforo_members_url() ) ?>"><span
                                         itemprop="name"><?php wpforo_phrase( 'Members' ) ?></span></a>
                             <meta itemprop="position" content="2">
                         </div>
@@ -2237,7 +2240,7 @@ class Template {
                     <?php else : ?>
                         <?php if( $current_object['forumid'] ): ?>
                             <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root"><a itemprop="item"
-                                                                                                                                                     href="<?php echo wpforo_home_url() ?>"
+                                                                                                                                                     href="<?php echo esc_url( wpforo_home_url() ) ?>"
                                                                                                                                                      title="<?php esc_attr(
                                                                                                                                                              wpforo_phrase( 'Forums' )
                                                                                                                                                      ) ?>"><i class="fas fa-home"></i><span
@@ -2247,7 +2250,7 @@ class Template {
                             <span class="wpf-end">&nbsp;</span>
                         <?php else: ?>
                             <div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem" class="wpf-item-element wpf-root active"><a itemprop="item"
-                                                                                                                                                            href="<?php echo wpforo_home_url() ?>"
+                                                                                                                                                            href="<?php echo esc_url( wpforo_home_url() ) ?>"
                                                                                                                                                             title="<?php esc_attr(
                                                                                                                                                                     wpforo_phrase( 'Forums' )
                                                                                                                                                             ) ?>"><span
@@ -2260,6 +2263,7 @@ class Template {
                 <?php endswitch; ?>
         </div>
         <?php
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     function icon( $type, $item = [], $echo = true, $data = 'icon' ) {
@@ -2273,7 +2277,7 @@ class Template {
             $icon['title'] = wpforo_phrase( 'Unapproved', false );
             if( $echo ) {
                 $status = true;
-                echo ( $data == 'icon' ) ? implode( ' ', $icon ) : $icon['title'];
+                echo ( $data == 'icon' ) ? esc_attr( implode( ' ', $icon ) ) : esc_attr( $icon['title'] );
             } else {
                 return ( $data == 'icon' ) ? implode( ' ', $icon ) : $icon['title'];
             }
@@ -2288,7 +2292,7 @@ class Template {
                     $icon['title'] = wpforo_phrase( 'Private', false );
                     if( $echo ) {
                         $status = true;
-                        echo ( $data == 'icon' ) ? implode( ' ', $icon ) : $icon['title'];
+                        echo ( $data == 'icon' ) ? esc_attr( implode( ' ', $icon ) ) : esc_attr( $icon['title'] );
                     } else {
                         return ( $data == 'icon' ) ? implode( ' ', $icon ) : $icon['title'];
                     }
@@ -2299,7 +2303,7 @@ class Template {
                     $icon['title'] = wpforo_phrase( 'Sticky', false );
                     if( $echo ) {
                         $status = true;
-                        echo ( $data == 'icon' ) ? implode( ' ', $icon ) : $icon['title'];
+                        echo ( $data == 'icon' ) ? esc_attr( implode( ' ', $icon ) ) : esc_attr( $icon['title'] );
                     } else {
                         return ( $data == 'icon' ) ? implode( ' ', $icon ) : $icon['title'];
                     }
@@ -2310,7 +2314,7 @@ class Template {
                     $icon['title'] = wpforo_phrase( 'Solved', false );
                     if( $echo ) {
                         $status = true;
-                        echo ( $data == 'icon' ) ? implode( ' ', $icon ) : $icon['title'];
+                        echo ( $data == 'icon' ) ? esc_attr( implode( ' ', $icon ) ) : esc_attr( $icon['title'] );
                     } else {
                         return ( $data == 'icon' ) ? implode( ' ', $icon ) : $icon['title'];
                     }
@@ -2323,7 +2327,7 @@ class Template {
                 $icon['title'] = wpforo_phrase( 'Closed', false );
                 if( $echo ) {
                     $status = true;
-                    echo ( $data == 'icon' ) ? implode( ' ', $icon ) : $icon['title'];
+                    echo ( $data == 'icon' ) ? esc_attr( implode( ' ', $icon ) ) : esc_attr( $icon['title'] );
                 } else {
                     return ( $data == 'icon' ) ? implode( ' ', $icon ) : $icon['title'];
                 }
@@ -2337,7 +2341,7 @@ class Template {
                     $icon = $this->icon_status( $item['posts'] );
                 }
                 if( $echo ) {
-                    echo ( $data == 'icon' ) ? implode( ' ', $icon ) : ( wpfval( $icon, 'title' ) ? $icon['title'] : '' );
+                    echo ( $data == 'icon' ) ? esc_attr( implode( ' ', $icon ) ) : ( wpfval( $icon, 'title' ) ? esc_attr( $icon['title'] ) : '' );
                 } else {
                     return ( $data == 'icon' ) ? implode( ' ', $icon ) : ( wpfval( $icon, 'title' ) ? $icon['title'] : '' );
                 }
@@ -2449,8 +2453,8 @@ class Template {
                         <?php $url = ( $key == 'skype' ) ? 'skype:' . esc_attr( $socnet['value'] ) : esc_url(
                                 (string) $socnet['protocol'] . str_replace( [ 'https://', 'http://', 'skype:', 'mailto:' ], '', $socnet['value'] )
                         ); ?>
-                        <a href="<?php echo $url ?>" class="wpf-member-socnet-button" title="<?php echo esc_attr( $title ) ?>">
-                            <img src="<?php echo esc_url( (string) WPFORO_URL ) ?>/assets/images/sn/<?php echo $key ?>.png" alt="<?php echo esc_attr( $title ) ?>"
+                        <a href="<?php echo esc_url( $url, array_merge( wp_allowed_protocols(), [ 'skype' ] ) ) ?>" class="wpf-member-socnet-button" title="<?php echo esc_attr( $title ) ?>">
+                            <img src="<?php echo esc_url( (string) WPFORO_URL ) ?>/assets/images/sn/<?php echo esc_attr( $key ) ?>.png" alt="<?php echo esc_attr( $title ) ?>"
                                  title="<?php echo esc_attr( $title ) ?>"/>
                         </a>
                     <?php endforeach; ?>
@@ -2704,9 +2708,7 @@ class Template {
                 'author'      => 'Author',
                 'theme_url'   => 'Theme URI',
         ];
-        $fp            = fopen( $file, 'r' );
-        $data          = fread( $fp, 8192 );
-        fclose( $fp );
+        $data          = (string) file_get_contents( $file, false, null, 0, 8192 );
         $data = str_replace( "\r", "\n", $data );
         foreach( $headers as $header_key => $header_name ) {
             $theme_headers[ $header_key ]['name'] = $header_name;
@@ -2742,9 +2744,7 @@ class Template {
                 'author'      => 'author',
                 'layout_url'  => 'url',
         ];
-        $fp            = fopen( $file, 'r' );
-        $data          = fread( $fp, 8192 );
-        fclose( $fp );
+        $data          = (string) file_get_contents( $file, false, null, 0, 8192 );
         $data = str_replace( "\r", "\n", $data );
         foreach( $headers as $header_key => $header_name ) {
             $theme_headers[ $header_key ]['name'] = $header_name;
@@ -2786,14 +2786,15 @@ class Template {
     }
 
     public function member_error() {
-        echo apply_filters( 'wpforo_member_error_filter', wpforo_phrase( 'Members not found', false ) );
+        echo wp_kses_post( apply_filters( 'wpforo_member_error_filter', wpforo_phrase( 'Members not found', false ) ) );
     }
 
     public function ajx_active_tab_content() {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
         wpforo_verify_nonce( 'wpforo_active_tab_content_ajax' );
         // Every tab served below is a topic moderation tool, shown in wpforo_moderation_tools() only to users with 'mt'.
         if( WPF()->perm->forum_can( 'mt' ) && ! empty( $_POST['active_tab_id'] ) ) {
-            $active_tab_id = sanitize_textarea_field( $_POST['active_tab_id'] );
+            $active_tab_id = sanitize_textarea_field( wp_unslash( $_POST['active_tab_id'] ) );
             switch( $active_tab_id ) {
                 case 'topic_merge_form':
                     $this->topic_merge_form();
@@ -2811,6 +2812,7 @@ class Template {
         }
         echo 0;
         exit();
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     public function add_footer_html() {
@@ -2945,23 +2947,23 @@ class Template {
             if( wpforo_forum_list_need_add_topic_button( $forumid ) ) :
                 if( WPF()->perm->forum_can( 'ct', $forumid ) ) : WPF()->current_object['load_tinymce'] = true; ?>
                     <div class="wpf-head-bar-right">
-                        <button class="wpf-button add_wpftopic" data-phrase="<?php echo $phrase ?>">
-                            <i class="fas fa-feather-alt"></i> <span><?php echo $phrase ?></span>
+                        <button class="wpf-button add_wpftopic" data-phrase="<?php echo esc_attr( $phrase ) ?>">
+                            <i class="fas fa-feather-alt"></i> <span><?php echo esc_html( $phrase ) ?></span>
                         </button>
                     </div>
                 <?php elseif( WPF()->current_user_groupid === 4 ) : ?>
                     <div class="wpf-head-bar-right">
-                        <a href="<?php echo wpforo_login_url() ?>" class="wpf-button"><i class="fas fa-feather-alt"></i> <span><?php echo $phrase ?></span></a>
+                        <a href="<?php echo esc_url( wpforo_login_url() ) ?>" class="wpf-button"><i class="fas fa-feather-alt"></i> <span><?php echo esc_html( $phrase ) ?></span></a>
                     </div>
                 <?php endif;
             endif;
         else :
             if( WPF()->perm->forum_can( 'ct', $forumid ) ): ?>
-                <button id="add_wpftopic" class="wpf-button" data-phrase="<?php echo $phrase ?>">
-                    <i class="fas fa-feather-alt"></i> <span><?php echo $phrase ?></span>
+                <button id="add_wpftopic" class="wpf-button" data-phrase="<?php echo esc_attr( $phrase ) ?>">
+                    <i class="fas fa-feather-alt"></i> <span><?php echo esc_html( $phrase ) ?></span>
                 </button>
             <?php elseif( WPF()->current_user_groupid === 4 ) : ?>
-                <a href="<?php echo wpforo_login_url() ?>" class="wpf-button"><i class="fas fa-feather-alt"></i> <span><?php echo $phrase ?></span></a>
+                <a href="<?php echo esc_url( wpforo_login_url() ) ?>" class="wpf-button"><i class="fas fa-feather-alt"></i> <span><?php echo esc_html( $phrase ) ?></span></a>
             <?php endif;
         endif;
     }
@@ -3082,7 +3084,7 @@ class Template {
                     wpforo_get_login_or_register_notice_text(),
                     wpforo_phrase( 'to reply to this topic.', false, 'lower' )
             );
-            echo apply_filters( 'wpforo_login_message_in_topic', $html );
+            echo apply_filters( 'wpforo_login_message_in_topic', $html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup assembled above and passed through a filter.
         }
     }
 

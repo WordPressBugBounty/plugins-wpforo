@@ -9,7 +9,7 @@ class Template {
 
 	private function init_hooks() {
         if( wpforo_setting('subscriptions', 'user_following_notify') ){
-            add_action( 'wpforo_template_profile_action_buttons_left', function( $user ){ echo $this->button( $user ); } );
+            add_action( 'wpforo_template_profile_action_buttons_left', function( $user ){ echo $this->button( $user ); } ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
         }
 	}
 

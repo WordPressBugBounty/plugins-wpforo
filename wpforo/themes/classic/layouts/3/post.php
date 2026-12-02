@@ -27,8 +27,8 @@ if( ! defined( 'ABSPATH' ) ) exit;
     <?php $member = wpforo_member( $post );
 				$wpf_is_anon = function_exists('wpforo_is_anonymous_mask_member') ? wpforo_is_anonymous_mask_member($member) : false;
 				$post_url     = wpforo_post( $post['postid'], 'url' ); ?>
-                <div id="post-<?php echo wpforo_bigintval( $post['postid'] ) ?>" data-postid="<?php echo wpforo_bigintval( $post['postid'] ) ?>" data-userid="<?php echo wpforo_bigintval( $member['userid'] ) ?>" data-mention="<?php echo esc_attr( ( wpforo_setting( 'profiles', 'mention_nicknames' ) ? $member['user_nicename'] : '' ) ) ?>" data-isowner="<?php echo esc_attr( (int) (bool) wpforo_is_owner( $member['userid'] ) ) ?>"
-                     class="post-wrap wpfn-<?php echo( $key + 1 ); ?><?php if( ! $post['is_first_post'] ) echo ' wpf-answer-wrap'; else echo ' wpfp-first'; ?>" <?php echo ( $key == 1 ) ? ' style="border-top:none;" ' : ''; ?>>
+                <div id="post-<?php echo esc_attr( wpforo_bigintval( $post['postid'] ) ) ?>" data-postid="<?php echo esc_attr( wpforo_bigintval( $post['postid'] ) ) ?>" data-userid="<?php echo esc_attr( wpforo_bigintval( $member['userid'] ) ) ?>" data-mention="<?php echo esc_attr( ( wpforo_setting( 'profiles', 'mention_nicknames' ) ? $member['user_nicename'] : '' ) ) ?>" data-isowner="<?php echo esc_attr( (int) (bool) wpforo_is_owner( $member['userid'] ) ) ?>"
+                     class="post-wrap wpfn-<?php echo( esc_attr( $key + 1 ) ); ?><?php if( ! $post['is_first_post'] ) echo ' wpf-answer-wrap'; else echo ' wpfp-first'; ?>" <?php echo ( $key == 1 ) ? ' style="border-top:none;" ' : ''; ?>>
 					<?php wpforo_share_toggle( $post_url, $post['body'] ); ?>
                     <div class="wpforo-post wpfcl-1">
                         <div class="wpf-left">
@@ -72,7 +72,7 @@ if( ! defined( 'ABSPATH' ) ) exit;
 									<?php
 									if( $post['is_first_post'] ) {
 										$answer_button = wpforo_setting( 'posting', 'qa_display_answer_editor' ) ? 'style="display:none;"' : '';
-										echo '<div class="wpf-answer-button" ' . $answer_button . '>';
+										echo '<div class="wpf-answer-button" ' . $answer_button . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static attribute string set above.
 										wpforo_post_buttons( 'icon-text', 'answer', $forum, $topic, $post );
 										echo '</div>';
 									}
@@ -86,9 +86,9 @@ if( ! defined( 'ABSPATH' ) ) exit;
                                         <div class="wpforo-box-l3a-top"></div>
                                         <div class="wpforo-box-l3a-lr">
 											<?php if( WPF()->usergroup->can( 'va' ) && wpforo_setting( 'profiles', 'avatars' ) ): $rsz = ''; ?>
-                                                <div class="wpforo-box-l3a-left"><?php echo wpforo_user_avatar( $member ) ?></div>
+                                                <div class="wpforo-box-l3a-left"><?php echo wpforo_user_avatar( $member ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Avatar <img> markup returned by WPF()->member->get_avatar(). ?></div>
 											<?php else: $rsz = 'style="margin-left:10px;"'; endif; ?>
-                                            <div class="wpforo-box-l3a-right" <?php echo $rsz; //This is a HTML content// ?>>
+                                            <div class="wpforo-box-l3a-right" <?php echo $rsz; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static attribute string set above. ?>>
                                                 <span class="author-name"><?php wpforo_member_link( $member ); ?></span>&nbsp;<span><?php WPF()->member->show_online_indicator( $member['userid'] ) ?></span><br/>
     								<?php if( empty($wpf_is_anon) ) { wpforo_member_nicename( $member, '@' ); } ?>
                                                 <span class="author-title">
@@ -140,7 +140,7 @@ if( ! defined( 'ABSPATH' ) ) exit;
                             <div class="wpforo-qa-comment-loadrest">
 								<?php if( $comment_count > ( $count_comments = count( $comments ) ) ) : ?>
                                     <a class="wpforo-qa-show-rest-comments" title="<?php wpforo_phrase( 'expand to show all comments on this post' ) ?>">
-										<?php printf( wpforo_phrase( 'show %d more comments', false ), ( $comment_count - $count_comments ) ) ?>
+										<?php printf( esc_html( wpforo_phrase( 'show %d more comments', false ) ), ( esc_html( $comment_count - $count_comments ) ) ) ?>
                                     </a>
 								<?php endif; ?>
                             </div>
@@ -167,7 +167,7 @@ if( ! defined( 'ABSPATH' ) ) exit;
 					<?php if( $topic['answers'] ): ?>
                         <div class="wpf-answer-sep">
                             <div class="wpf-answer-title">
-								<?php ( $topic['answers'] > 1 ) ? printf( wpforo_phrase( '%d Answers', false ), $topic['answers'] ) : printf( wpforo_phrase( '%d Answer', false ), $topic['answers'] ); ?>
+								<?php ( $topic['answers'] > 1 ) ? printf( esc_html( wpforo_phrase( '%d Answers', false ) ), esc_html( $topic['answers'] ) ) : printf( esc_html( wpforo_phrase( '%d Answer', false ) ), esc_html( $topic['answers'] ) ); ?>
                             </div>
                             <div class="wpf-answer-filter">
 								<?php wpforo_posts_ordering_dropdown() ?>

@@ -15,7 +15,7 @@ if( ! defined( 'ABSPATH' ) ) exit;
 
 <div class="wpfl-3 wpforo-section">
     <div class="wpforo-category">
-        <div class="cat-title" title="<?php echo esc_attr( strip_tags( $cat['description'] ) ); ?>"><?php echo esc_html( $cat['title'] ); ?></div>
+        <div class="cat-title" title="<?php echo esc_attr( wp_strip_all_tags( $cat['description'] ) ); ?>"><?php echo esc_html( $cat['title'] ); ?></div>
         <div class="cat-stat-posts"><?php wpforo_phrase( 'Posts' ) ?></div>
         <div class="cat-stat-answers"><?php wpforo_phrase( 'Answers' ) ?></div>
         <div class="cat-stat-questions"><?php wpforo_phrase( 'Questions' ) ?></div>
@@ -96,9 +96,9 @@ if( ! defined( 'ABSPATH' ) ) exit;
 
                 </div><!-- wpforo-forum-info -->
 
-                <div class="wpforo-forum-stat-questions"><?php echo wpforo_print_number( $counts['topics'] ) ?></div>
-                <div class="wpforo-forum-stat-answers"><?php echo wpforo_print_number( WPF()->topic->get_sum_answer( $data ) ) ?></div>
-                <div class="wpforo-forum-stat-posts"><?php echo wpforo_print_number( $counts['posts'] ) ?></div>
+                <div class="wpforo-forum-stat-questions"><?php echo esc_html( wpforo_print_number( $counts['topics'] ) ) ?></div>
+                <div class="wpforo-forum-stat-answers"><?php echo esc_html( wpforo_print_number( WPF()->topic->get_sum_answer( $data ) ) ) ?></div>
+                <div class="wpforo-forum-stat-posts"><?php echo esc_html( wpforo_print_number( $counts['posts'] ) ) ?></div>
             </div><!-- wpforo-forum -->
 			
 			

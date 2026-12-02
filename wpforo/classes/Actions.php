@@ -28,7 +28,7 @@ class Actions {
 		
 		if( ! wpforo_is_admin() ) {
 			add_action( 'wpforo_actions', function() {
-				if( wpfval( $_REQUEST, 'wpfaction' ) === 'topic_add' ) unregister_post_type( 'topic' );
+				if( wpfval( $_REQUEST, 'wpfaction' ) === 'topic_add' ) unregister_post_type( 'topic' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 			} );
 			
 			add_action( 'wpforo_actions', [ $this, 'init_default_attach_hooks' ] );
@@ -190,7 +190,7 @@ class Actions {
 	public function do_actions() {
 		do_action( 'wpforo_actions' );
 		$wpforo_actions = array_unique(
-			array_merge( (array) wpfval( $_POST, 'wpfaction' ), (array) wpfval( WPF()->GET, 'wpfaction' ) )
+			array_merge( (array) wpfval( $_POST, 'wpfaction' ), (array) wpfval( WPF()->GET, 'wpfaction' ) ) // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only routes to the named action; every action handler verifies its own nonce.
 		);
 		if( ! empty( $wpforo_actions ) ) {
 			foreach( $wpforo_actions as $wpforo_action ) {
@@ -230,7 +230,7 @@ class Actions {
 	 * @return bool true if you can do action now | false if you can not do action now
 	 */
 	private function can_do() {
-		if( wpfval( $_GET, 'can_do' ) === 'do' ) return true;
+		if( wpfval( $_GET, 'can_do' ) === 'do' ) return true; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 		
 		$refresh_url = preg_replace( '#&can_do=?[^=?&\r\n]*#isu', '', wpforo_get_request_uri() );
 		$refresh_url .= '&can_do=do';
@@ -245,14 +245,16 @@ class Actions {
 	 * @return string $u_action return union bulk action
 	 */
 	private function get_current_bulk_action() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Only names the bulk action; the bulk handlers call check_admin_referer() before acting.
 		$u_action = '';
 		if( ! empty( $_GET['action'] ) && $_GET['action'] !== '-1' ) {
-			$u_action = sanitize_textarea_field( $_GET['action'] );
+			$u_action = sanitize_textarea_field( wp_unslash( $_GET['action'] ) );
 		} elseif( ! empty( $_GET['action2'] ) && $_GET['action2'] !== '-1' ) {
-			$u_action = sanitize_textarea_field( $_GET['action2'] );
+			$u_action = sanitize_textarea_field( wp_unslash( $_GET['action2'] ) );
 		}
 		
 		return $u_action;
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	
 	/**
@@ -302,7 +304,7 @@ class Actions {
 				}
 				foreach( $posts as $key => $post ) {
 					$member                       = wpforo_member( $post );
-					$posts[ $key ]['description'] = wpforo_text( trim( strip_tags( (string) $post['body'] ) ), 190, false );
+					$posts[ $key ]['description'] = wpforo_text( trim( wp_strip_all_tags( (string) $post['body'] ) ), 190, false );
 					$posts[ $key ]['content']     = trim( (string) $post['body'] );
 					$posts[ $key ]['posturl']     = WPF()->post->get_url( $post['postid'] );
 					$posts[ $key ]['author']      = $member['display_name'];
@@ -330,7 +332,7 @@ class Actions {
 				foreach( $topics as $key => $topic ) {
 					$post                          = wpforo_post( $topic['first_postid'] );
 					$member                        = wpforo_member( $topic );
-					$topics[ $key ]['description'] = wpforo_text( trim( strip_tags( (string) $post['body'] ) ), 190, false );
+					$topics[ $key ]['description'] = wpforo_text( trim( wp_strip_all_tags( (string) $post['body'] ) ), 190, false );
 					$topics[ $key ]['content']     = trim( (string) $post['body'] );
 					$topics[ $key ]['topicurl']    = WPF()->topic->get_url( $topic['topicid'] );
 					$topics[ $key ]['author']      = $member['display_name'];
@@ -404,7 +406,7 @@ class Actions {
 	 */
 	public function acp_toggle() {
 		wpforo_verify_nonce( 'wpforo_acp_toggle' );
-		$toggle_status = wpfval( $_POST, 'toggle_status' );
+		$toggle_status = wpfval( $_POST, 'toggle_status' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 		if( in_array( $toggle_status, [ 'open', 'close' ] ) ) {
 			update_user_meta( WPF()->current_userid, 'wpf-acp-toggle', $toggle_status );
 			wp_send_json_success();
@@ -433,9 +435,9 @@ class Actions {
 	 * clear all notifications
 	 */
 	public function clear_all_notifications() {
-		if( wpfval( $_POST, 'foro_n' ) && wp_verify_nonce( $_POST['foro_n'], 'wpforo_clear_notifications' ) ) {
+		if( wpfval( $_POST, 'foro_n' ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['foro_n'] ?? '' ) ), 'wpforo_clear_notifications' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read before the nonce check that follows in this function; the value only selects or builds that check.
 			WPF()->activity->clear_notifications();
-			echo WPF()->activity->get_no_notifications_html();
+			echo WPF()->activity->get_no_notifications_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called wpForo method.
 		}
 		exit();
 	}
@@ -445,7 +447,7 @@ class Actions {
 		if( WPF()->current_object['user'] && WPF()->usergroup->can( 'upc' ) && WPF()->perm->user_can_edit_account(
 				WPF()->current_object['user']
 			) && ( $image_blob = wpfval(
-				$_POST,
+				$_POST, // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 				'image_blob'
 			) ) ) {
 			$data = explode( ',', $image_blob );
@@ -480,7 +482,7 @@ class Actions {
 	public function profiles_default_cover_upload() {
 		wpforo_verify_nonce( 'wpforo_profiles_default_cover_upload' );
 		if( ( wpforo_current_user_is( 'admin' ) || WPF()->usergroup->can( 'ms' ) ) && $image_blob = wpfval(
-				$_POST,
+				$_POST, // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 				'image_blob'
 			) ) {
 			$data = explode( ',', $image_blob );
@@ -503,7 +505,7 @@ class Actions {
 	
 	public function get_topic_head_more_info() {
 		wpforo_verify_nonce( 'wpforo_get_topic_head_more_info' );
-		if( $topicid = wpforo_bigintval( wpfval( $_POST, 'topicid' ) ) ) {
+		if( $topicid = wpforo_bigintval( wpfval( $_POST, 'topicid' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 			if( ( $topic = WPF()->topic->get_topic( $topicid, false ) ) && WPF()->topic->view_access( $topic ) ) {
 				wp_send_json_success(
 					[ 'html' => wpforo_topic_active_participants( $topicid ) . wpforo_topic_overview( $topicid ) ]
@@ -515,6 +517,7 @@ class Actions {
 	}
 	
 	public function get_topic_overview_chunk() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 		wpforo_verify_nonce( 'wpforo_get_topic_overview_chunk' );
 		if( $topicid = wpforo_bigintval( wpfval( $_POST, 'topicid' ) ) ) {
 			if( ( $topic = WPF()->topic->get_topic( $topicid, false ) ) && WPF()->topic->view_access( $topic ) ) {
@@ -526,11 +529,12 @@ class Actions {
 		}
 		
 		wp_send_json_error();
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 	
 	public function get_overview() {
 		wpforo_verify_nonce( 'wpforo_get_overview' );
-		if( $postid = wpforo_bigintval( wpfval( $_POST, 'postid' ) ) ) {
+		if( $postid = wpforo_bigintval( wpfval( $_POST, 'postid' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 			if( ( $post = wpforo_post( $postid ) ) && WPF()->post->view_access( $post ) ) {
 				wp_send_json_success(
 					[
@@ -557,6 +561,7 @@ class Actions {
 	 * registration form submit action
 	 */
 	public function registration() {
+		// phpcs:disable WordPress.Security.NonceVerification -- Nonce is verified in this function by wpforo_verify_form().
 		if( ! empty( $_POST['wpfreg'] ) ) {
 			wpforo_verify_form( 'wpforo_user_register' );
 			if( $userid = WPF()->member->create( $_POST ) ) {
@@ -580,12 +585,14 @@ class Actions {
 				exit();
 			}
 		}
+		// phpcs:enable WordPress.Security.NonceVerification
 	}
 	
 	/**
 	 * login form submit action
 	 */
 	public function login() {
+		// phpcs:disable WordPress.Security.NonceVerification -- Nonce is verified in this function by wpforo_verify_form().
 		wpforo_verify_form( 'login' );
 		if( isset( $_POST['wpforologin'] ) && isset( $_POST['log'] ) && isset( $_POST['pwd'] ) ) {
 			if( ! is_wp_error( $user = wp_signon() ) ) {
@@ -622,12 +629,13 @@ class Actions {
 			}
 			exit();
 		}
+		// phpcs:enable WordPress.Security.NonceVerification
 	}
 	
 	public function lostpassword() {
 		wpforo_verify_form( 'lostpassword' );
 		$redirect_url = wp_get_raw_referer();
-		if( wpfval( $_POST, 'user_login' ) ) {
+		if( wpfval( $_POST, 'user_login' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_form().
 			$errors = retrieve_password();
 			if( is_wp_error( $errors ) ) {
 				$redirect_url = wpforo_lostpassword_url();
@@ -643,8 +651,9 @@ class Actions {
 	}
 	
 	public function resetpassword_form() {
-		$rp_key   = sanitize_text_field( wp_unslash( $_REQUEST['rp_key'] ) );
-		$rp_login = sanitize_user( wp_unslash( $_REQUEST['rp_login'] ) );
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Authenticated by the password reset key through check_password_reset_key().
+		$rp_key   = sanitize_text_field( wp_unslash( $_REQUEST['rp_key'] ?? '' ) );
+		$rp_login = sanitize_user( wp_unslash( $_REQUEST['rp_login'] ?? '' ) );
 		$user     = check_password_reset_key( $rp_key, $rp_login );
 		if( ! $user || is_wp_error( $user ) ) {
 			if( $user && $user->get_error_code() === 'expired_key' ) {
@@ -655,9 +664,11 @@ class Actions {
 			wp_safe_redirect( wpforo_login_url() );
 			exit();
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	
 	public function resetpassword() {
+		// phpcs:disable WordPress.Security.NonceVerification -- Authenticated by the password reset key through check_password_reset_key().
 		$this->resetpassword_form();
 		
 		$pass1 = wpfval( $_POST, 'pass1' );
@@ -684,20 +695,21 @@ class Actions {
 			exit();
 		}
 		
-		$rp_login = sanitize_user( wp_unslash( $_REQUEST['rp_login'] ) );
+		$rp_login = sanitize_user( wp_unslash( $_REQUEST['rp_login'] ?? '' ) );
 		reset_password( get_user_by( 'login', $rp_login ), $pass1 );
 		wp_signon( [ 'user_login' => $rp_login, 'user_password' => $pass1 ] );
 		
 		WPF()->notice->add( 'The password has been changed', 'success' );
 		wp_safe_redirect( wpforo_home_url() );
 		exit();
+		// phpcs:enable WordPress.Security.NonceVerification
 	}
 	
 	public function logout() {
 		wpforo_verify_nonce( 'wpforo_logout', 'full' );
 		wp_logout();
 		$redirect_url = wpforo_home_url();
-		if( ( $redirect_to = wpfval( $_GET, 'redirect_to' ) ) && wpforo_is_url_internal( urldecode( (string) $redirect_to ) ) ) {
+		if( ( $redirect_to = wpfval( $_GET, 'redirect_to' ) ) && wpforo_is_url_internal( urldecode( (string) $redirect_to ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce is verified in this function by wpforo_verify_nonce().
 			$redirect_url = urldecode( (string) $redirect_to );
 			if( strpos( $redirect_url, 'lostpassword' ) !== false ) $redirect_url = wpforo_login_url();
 		}
@@ -709,9 +721,10 @@ class Actions {
 	 * profile_update form submit action
 	 */
 	public function profile_update() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_form().
 		if( wpfval( $_POST, 'member', 'userid' ) ) {
 			wpforo_verify_form();
-			$uid = intval( $_POST['member']['userid'] );
+			$uid = intval( $_POST['member']['userid'] ?? 0 );
 			if( ! ( $uid === WPF()->current_userid || ( WPF()->usergroup->can( 'em' ) && WPF()->perm->user_can_manage_user(
 						WPF()->current_userid,
 						$uid
@@ -731,9 +744,11 @@ class Actions {
 		
 		wp_safe_redirect( wpforo_get_request_uri() );
 		exit();
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 	
 	public function cantlogin_contact() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Public contact form printed in the same request that signs the pending user out, so a nonce issued there would not validate; the handler only e-mails the site administrator.
 		if( wpforo_setting( 'authorization', 'manually_approval_contact_form' ) && ( $msg = wpfval( $_POST, 'msg' ) ) ) {
 			$admin_emails = wpforo_setting( 'email', 'admin_emails' );
 			$admin_email  = wpfval( $admin_emails, 0 );
@@ -753,14 +768,16 @@ class Actions {
 		
 		wp_safe_redirect( wpforo_home_url() );
 		exit();
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 	
 	/**
 	 * topic_add form submit action
 	 */
 	public function topic_add() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Nonce is verified in this function by wpforo_verify_form().
 		wpforo_verify_form();
-		$args              = $_REQUEST['thread'];
+		$args              = $_REQUEST['thread'] ?? []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Passed as received; the topic model unslashes and sanitises each field.
 		$args['postmetas'] = (array) wpfval( $_REQUEST, 'data' );
 		if( $topicid = WPF()->topic->add( $args ) ) {
 			wp_safe_redirect( WPF()->topic->get_url( $topicid ) );
@@ -768,14 +785,16 @@ class Actions {
 		}
 		wp_safe_redirect( wpforo_get_request_uri() );
 		exit();
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	
 	/**
 	 * topic_edit form submit action
 	 */
 	public function topic_edit() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Nonce is verified in this function by wpforo_verify_form().
 		wpforo_verify_form();
-		$args              = $_REQUEST['thread'];
+		$args              = $_REQUEST['thread'] ?? []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Passed as received; the topic model unslashes and sanitises each field.
 		$args['postmetas'] = (array) wpfval( $_REQUEST, 'data' );
 		if( $topicid = WPF()->topic->edit( $args ) ) {
 			wp_safe_redirect( WPF()->topic->get_url( $topicid ) );
@@ -783,14 +802,16 @@ class Actions {
 		}
 		wp_safe_redirect( wpforo_get_request_uri() );
 		exit();
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	
 	/**
 	 * post_add form submit action
 	 */
 	public function post_add() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Nonce is verified in this function by wpforo_verify_form().
 		wpforo_verify_form();
-		$args              = $_REQUEST['post'];
+		$args              = $_REQUEST['post'] ?? []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Passed as received; the post model unslashes and sanitises each field.
 		$args['postmetas'] = (array) wpfval( $_REQUEST, 'data' );
 		if( $postid = WPF()->post->add( $args ) ) {
 			wp_safe_redirect( WPF()->post->get_url( $postid ) );
@@ -798,14 +819,16 @@ class Actions {
 		}
 		wp_safe_redirect( wpforo_get_request_uri() );
 		exit();
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	
 	/**
 	 * post_edit form submit action
 	 */
 	public function post_edit() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Nonce is verified in this function by wpforo_verify_form().
 		wpforo_verify_form();
-		$args              = $_REQUEST['post'];
+		$args              = $_REQUEST['post'] ?? []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Passed as received; the post model unslashes and sanitises each field.
 		$args['postmetas'] = (array) wpfval( $_REQUEST, 'data' );
 		if( $postid = WPF()->post->edit( $args ) ) {
 			wp_safe_redirect( WPF()->post->get_url( $postid ) );
@@ -813,16 +836,18 @@ class Actions {
 		}
 		wp_safe_redirect( wpforo_get_request_uri() );
 		exit();
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	
 	/**
 	 * topic_move form submit action
 	 */
 	public function topic_move() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_form().
 		if( ! empty( $_POST['topic_move'] ) ) {
 			wpforo_verify_form();
-			$topicid = intval( wpfval( $_POST['topic_move'], 'topicid' ) );
-			$forumid = intval( wpfval( $_POST['topic_move'], 'forumid' ) );
+			$topicid = intval( $_POST['topic_move']['topicid'] ?? 0 );
+			$forumid = intval( $_POST['topic_move']['forumid'] ?? 0 );
 			if( $topicid && $forumid ) {
 				$topic = WPF()->topic->get_topic( $topicid );
 				if( ! $topic || ! WPF()->perm->forum_can( 'mt', $topic['forumid'] ) ) {
@@ -839,12 +864,14 @@ class Actions {
 
 		wp_safe_redirect( wpforo_get_request_uri() );
 		exit();
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 	
 	/**
 	 * topic_merge form submit action
 	 */
 	public function topic_merge() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_form().
 		wpforo_verify_form();
 		$redirect_to = wpforo_get_request_uri();
 		if( ! WPF()->current_object['topic'] || ! WPF()->perm->forum_can( 'mt', WPF()->current_object['topic']['forumid'] ) ) {
@@ -852,7 +879,7 @@ class Actions {
 			exit();
 		}
 		if( WPF()->current_object['topic'] && ! empty( $_POST['wpforo'] ) && ! empty( $_POST['wpforo']['target_topic_url'] ) ) {
-			$target_slug = wpforo_get_topic_slug_from_url( esc_url( (string) $_POST['wpforo']['target_topic_url'] ) );
+			$target_slug = wpforo_get_topic_slug_from_url( esc_url_raw( wp_unslash( (string) $_POST['wpforo']['target_topic_url'] ) ) );
 			if( ! is_null( $target_slug ) && $target = WPF()->topic->get_topic( $target_slug ) ) {
 				$append          = ( empty( $_POST['wpforo']['update_date_and_append'] ) ? 0 : 1 );
 				$to_target_title = ( empty( $_POST['wpforo']['to_target_title'] ) ? 0 : 1 );
@@ -867,12 +894,14 @@ class Actions {
 		}
 		wp_safe_redirect( $redirect_to );
 		exit();
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 	
 	/**
 	 * topic_split form submit action
 	 */
 	public function topic_split() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_form().
 		wpforo_verify_form();
 		$redirect_to = wpforo_get_request_uri();
 		if( ! WPF()->current_object['topic'] || ! WPF()->perm->forum_can( 'mt', WPF()->current_object['topic']['forumid'] ) ) {
@@ -882,9 +911,9 @@ class Actions {
 		if( WPF()->current_object['topic'] && ! empty( $_POST['wpforo'] ) ) {
 			if( ! empty( $_POST['wpforo']['create_new'] ) ) {
 				$args            = [
-					'title'   => sanitize_text_field( $_POST['wpforo']['new_topic_title'] ),
-					'forumid' => intval( $_POST['wpforo']['new_topic_forumid'] ),
-					'postids' => array_map( 'intval', $_POST['wpforo']['posts'] ),
+					'title'   => sanitize_text_field( $_POST['wpforo']['new_topic_title'] ?? '' ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Left slashed on purpose; Topics::split() unslashes the title before saving.
+					'forumid' => intval( $_POST['wpforo']['new_topic_forumid'] ?? 0 ),
+					'postids' => array_map( 'intval', $_POST['wpforo']['posts'] ?? [] ),
 				];
 				$to_target_title = ( empty( $_POST['wpforo']['to_target_title'] ) ? 0 : 1 );
 				if( $topicid = WPF()->topic->split( $args, $to_target_title ) ) {
@@ -892,7 +921,7 @@ class Actions {
 				}
 			} else {
 				if( ! empty( $_POST['wpforo']['target_topic_url'] ) && ! empty( $_POST['wpforo']['posts'] ) ) {
-					$target_slug = wpforo_get_topic_slug_from_url( esc_url( (string) $_POST['wpforo']['target_topic_url'] ) );
+					$target_slug = wpforo_get_topic_slug_from_url( esc_url_raw( wp_unslash( (string) $_POST['wpforo']['target_topic_url'] ) ) );
 					if( ! is_null( $target_slug ) && $target = WPF()->topic->get_topic( $target_slug ) ) {
 						$append          = ( empty( $_POST['wpforo']['update_date_and_append'] ) ? 0 : 1 );
 						$to_target_title = ( empty( $_POST['wpforo']['to_target_title'] ) ? 0 : 1 );
@@ -914,6 +943,7 @@ class Actions {
 		}
 		wp_safe_redirect( $redirect_to );
 		exit();
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 	
 	/**
@@ -978,7 +1008,7 @@ class Actions {
 	 * board delete action
 	 */
 	public function board_repair() {
-		$boardid = (int) wpfval( $_GET, 'boardid' );
+		$boardid = (int) wpfval( $_GET, 'boardid' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read before the nonce check that follows in this function; the value only selects or builds that check.
 		if( $boardid === WPF()->board->get_current( 'boardid' ) ) {
 			check_admin_referer( 'wpforo-board-repair-' . $boardid );
 			wpforo_board_repair( $boardid );
@@ -992,7 +1022,7 @@ class Actions {
 	 * board delete action
 	 */
 	public function board_delete() {
-		if( ( $boardid = (int) wpfval( $_GET, 'boardid' ) ) && $boardid === WPF()->board->get_current( 'boardid' ) ) {
+		if( ( $boardid = (int) wpfval( $_GET, 'boardid' ) ) && $boardid === WPF()->board->get_current( 'boardid' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read before the nonce check that follows in this function; the value only selects or builds that check.
 			check_admin_referer( 'wpforo-board-delete-' . $boardid );
 			wpforo_board_uninstall( $boardid );
 		}
@@ -1301,12 +1331,12 @@ class Actions {
 
 		// Clear AI cache table (translations, summaries)
 		if ( ! empty( WPF()->tables->ai_cache ) ) {
-			$wpdb->query( "TRUNCATE TABLE `" . WPF()->tables->ai_cache . "`" );
+			$wpdb->query( "TRUNCATE TABLE `" . esc_sql( WPF()->tables->ai_cache ) . "`" );
 		}
 
 		// Clear AI embeddings cache table (similarity search results cache)
 		if ( ! empty( WPF()->tables->ai_embeddings_cache ) ) {
-			$wpdb->query( "TRUNCATE TABLE `" . WPF()->tables->ai_embeddings_cache . "`" );
+			$wpdb->query( "TRUNCATE TABLE `" . esc_sql( WPF()->tables->ai_embeddings_cache ) . "`" );
 		}
 	}
 
@@ -1351,6 +1381,7 @@ class Actions {
 			$bk_time = time();
 			$current = get_option( 'rewrite_rules' );
 			update_option( 'rewrite_rules_bk_' . $bk_time, $current );
+			// phpcs:ignore PluginCheck.CodeAnalysis.WriteFile.ABSPATHDetected -- Safety copy of .htaccess, kept beside the original, before a hard rewrite flush that an administrator starts.
 			copy( ABSPATH . '/.htaccess', ABSPATH . '/.htaccess-bk-' . $bk_time );
 			flush_rewrite_rules( true );
 			delete_option( 'rewrite_rules' );
@@ -1375,6 +1406,7 @@ class Actions {
 			wp_safe_redirect( admin_url() );
 			exit();
 		}
+		check_admin_referer( 'wpforo-dashboard-options-save', '_wpforo_screen_options_nonce' );
 		if( $dashboard_count_per_page = (int) wpfval( $_POST, 'wpforo_dashboard_count_per_page' ) ) {
 			wpforo_update_option( 'count_per_page', $dashboard_count_per_page );
 		}
@@ -1458,7 +1490,7 @@ class Actions {
 		header( 'Content-Disposition: attachment; filename="colors.css"' );
 		header( 'Content-Transfer-Encoding: binary' );
 		header( "Content-Length: " . strlen( $dynamic_css ) );
-		echo $dynamic_css;
+		echo $dynamic_css; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS file response, not HTML.
 		exit();
 	}
 	
@@ -1582,7 +1614,7 @@ class Actions {
 			if( $filename ) {
 				$attachmentid = WPF()->post->get_attachment_id( '/' . $filename );
 				if( ! wp_delete_attachment( $attachmentid ) ) {
-					@unlink( WPF()->folders['default_attachments']['dir'] . DIRECTORY_SEPARATOR . $filename );
+					wp_delete_file( WPF()->folders['default_attachments']['dir'] . DIRECTORY_SEPARATOR . $filename );
 				}
 				WPF()->notice->add( 'Deleted', 'success' );
 			}
@@ -1614,7 +1646,7 @@ class Actions {
 						if( $delete_level === $level ) {
 							$attachmentid = WPF()->post->get_attachment_id( '/' . $filename );
 							if( ! wp_delete_attachment( $attachmentid ) ) {
-								@unlink( $default_attachments_dir . DIRECTORY_SEPARATOR . $filename );
+								wp_delete_file( $default_attachments_dir . DIRECTORY_SEPARATOR . $filename );
 							}
 						}
 					}
@@ -1657,7 +1689,7 @@ class Actions {
 			exit();
 		}
 		
-		$forumid = (int) wpfval( $_GET, 'forumid' );
+		$forumid = (int) wpfval( $_GET, 'forumid' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce is verified in this function by wpforo_verify_nonce().
 		
 		if( $forumid ) {
 			WPF()->forum->copy( $forumid );
@@ -1755,7 +1787,7 @@ class Actions {
 	 * dashboard_post_unapprove action
 	 */
 	public function dashboard_post_unapprove() {
-		$postid = wpfval( $_GET, 'postid' );
+		$postid = wpfval( $_GET, 'postid' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read before the nonce check that follows in this function; the value only selects or builds that check.
 		check_admin_referer( "wpforo-unapprove-post-{$postid}" );
 		
 		if( ! WPF()->usergroup->can( 'aum' ) ) {
@@ -1775,7 +1807,7 @@ class Actions {
 	 * dashboard_post_approve action
 	 */
 	public function dashboard_post_approve() {
-		$postid = wpfval( $_GET, 'postid' );
+		$postid = wpfval( $_GET, 'postid' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read before the nonce check that follows in this function; the value only selects or builds that check.
 		check_admin_referer( "wpforo-approve-post-{$postid}" );
 		
 		if( ! WPF()->usergroup->can( 'aum' ) ) {
@@ -1795,7 +1827,7 @@ class Actions {
 	 * dashboard_post_delete action
 	 */
 	public function dashboard_post_delete() {
-		$postid = wpfval( $_GET, 'postid' );
+		$postid = wpfval( $_GET, 'postid' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read before the nonce check that follows in this function; the value only selects or builds that check.
 		check_admin_referer( "wpforo-delete-post-{$postid}" );
 		
 		if( ! WPF()->usergroup->can( 'aum' ) ) {
@@ -1863,7 +1895,7 @@ class Actions {
 	 */
 	public function phrase_edit_form() {
 		$phraseids = array_filter(
-			array_map( 'intval', array_merge( (array) wpfval( $_GET, 'phraseid' ), (array) wpfval( $_GET, 'phraseids' ) ) )
+			array_map( 'intval', array_merge( (array) wpfval( $_GET, 'phraseid' ), (array) wpfval( $_GET, 'phraseids' ) ) ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 		);
 		if( ! $phraseids ) {
 			wp_safe_redirect( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'phrases' ) ) );
@@ -1895,7 +1927,7 @@ class Actions {
 	 * user_ban action
 	 */
 	public function user_ban() {
-		$userid = intval( wpfval( $_GET, 'userid' ) );
+		$userid = intval( wpfval( $_GET, 'userid' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read before the nonce check that follows in this function; the value only selects or builds that check.
 		check_admin_referer( 'wpforo-user-ban-' . $userid );
 		
 		if( ! WPF()->usergroup->can( 'vm' ) || ! WPF()->usergroup->can( 'bm' ) || $userid === WPF()->current_userid ) {
@@ -1915,7 +1947,7 @@ class Actions {
 	 * user_unban action
 	 */
 	public function user_unban() {
-		$userid = intval( wpfval( $_GET, 'userid' ) );
+		$userid = intval( wpfval( $_GET, 'userid' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read before the nonce check that follows in this function; the value only selects or builds that check.
 		check_admin_referer( 'wpforo-user-unban-' . $userid );
 		
 		if( ! WPF()->usergroup->can( 'vm' ) || ! WPF()->usergroup->can( 'bm' ) || $userid === WPF()->current_userid ) {
@@ -1935,7 +1967,7 @@ class Actions {
 	 * user_activate action
 	 */
 	public function user_activate() {
-		$userid = intval( wpfval( $_GET, 'userid' ) );
+		$userid = intval( wpfval( $_GET, 'userid' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read before the nonce check that follows in this function; the value only selects or builds that check.
 		check_admin_referer( 'wpforo-user-activate-' . $userid );
 		
 		if( ! WPF()->usergroup->can( 'vm' ) || ! WPF()->usergroup->can( 'bm' ) || $userid === WPF()->current_userid ) {
@@ -1954,7 +1986,7 @@ class Actions {
 	 * user_deactivate action
 	 */
 	public function user_deactivate() {
-		$userid = intval( wpfval( $_GET, 'userid' ) );
+		$userid = intval( wpfval( $_GET, 'userid' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read before the nonce check that follows in this function; the value only selects or builds that check.
 		check_admin_referer( 'wpforo-user-deactivate-' . $userid );
 		
 		if( ! WPF()->usergroup->can( 'vm' ) || ! WPF()->usergroup->can( 'bm' ) || $userid === WPF()->current_userid ) {
@@ -1972,7 +2004,7 @@ class Actions {
 	public function user_ban_ajax() {
 		wpforo_verify_nonce( 'wpforo_user_ban' );
 		$userid       = WPF()->current_object['user']['userid'];
-		$currentstate = (int) wpfval( $_POST, 'currentstate' );
+		$currentstate = (int) wpfval( $_POST, 'currentstate' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 		if( $currentstate ) {
 			$r = WPF()->member->unban( $userid );
 		} else {
@@ -1991,7 +2023,7 @@ class Actions {
 	
 	public function get_member_template() {
 		wpforo_verify_nonce( 'wpforo_get_member_template' );
-		$href = wpfval( $_POST, 'href' );
+		$href = wpfval( $_POST, 'href' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 		// The frontend (ajax.js) only ever sends a URL string here. Reject any non-scalar value so an
 		// array cannot be routed into init_current_url() as shortcode attributes, which is the shape
 		// init_current_url() reserves for the trusted [wpforo] shortcode, not for request input.
@@ -2003,7 +2035,7 @@ class Actions {
 					WPF()->current_object['template']
 				) ) && $template['type'] === 'callback' && is_callable( $template['callback_for_page'] ) ) {
 				ob_start();
-				echo call_user_func( $template['callback_for_page'], $template );
+				echo call_user_func( $template['callback_for_page'], $template ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Page HTML returned by the registered template callback.
 				wp_send_json_success( [ 'html' => ob_get_clean() ] );
 			}
 		}
@@ -2015,7 +2047,7 @@ class Actions {
 			wp_send_json_error();
 		}
 		wpforo_verify_nonce( 'wpforo_search_existed_topics' );
-		$title    = trim( (string) wpfval( $_POST, 'title' ) );
+		$title    = trim( (string) wpfval( $_POST, 'title' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 		$topicids = WPF()->topic->search( $title, 'title' );
 		if( $topicids ) {
 			$topics = WPF()->topic->get_topics(
@@ -2041,7 +2073,7 @@ class Actions {
 	
 	public function confirm_current_user_password() {
 		wpforo_verify_nonce( 'wpforo_confirm_current_user_password' );
-		$pwd = wpfval( $_POST, 'pwd' );
+		$pwd = wpfval( $_POST, 'pwd' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 		if( wp_check_password( $pwd, WPF()->current_user['user_pass'], WPF()->current_user['userid'] ) ) {
 			wp_send_json_success();
 		} else {
@@ -2065,7 +2097,7 @@ class Actions {
 			    $action['callback_for_can']
 		    ) ) {
 			
-			if( $pwd = wpfval( $_GET, 'pwd' ) ) {
+			if( $pwd = wpfval( $_GET, 'pwd' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce is verified in this function by wpforo_verify_nonce().
 				if( wp_check_password( $pwd, WPF()->current_user['user_pass'], WPF()->current_user['userid'] ) ) {
 					// Fire an action before the frontend user deletion happens so integrators can capture user data
 					do_action( 'wpforo_before_front_delete_user', WPF()->current_object['user'] );
@@ -2098,6 +2130,7 @@ class Actions {
 	 * @param int $userid already deleted user ID
 	 */
 	public function deleted_user( $userid, $reassign = null ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Runs on the deleted_user hook, after WordPress core or wpForo's own handler has verified the delete nonce.
 		if( wpfval( $_REQUEST, 'wpforo_user_delete_option' ) === 'reassign' ) {
 			WPF()->member->delete( $userid, wpforo_bigintval( wpfval( $_REQUEST, 'wpforo_reassign_userid' ) ) );
 		} elseif( wpfval( $_REQUEST, 'wpforo_user_delete_option' ) === 'delete' ) {
@@ -2108,6 +2141,7 @@ class Actions {
 			WPF()->member->delete( $userid, ( wpforo_setting( 'authorization', 'user_delete_method' ) === 'soft' ? 0 : null ) );
 		}
 		WPF()->notice->clear();
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	
 	/**
@@ -2193,7 +2227,7 @@ class Actions {
 		}
 		
 		if( ! empty( $_POST['usergroup'] ) ) {
-			$group   = WPF()->usergroup->fix_group( $_POST['usergroup'] );
+			$group   = WPF()->usergroup->fix_group( $_POST['usergroup'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only form array; type-cast against the usergroup schema by UserGroups::fix_group().
 			$color   = wpfval( $group, 'wpfugc' ) ? '' : sanitize_text_field( $group['color'] );
 			$groupid = WPF()->usergroup->add(
 				$group['name'],
@@ -2225,7 +2259,7 @@ class Actions {
 		}
 		
 		if( ! empty( $_POST['usergroup'] ) ) {
-			$group = WPF()->usergroup->fix_group( $_POST['usergroup'] );
+			$group = WPF()->usergroup->fix_group( $_POST['usergroup'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only form array; type-cast against the usergroup schema by UserGroups::fix_group().
 			$color = wpfval( $group, 'wpfugc' ) ? '' : sanitize_text_field( $group['color'] );
 			WPF()->usergroup->edit(
 				$group['groupid'],
@@ -2268,7 +2302,7 @@ class Actions {
 		}
 		
 		if( ! empty( $_POST['usergroup'] ) ) {
-			WPF()->usergroup->delete( wpfval( $_POST['usergroup'], 'groupid' ), wpfval( $_POST['usergroup'], 'mergeid' ) );
+			WPF()->usergroup->delete( intval( $_POST['usergroup']['groupid'] ?? 0 ), intval( $_POST['usergroup']['mergeid'] ?? 0 ) );
 			wpforo_clean_cache( 'user' );
 		}
 		
@@ -2280,7 +2314,7 @@ class Actions {
 	 * default_groupid_change action
 	 */
 	public function default_groupid_change() {
-		$default_groupid = intval( wpfval( $_GET, 'default_groupid' ) );
+		$default_groupid = intval( wpfval( $_GET, 'default_groupid' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read before the nonce check that follows in this function; the value only selects or builds that check.
 		check_admin_referer( 'wpforo-default-groupid-change-' . $default_groupid );
 		
 		if( ! WPF()->usergroup->can( 'vmg' ) ) {
@@ -2299,7 +2333,7 @@ class Actions {
 	 * prevent to show usergroup delete form when !$groupid || $groupid <= 5
 	 */
 	public function usergroup_delete_form() {
-		if( intval( wpfval( $_GET, 'groupid' ) ) <= 5 ) {
+		if( intval( wpfval( $_GET, 'groupid' ) ) <= 5 ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 			wp_safe_redirect( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'usergroups' ) ) );
 			exit();
 		}
@@ -2318,7 +2352,7 @@ class Actions {
 		}
 		
 		if( ! empty( $_POST['access'] ) ) {
-			WPF()->perm->add( WPF()->perm->fix_access( $_POST['access'] ) );
+			WPF()->perm->add( WPF()->perm->fix_access( $_POST['access'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only form array; type-cast against the access schema by Permissions::fix_access().
 		}
 		
 		wp_safe_redirect( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'accesses' ) ) );
@@ -2338,7 +2372,7 @@ class Actions {
 		}
 		
 		if( ! empty( $_POST['access'] ) ) {
-			WPF()->perm->edit( WPF()->perm->fix_access( $_POST['access'] ) );
+			WPF()->perm->edit( WPF()->perm->fix_access( $_POST['access'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only form array; type-cast against the access schema by Permissions::fix_access().
 			wpforo_clean_cache( 'loop' );
 		}
 		
@@ -2350,7 +2384,7 @@ class Actions {
 	 * access_delete form submit action
 	 */
 	public function access_delete() {
-		$accessid = intval( wpfval( $_GET, 'accessid' ) );
+		$accessid = intval( wpfval( $_GET, 'accessid' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read before the nonce check that follows in this function; the value only selects or builds that check.
 		check_admin_referer( 'wpforo-access-delete-' . $accessid );
 		
 		if( ! WPF()->usergroup->can( 'ms' ) ) {
@@ -2444,7 +2478,9 @@ class Actions {
 	 * dissmiss the recaptcha not configured notification for admins
 	 */
 	public function dissmiss_recaptcha_note() {
-		if( wpfval( $_POST, 'backend' ) ) {
+		wpforo_verify_nonce( 'wpforo_dissmiss_recaptcha_note' );
+		if( ! current_user_can( 'administrator' ) ) wp_send_json_error();
+		if( wpfval( $_POST, 'backend' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 			WPF()->dissmissed['recaptcha_backend_note'] = 1;
 		} else {
 			WPF()->dissmissed['recaptcha_note'] = 1;
@@ -2474,7 +2510,7 @@ class Actions {
 			$fromName    = apply_filters( 'wp_mail_from_name', $blogTitle );
 			$fromName    = html_entity_decode( $fromName, ENT_QUOTES );
 			$siteUrl     = get_site_url();
-			$parsedUrl   = parse_url( $siteUrl );
+			$parsedUrl   = wp_parse_url( $siteUrl );
 			$domain      = isset( $parsedUrl['host'] ) ? $parsedUrl['host'] : '';
 			$fromEmail   = 'no-reply@' . $domain;
 			$headers[]   = "Content-Type:  $contentType; charset=UTF-8";
@@ -2521,7 +2557,7 @@ class Actions {
 			WPF()->notice->add( 'Successfully Done', 'success' );
 		} else {
 			$slugs = wpforo_array_args_cast_and_merge(
-				array_filter( array_map( 'sanitize_title', wp_unslash( $_POST['slugs'] ) ) ),
+				array_filter( array_map( 'sanitize_title', wp_unslash( $_POST['slugs'] ?? [] ) ) ),
 				WPF()->settings->_slugs
 			);
 			$slugs = array_intersect_key( $slugs, WPF()->settings->_slugs );
@@ -2550,10 +2586,10 @@ class Actions {
 			wpforo_delete_option( 'wpforo_general' );
 		} else {
 			$general                  = wpforo_array_args_cast_and_merge(
-				wp_unslash( $_POST['general'] ),
+				wp_unslash( $_POST['general'] ?? [] ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 				WPF()->settings->_general
 			);
-			$general['admin_bar']     = array_map( 'intval', (array) wpfval( $_POST['general'], 'admin_bar' ) );
+			$general['admin_bar']     = array_map( 'intval', (array) ( $_POST['general']['admin_bar'] ?? [] ) );
 			$general['current_theme'] = WPF()->tpl->theme;
 			wpforo_update_option( 'wpforo_general', $general );
 		}
@@ -2576,7 +2612,7 @@ class Actions {
 			WPF()->notice->add( 'Successfully Done', 'success' );
 		} else {
 			$slugs = wpforo_array_args_cast_and_merge(
-				array_filter( array_map( 'sanitize_title', wp_unslash( $_POST['slugs'] ) ) ),
+				array_filter( array_map( 'sanitize_title', wp_unslash( $_POST['slugs'] ?? [] ) ) ),
 				WPF()->settings->_slugs
 			);
 			$slugs = array_intersect_key( $slugs, WPF()->tpl->templates );
@@ -2605,7 +2641,7 @@ class Actions {
 		if( wpfkey( $_POST, 'reset' ) ) {
 			wpforo_delete_option( 'board' );
 		} else {
-			$board = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['board'] ), WPF()->settings->_board );
+			$board = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['board'] ?? [] ), WPF()->settings->_board ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 			foreach( $this->generate_option_names( 'board' ) as $option_name ) {
 				wpforo_update_option( $option_name, $board );
 			}
@@ -2629,7 +2665,7 @@ class Actions {
 		if( wpfkey( $_POST, 'reset' ) ) {
 			wpforo_delete_option( 'akismet' );
 		} else {
-			$akismet = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['akismet'] ), WPF()->settings->_akismet );
+			$akismet = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['akismet'] ?? [] ), WPF()->settings->_akismet ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 			foreach( $this->generate_option_names( 'akismet' ) as $option_name ) {
 				wpforo_update_option( $option_name, $akismet );
 			}
@@ -2651,7 +2687,7 @@ class Actions {
 		if( wpfkey( $_POST, 'reset' ) ) {
 			wpforo_delete_option( 'antispam' );
 		} else {
-			$antispam                      = wp_unslash( $_POST['antispam'] );
+			$antispam                      = wp_unslash( $_POST['antispam'] ?? [] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 			$antispam['limited_file_ext']  = array_unique(
 				array_filter(
 					preg_split(
@@ -2693,7 +2729,7 @@ class Actions {
 			wpforo_delete_option( 'wpforo_authorization' );
 		} else {
 			$authorization = wpforo_array_args_cast_and_merge(
-				wp_unslash( $_POST['authorization'] ),
+				wp_unslash( $_POST['authorization'] ?? [] ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 				WPF()->settings->_authorization
 			);
 			
@@ -2757,7 +2793,7 @@ class Actions {
 		if( wpfkey( $_POST, 'reset' ) ) {
 			wpforo_delete_option( 'wpforo_buddypress' );
 		} else {
-			$buddypress = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['buddypress'] ), WPF()->settings->_buddypress );
+			$buddypress = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['buddypress'] ?? [] ), WPF()->settings->_buddypress ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 			wpforo_update_option( 'wpforo_buddypress', $buddypress );
 		}
 		
@@ -2777,7 +2813,7 @@ class Actions {
 		if( wpfkey( $_POST, 'reset' ) ) {
 			wpforo_delete_option( 'components' );
 		} else {
-			$components = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['components'] ), WPF()->settings->_components );
+			$components = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['components'] ?? [] ), WPF()->settings->_components ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 			foreach( $this->generate_option_names( 'components' ) as $option_name ) {
 				wpforo_update_option( $option_name, $components );
 			}
@@ -2799,7 +2835,7 @@ class Actions {
 		if( wpfkey( $_POST, 'reset' ) ) {
 			wpforo_delete_option( 'wpforo_email' );
 		} else {
-			$email                 = wp_unslash( $_POST['email'] );
+			$email                 = wp_unslash( $_POST['email'] ?? [] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 			$email['admin_emails'] = sanitize_text_field( (string) $email['admin_emails'] );
 			$email['admin_emails'] = array_map( 'sanitize_email', preg_split( '#\s*,\s*#u', trim( $email['admin_emails'] ) ) );
 			$email['admin_emails'] = array_filter( $email['admin_emails'] );
@@ -2855,7 +2891,7 @@ class Actions {
 		if( wpfkey( $_POST, 'reset' ) ) {
 			wpforo_delete_option( 'forums' );
 		} else {
-			$forums = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['forums'] ), WPF()->settings->_forums );
+			$forums = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['forums'] ?? [] ), WPF()->settings->_forums ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 			foreach( $this->generate_option_names( 'forums' ) as $option_name ) {
 				wpforo_update_option( $option_name, $forums );
 			}
@@ -2877,7 +2913,7 @@ class Actions {
 		if( wpfkey( $_POST, 'reset' ) ) {
 			wpforo_delete_option( 'logging' );
 		} else {
-			$logging = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['logging'] ), WPF()->settings->_logging );
+			$logging = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['logging'] ?? [] ), WPF()->settings->_logging ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 			foreach( $this->generate_option_names( 'logging' ) as $option_name ) {
 				wpforo_update_option( $option_name, $logging );
 			}
@@ -2901,8 +2937,8 @@ class Actions {
 			// Unschedule cleanup cron when settings are reset
 			WPF()->activity->unschedule_cleanup();
 		} else {
-			$activity = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['activity'] ), WPF()->settings->_activity );
-			$activity['enabled_types'] = array_map( 'sanitize_text_field', (array) wpfval( $_POST['activity'], 'enabled_types' ) );
+			$activity = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['activity'] ?? [] ), WPF()->settings->_activity ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
+			$activity['enabled_types'] = array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['activity']['enabled_types'] ?? [] ) );
 			foreach( $this->generate_option_names( 'activity' ) as $option_name ) {
 				wpforo_update_option( $option_name, $activity );
 			}
@@ -2932,7 +2968,7 @@ class Actions {
 		if( wpfkey( $_POST, 'reset' ) ) {
 			wpforo_delete_option( 'wpforo_members' );
 		} else {
-			$members = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['members'] ), WPF()->settings->_members );
+			$members = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['members'] ?? [] ), WPF()->settings->_members ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 			wpforo_update_option( 'wpforo_members', $members );
 		}
 		
@@ -2953,7 +2989,7 @@ class Actions {
 			wpforo_delete_option( 'notifications' );
 		} else {
 			$notifications = wpforo_array_args_cast_and_merge(
-				wp_unslash( $_POST['notifications'] ),
+				wp_unslash( $_POST['notifications'] ?? [] ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 				WPF()->settings->_notifications
 			);
 			foreach( $this->generate_option_names( 'notifications' ) as $option_name ) {
@@ -2978,7 +3014,7 @@ class Actions {
 			wpforo_delete_option( 'posting' );
 		} else {
 			$posting                          = wpforo_array_args_cast_and_merge(
-				wp_unslash( $_POST['posting'] ),
+				wp_unslash( $_POST['posting'] ?? [] ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 				WPF()->settings->_posting
 			);
 			$posting['max_upload_size']       = $posting['max_upload_size'] * 1024 * 1024;
@@ -3009,16 +3045,16 @@ class Actions {
 			wpforo_delete_option( 'wpforo_profiles' );
 		} else {
 			$profiles                             = wpforo_array_args_cast_and_merge(
-				wp_unslash( $_POST['profiles'] ),
+				wp_unslash( $_POST['profiles'] ?? [] ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 				WPF()->settings->_profiles
 			);
 			$profiles['default_cover']            = WPF()->settings->profiles['default_cover'];
 			$profiles['default_title']            = sanitize_text_field( $profiles['default_title'] );
 			$profiles['online_status_timeout']    = $profiles['online_status_timeout'] * 60;
-			$profiles['title_groupids']           = array_map( 'intval', (array) wpfval( $_POST['profiles'], 'title_groupids' ) );
+			$profiles['title_groupids']           = array_map( 'intval', (array) ( $_POST['profiles']['title_groupids'] ?? [] ) );
 			$profiles['title_secondary_groupids'] = array_map(
 				'intval',
-				(array) wpfval( $_POST['profiles'], 'title_secondary_groupids' )
+				(array) ( $_POST['profiles']['title_secondary_groupids'] ?? [] )
 			);
 			wpforo_update_option( 'wpforo_profiles', $profiles );
 		}
@@ -3040,11 +3076,11 @@ class Actions {
 			wpforo_delete_option( 'wpforo_rating' );
 		} else {
 			$rating                    = wpforo_array_args_cast_and_merge(
-				wp_unslash( $_POST['rating'] ),
+				wp_unslash( $_POST['rating'] ?? [] ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 				WPF()->settings->_rating
 			);
-			$rating['rating_title_ug'] = array_map( 'intval', (array) wpfval( $_POST['rating'], 'rating_title_ug' ) );
-			$rating['rating_badge_ug'] = array_map( 'intval', (array) wpfval( $_POST['rating'], 'rating_badge_ug' ) );
+			$rating['rating_title_ug'] = array_map( 'intval', (array) ( $_POST['rating']['rating_title_ug'] ?? [] ) );
+			$rating['rating_badge_ug'] = array_map( 'intval', (array) ( $_POST['rating']['rating_badge_ug'] ?? [] ) );
 			wpforo_update_option( 'wpforo_rating', $rating );
 		}
 		
@@ -3065,7 +3101,7 @@ class Actions {
 			wpforo_delete_option( 'wpforo_recaptcha' );
 		} else {
 			$recaptcha               = wpforo_array_args_cast_and_merge(
-				wp_unslash( $_POST['recaptcha'] ),
+				wp_unslash( $_POST['recaptcha'] ?? [] ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 				WPF()->settings->_recaptcha
 			);
 			$recaptcha['site_key']   = sanitize_text_field( $recaptcha['site_key'] );
@@ -3089,7 +3125,7 @@ class Actions {
 		if( wpfkey( $_POST, 'reset' ) ) {
 			wpforo_delete_option( 'rss' );
 		} else {
-			$rss = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['rss'] ), WPF()->settings->_rss );
+			$rss = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['rss'] ?? [] ), WPF()->settings->_rss ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 			foreach( $this->generate_option_names( 'rss' ) as $option_name ) {
 				wpforo_update_option( $option_name, $rss );
 			}
@@ -3111,7 +3147,7 @@ class Actions {
 		if( wpfkey( $_POST, 'reset' ) ) {
 			wpforo_delete_option( 'seo' );
 		} else {
-			$seo             = wp_unslash( $_POST['seo'] );
+			$seo             = wp_unslash( $_POST['seo'] ?? [] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 			$seo['dofollow'] = array_filter(
 				preg_split( '#\s+#', sanitize_textarea_field( (string) wpfval( $seo, 'dofollow' ) ) )
 			);
@@ -3142,13 +3178,13 @@ class Actions {
 		if( wpfkey( $_POST, 'reset' ) ) {
 			wpforo_delete_option( 'social' );
 		} else {
-			$social                = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['social'] ), WPF()->settings->_social );
+			$social                = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['social'] ?? [] ), WPF()->settings->_social ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 			$social['sb']          = wpforo_array_args_cast_and_merge(
-				(array) wpfval( $_POST['social'], 'sb' ),
+				(array) wp_unslash( $_POST['social']['sb'] ?? [] ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 				array_map( '__return_false', WPF()->settings->_social['sb'] )
 			);
 			$social['sb_location'] = wpforo_array_args_cast_and_merge(
-				(array) wpfval( $_POST['social'], 'sb_location' ),
+				(array) wp_unslash( $_POST['social']['sb_location'] ?? [] ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 				array_map(
 					'__return_false',
 					WPF()->settings->_social['sb_location']
@@ -3175,7 +3211,7 @@ class Actions {
 		if( wpfkey( $_POST, 'reset' ) ) {
 			wpforo_delete_option( 'styles_' . WPF()->tpl->theme );
 		} else {
-			$styles               = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['styles'] ), WPF()->settings->_styles );
+			$styles               = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['styles'] ?? [] ), WPF()->settings->_styles ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 			$styles['custom_css'] = sanitize_textarea_field( $styles['custom_css'] );
 			foreach( $this->generate_option_names( 'styles_' . WPF()->tpl->theme ) as $option_name ) {
 				wpforo_update_option( $option_name, $styles );
@@ -3198,7 +3234,7 @@ class Actions {
 		if( wpfkey( $_POST, 'reset' ) ) {
 			wpforo_delete_option( 'tags' );
 		} else {
-			$tags = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['tags'] ), WPF()->settings->_tags );
+			$tags = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['tags'] ?? [] ), WPF()->settings->_tags ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 			foreach( $this->generate_option_names( 'tags' ) as $option_name ) {
 				wpforo_update_option( $option_name, $tags );
 			}
@@ -3220,7 +3256,7 @@ class Actions {
 		if( wpfkey( $_POST, 'reset' ) ) {
 			wpforo_delete_option( 'topics' );
 		} else {
-			$topics = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['topics'] ), WPF()->settings->_topics );
+			$topics = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['topics'] ?? [] ), WPF()->settings->_topics ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 			foreach( $this->generate_option_names( 'topics' ) as $option_name ) {
 				wpforo_update_option( $option_name, $topics );
 			}
@@ -3242,7 +3278,7 @@ class Actions {
 		if( wpfkey( $_POST, 'reset' ) ) {
 			wpforo_delete_option( 'wpforo_um' );
 		} else {
-			$um = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['um'] ), WPF()->settings->_um );
+			$um = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['um'] ?? [] ), WPF()->settings->_um ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 			wpforo_update_option( 'wpforo_um', $um );
 		}
 		
@@ -3262,7 +3298,7 @@ class Actions {
 		if( wpfkey( $_POST, 'reset' ) ) {
 			wpforo_delete_option( 'wpforo_legal' );
 		} else {
-			$legal = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['legal'] ), WPF()->settings->_legal );
+			$legal = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['legal'] ?? [] ), WPF()->settings->_legal ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 			wpforo_update_option( 'wpforo_legal', $legal );
 		}
 		
@@ -3282,7 +3318,7 @@ class Actions {
 		if( wpfkey( $_POST, 'reset' ) ) {
 			wpforo_delete_option( 'ai' );
 		} else {
-			$post_ai = wp_unslash( $_POST['ai'] );
+			$post_ai = wp_unslash( $_POST['ai'] ?? [] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 			$ai      = wpforo_array_args_cast_and_merge( $post_ai, WPF()->settings->_ai );
 			// Ensure max_results is within bounds
 			$ai['search_max_results'] = max( 1, min( 10, intval( $ai['search_max_results'] ) ) );
@@ -3322,7 +3358,7 @@ class Actions {
 		check_admin_referer( 'wpforo_settings_import' );
 		
 		if( wpfval( $_FILES, 'wpfsimpjson', 'tmp_name' ) && wpfval( $_FILES, 'wpfsimpjson', 'type' ) === 'application/json' ) {
-			$json = file_get_contents( $_FILES['wpfsimpjson']['tmp_name'] );
+			$json = file_get_contents( $_FILES['wpfsimpjson']['tmp_name'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Server-generated temporary upload path.
 			if( $json ) {
 				json_decode( $json );
 				if( json_last_error() == JSON_ERROR_NONE ) {
@@ -3350,7 +3386,7 @@ class Actions {
 	 */
 	private function get_boardids_to_be_saved() {
 		$boardids = (array) WPF()->board->get_current( 'boardid' );
-		if( wpfkey( $_POST, 'save_for_all' ) ) {
+		if( wpfkey( $_POST, 'save_for_all' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Helper for the settings save handlers, which call check_admin_referer() first.
 			$boardids = array_unique( array_merge( $boardids, WPF()->board->get_active_boardids() ) );
 		}
 		
@@ -3400,8 +3436,8 @@ class Actions {
 		}
 
 		// Get parameters
-		$email     = isset( $_POST['email'] ) ? sanitize_email( $_POST['email'] ) : '';
-		$tenant_id = isset( $_POST['tenant_id'] ) ? sanitize_text_field( $_POST['tenant_id'] ) : '';
+		$email     = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
+		$tenant_id = isset( $_POST['tenant_id'] ) ? sanitize_text_field( wp_unslash( $_POST['tenant_id'] ) ) : '';
 
 		if ( empty( $email ) || empty( $tenant_id ) ) {
 			wp_send_json_error( [ 'message' => 'Email and tenant_id are required' ], 400 );
@@ -3431,7 +3467,7 @@ class Actions {
 		}
 
 		// Get document type
-		$document = isset( $_POST['document'] ) ? sanitize_text_field( $_POST['document'] ) : '';
+		$document = isset( $_POST['document'] ) ? sanitize_text_field( wp_unslash( $_POST['document'] ) ) : '';
 
 		// Map document type to file
 		$document_files = [

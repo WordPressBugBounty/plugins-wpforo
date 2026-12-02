@@ -26,8 +26,8 @@ purchased addon license expires without renewal.
   disabling stops the daily cron and all requests immediately.
 
 **Data sent (only after opt-in, once per day)**
-- Site address and an anonymous site identifier (an HMAC-SHA256 hash derived from the
-  site domain and the site's own WordPress salts)
+- Site address and an anonymous site identifier (a code created on the site and stored in
+  its database)
 - Slugs and installed versions of gVectors addons on the site
 - No personal data, no email addresses, no post/user content — ever.
 - Endpoints: `https://store.gvectors.com/news` and `https://store.gvectors.com/at-risk-licenses`.

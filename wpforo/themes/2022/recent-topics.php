@@ -1,3 +1,4 @@
+<?php if ( ! defined( 'ABSPATH' ) ) exit; ?>
 <div class="wpforo-recent-content wpfr-topics">
 	<?php if( ! empty( WPF()->current_object['topics'] ) ): ?>
         <table style="width: 100%; border: 0; border-spacing: 0; border-collapse: collapse;">
@@ -8,7 +9,7 @@
                 <tr class="wpf-ttr <?php wpforo_unread( $topic['topicid'], 'topic' ); ?>">
                     <td class="wpf-spost-avatar">
 						<?php if( WPF()->usergroup->can( 'va' ) && wpforo_setting( 'profiles', 'avatars' ) ): ?>
-							<?php echo wpforo_user_avatar( $topic['member'], 30 ) ?>
+							<?php echo wpforo_user_avatar( $topic['member'], 30 ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Avatar <img> markup returned by WPF()->member->get_avatar(). ?>
 						<?php endif; ?>
                     </td>
                     <td class="wpf-spost-title" colspan="2">
@@ -23,7 +24,7 @@
                             <span class="wpf-spost-forum-label"><?php wpforo_phrase( 'Forum' ) ?></span>
 							<?php $forum_icon = ( isset( $topic['forum']['icon'] ) && $topic['forum']['icon'] ) ? $topic['forum']['icon'] : 'fas fa-comments'; ?>
                             <i class="<?php echo esc_attr( $forum_icon ) ?>" style="color: <?php echo esc_attr( $topic['forum']['color'] ) ?>"></i>
-                            <a href="<?php echo $topic['forum']['url'] ?>"><?php echo esc_html( $topic['forum']['title'] ); ?></a>
+                            <a href="<?php echo esc_url( $topic['forum']['url'] ) ?>"><?php echo esc_html( $topic['forum']['title'] ); ?></a>
                         </div>
                     </td>
                 </tr>
@@ -38,7 +39,7 @@
                                         <a href="<?php echo esc_url( wpforo_post( $post['postid'], 'url' ) ); ?>"
                                            title="<?php wpforo_phrase( 'REPLY:' ) ?> <?php echo esc_html( wpforo_text( $post['body'], 100, false ) ) ?>"><?php echo( ( $post_body = esc_html(
 												wpforo_text( $post['body'], wpforo_setting( 'topics', 'layout_extended_intro_posts_length' ), false )
-											) ) ? $post_body : esc_html( $post['title'] ) ) ?></a>
+											) ) ? esc_html( $post_body ) : esc_html( $post['title'] ) ) ?></a>
                                         <div class="wpf-spost-topic-recent-posts"><?php wpforo_date( $post['created'] ); ?>&nbsp; <?php wpforo_member_link( $poster, 'by %s', 5 ); ?> </div>
                                         <br class="wpf-clear">
                                     </li>

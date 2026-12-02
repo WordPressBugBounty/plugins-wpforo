@@ -35,14 +35,14 @@ class Template {
 
 
 	private function show_wrap_inner_html( $revisions_count = null ) {
-		echo $this->build_wrap_inner_html( $revisions_count );
+		echo $this->build_wrap_inner_html( $revisions_count ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
 	}
 
 	public function show_html_into_form() {
 		if( wpforo_setting( 'posting', 'is_draft_on' ) ) {
 			$args            = [
 				//			'textareaids_include' => (string) wpfval( $_POST, 'textareaid' ),
-				'postids_include' => wpforo_bigintval( wpfval( $_POST, 'postid' ) ),
+				'postids_include' => wpforo_bigintval( wpfval( $_POST, 'postid' ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only: used to count the drafts listed in the editor.
 				'userids_include' => WPF()->current_userid,
 				'emails_include'  => WPF()->current_user_email,
 				'urls_include'    => WPF()->revision->get_current_url_query_vars_str(),
@@ -74,7 +74,7 @@ class Template {
 	}
 
 	public function show_preview( $revision ) {
-		echo $this->build_preview( $revision );
+		echo $this->build_preview( $revision ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
 	}
 
 	public function build_revision( $revision ) {
@@ -102,6 +102,6 @@ class Template {
 	}
 
 	public function show_revision( $revision ) {
-		echo $this->build_revision( $revision );
+		echo $this->build_revision( $revision ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
 	}
 }

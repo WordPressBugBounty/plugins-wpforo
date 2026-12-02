@@ -312,7 +312,7 @@ class UserGroups {
 	 * @param array|int $exclude
 	 */
 	public function show_selectbox( $selected = [], $exclude = [] ) {
-		echo $this->get_selectbox( $selected, $exclude );
+		echo $this->get_selectbox( $selected, $exclude ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
 	}
 
 	function get_visible_usergroup_ids() {

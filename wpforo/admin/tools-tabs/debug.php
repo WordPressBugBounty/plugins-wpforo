@@ -2,30 +2,30 @@
 // Exit if accessed directly
 if( ! defined( 'ABSPATH' ) ) exit;
 if( ! current_user_can( 'administrator' ) ) exit;
-$view = ( wpfval( $_GET, 'view' ) ) ? sanitize_text_field( $_GET['view'] ) : '';
+$view = ( wpfval( $_GET, 'view' ) ) ? sanitize_text_field( wp_unslash( $_GET['view'] ?? '' ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameters that select what this admin screen displays.
 ?>
 
     <form method="POST" class="validate">
         <div class="wpf-tool-box" style="margin-top: 15px;">
             <h3>
-				<?php _e( 'Debug Information', 'wpforo' ); ?> &nbsp;&nbsp;&nbsp; - &nbsp;&nbsp;&nbsp;
+				<?php esc_html_e( 'Debug Information', 'wpforo' ); ?> &nbsp;&nbsp;&nbsp; - &nbsp;&nbsp;&nbsp;
 
 				<?php if( $view == 'user' || $view == '' ): ?>
-                    [ <?php _e( 'User Data', 'wpforo' ); ?> ]
+                    [ <?php esc_html_e( 'User Data', 'wpforo' ); ?> ]
 				<?php else: ?>
-                    [ <a href="<?php echo admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'tools' ) . '&tab=debug&view=user' ) ?>" style="text-decoration: none; outline: none;box-shadow:none;"><?php _e( 'User Data', 'wpforo' ); ?></a> ]
+                    [ <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'tools' ) . '&tab=debug&view=user' ) ) ?>" style="text-decoration: none; outline: none;box-shadow:none;"><?php esc_html_e( 'User Data', 'wpforo' ); ?></a> ]
 				<?php endif; ?>
 
 				<?php if( $view == 'server' ): ?>
-                    [ <?php _e( 'Server', 'wpforo' ); ?> ]
+                    [ <?php esc_html_e( 'Server', 'wpforo' ); ?> ]
 				<?php else: ?>
-                    [ <a href="<?php echo admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'tools' ) . '&tab=debug&view=server' ) ?>" style="text-decoration: none; outline: none;box-shadow:none;"><?php _e( 'Server', 'wpforo' ); ?></a> ]
+                    [ <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'tools' ) . '&tab=debug&view=server' ) ) ?>" style="text-decoration: none; outline: none;box-shadow:none;"><?php esc_html_e( 'Server', 'wpforo' ); ?></a> ]
 				<?php endif; ?>
 
 				<?php if( $view == 'issues' ): ?>
-                    [ <?php _e( 'Errors & Issues', 'wpforo' ); ?> ]
+                    [ <?php esc_html_e( 'Errors & Issues', 'wpforo' ); ?> ]
 				<?php else: ?>
-                    [ <a href="<?php echo admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'tools' ) . '&tab=debug&view=issues' ) ?>" style="text-decoration: none; outline: none;box-shadow:none;"><?php _e( 'Errors & Issues', 'wpforo' ); ?></a> ]
+                    [ <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'tools' ) . '&tab=debug&view=issues' ) ) ?>" style="text-decoration: none; outline: none;box-shadow:none;"><?php esc_html_e( 'Errors & Issues', 'wpforo' ); ?></a> ]
 				<?php endif; ?>
             </h3>
             <div style="margin-top:10px; clear:both;">
@@ -36,92 +36,92 @@ $view = ( wpfval( $_GET, 'view' ) ) ? sanitize_text_field( $_GET['view'] ) : '';
                         <tr>
                             <td>
                                 <h4>
-									<?php _e( 'User Data', 'wpforo' ) ?> &nbsp;&nbsp; | &nbsp;&nbsp;
+									<?php esc_html_e( 'User Data', 'wpforo' ) ?> &nbsp;&nbsp; | &nbsp;&nbsp;
 									<?php
-									$wpfu     = ( wpfval( $_POST, 'wpfu' ) ) ? intval( $_POST['wpfu'] ) : WPF()->current_userid;
+									$wpfu     = ( wpfval( $_POST, 'wpfu' ) ) ? intval( $_POST['wpfu'] ?? 0 ) : WPF()->current_userid; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only request parameters that select what this admin screen displays.
 									$user     = WPF()->member->get_member( $wpfu );
 									$usermeta = get_user_meta( $wpfu );
 									?>
                                     <form method="POST" style="display: inline-block">
-										<?php _e( 'User ID', 'wpforo' ) ?>: &nbsp; <input style="display: inline-block; font-size: 12px; padding: 3px 10px; width: 80px; vertical-align: middle;" type="text" name="wpfu" placeholder="<?php _e( 'User ID', 'wpforo' ) ?>" value="<?php echo intval( $wpfu ) ?>">
-                                        <input style="display: inline-block; font-size: 12px; line-height: 20px; height: auto; vertical-align:middle;" type="submit" class="button" value="<?php _e( 'Display User Data', 'wpforo' ); ?>"/>
+										<?php esc_html_e( 'User ID', 'wpforo' ) ?>: &nbsp; <input style="display: inline-block; font-size: 12px; padding: 3px 10px; width: 80px; vertical-align: middle;" type="text" name="wpfu" placeholder="<?php esc_html_e( 'User ID', 'wpforo' ) ?>" value="<?php echo intval( $wpfu ) ?>">
+                                        <input style="display: inline-block; font-size: 12px; line-height: 20px; height: auto; vertical-align:middle;" type="submit" class="button" value="<?php esc_html_e( 'Display User Data', 'wpforo' ); ?>"/>
                                     </form>
                                 </h4>
                             </td>
                         </tr>
 						<?php if( ! empty( $user ) ): ?>
                             <tr>
-                                <td><?php echo wpforo_display_array_data( $user ); ?></td>
+                                <td><?php echo wpforo_display_array_data( $user ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Debug table markup built by wpforo_display_array_data(). ?></td>
                             </tr>
                             <tr>
-                                <td><h4><?php _e( 'User Meta Data', 'wpforo' ) ?></h4></td>
+                                <td><h4><?php esc_html_e( 'User Meta Data', 'wpforo' ) ?></h4></td>
                             </tr>
                             <tr>
                                 <td>
 									<?php
 									$keys = [ 'nickname', 'rich_editing', 'show_admin_bar_front', 'locale', WPF()->blog_prefix . 'capabilities', WPF()->blog_prefix . 'user_level', 'last_activity', wpforo_prefix( 'read_topics' ), 'session_tokens' ];
-									echo wpforo_display_array_data( $usermeta, $keys );
+									echo wpforo_display_array_data( $usermeta, $keys ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Debug table markup built by wpforo_display_array_data().
 									?>
                                 </td>
                             </tr>
 							<?php if( $wpfu == WPF()->current_userid ): ?>
                                 <tr>
-                                    <td><h4><?php _e( 'User Cookies', 'wpforo' ) ?></h4></td>
+                                    <td><h4><?php esc_html_e( 'User Cookies', 'wpforo' ) ?></h4></td>
                                 </tr>
                                 <tr>
                                     <td>
 										<?php
 										$keys = [ wpforo_prefix( 'all_read' ), wpforo_prefix( 'read_topics' ), wpforo_prefix( 'read_forums' ) ];
-										echo wpforo_display_array_data( $_COOKIE, $keys );
+										echo wpforo_display_array_data( $_COOKIE, $keys ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Debug table markup built by wpforo_display_array_data().
 										?>
                                     </td>
                                 </tr>
 							<?php endif; ?>
 						<?php else: ?>
                             <tr>
-                                <td><p style="padding: 0px 20px;"><?php _e( 'No user found.', 'wpforo' ) ?></p></td>
+                                <td><p style="padding: 0px 20px;"><?php esc_html_e( 'No user found.', 'wpforo' ) ?></p></td>
                             </tr>
 						<?php endif; ?>
 					<?php endif; ?>
 					<?php if( $view == 'server' ): ?>
                         <tr>
-                            <td><h4><?php _e( 'Server Information', 'wpforo' ) ?></h4></td>
+                            <td><h4><?php esc_html_e( 'Server Information', 'wpforo' ) ?></h4></td>
                         </tr>
                         <tr>
                             <td>
                                 <table class="wpf-table-data" style="margin: 10px; width: 98%;">
                                     <tr class="wpf-dw-tr">
                                         <td class="wpf-dw-td">USER AGENT</td>
-                                        <td class="wpf-dw-td-value"><?php echo esc_html( $_SERVER['HTTP_USER_AGENT'] ) ?></td>
+                                        <td class="wpf-dw-td-value"><?php echo esc_html( sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ) ) ?></td>
                                     </tr>
                                     <tr class="wpf-dw-tr">
                                         <td class="wpf-dw-td">Web Server</td>
-                                        <td class="wpf-dw-td-value"><?php echo $_SERVER['SERVER_SOFTWARE'] ?></td>
+                                        <td class="wpf-dw-td-value"><?php echo esc_html( sanitize_text_field( wp_unslash( $_SERVER['SERVER_SOFTWARE'] ?? '' ) ) ) ?></td>
                                     </tr>
                                     <tr class="wpf-dw-tr">
                                         <td class="wpf-dw-td">PHP Version</td>
-                                        <td class="wpf-dw-td-value"><?php echo phpversion(); ?></td>
+                                        <td class="wpf-dw-td-value"><?php echo esc_html( phpversion() ); ?></td>
                                     </tr>
                                     <tr class="wpf-dw-tr">
                                         <td class="wpf-dw-td">MySQL Version</td>
-                                        <td class="wpf-dw-td-value"><?php echo WPF()->db->get_var( "SELECT VERSION()" ); ?></td>
+                                        <td class="wpf-dw-td-value"><?php echo esc_html( WPF()->db->get_var( "SELECT VERSION()" ) ); ?></td>
                                     </tr>
                                     <tr class="wpf-dw-tr">
                                         <td class="wpf-dw-td">PHP Max Post Size</td>
-                                        <td class="wpf-dw-td-value"><?php echo ini_get( 'post_max_size' ); ?></td>
+                                        <td class="wpf-dw-td-value"><?php echo esc_html( ini_get( 'post_max_size' ) ); ?></td>
                                     </tr>
                                     <tr class="wpf-dw-tr">
                                         <td class="wpf-dw-td">PHP Max Upload Size</td>
-                                        <td class="wpf-dw-td-value"><?php echo ini_get( 'upload_max_filesize' ); ?></td>
+                                        <td class="wpf-dw-td-value"><?php echo esc_html( ini_get( 'upload_max_filesize' ) ); ?></td>
                                     </tr>
                                     <tr class="wpf-dw-tr">
                                         <td class="wpf-dw-td">PHP Memory Limit</td>
-                                        <td class="wpf-dw-td-value"><?php echo ini_get( 'memory_limit' ); ?></td>
+                                        <td class="wpf-dw-td-value"><?php echo esc_html( ini_get( 'memory_limit' ) ); ?></td>
                                     </tr>
                                     <tr class="wpf-dw-tr">
                                         <td class="wpf-dw-td">PHP DateTime Class</td>
                                         <td class="wpf-dw-td-value" style="line-height: 18px!important;">
-											<?php echo ( class_exists( 'DateTime' ) && class_exists( 'DateTimeZone' ) && method_exists( 'DateTime', 'setTimestamp' ) ) ? '<span class="wpf-green">' . __( 'Available', 'wpforo' ) . '</span>' : '<span class="wpf-red">' . __(
+											<?php echo ( class_exists( 'DateTime' ) && class_exists( 'DateTimeZone' ) && method_exists( 'DateTime', 'setTimestamp' ) ) ? '<span class="wpf-green">' . esc_html__( 'Available', 'wpforo' ) . '</span>' : '<span class="wpf-red">' . esc_html__(
 													'The setTimestamp() method of PHP DateTime class is not available. Please make sure you use PHP 5.4 and higher version on your hosting service.',
 													'wpforo'
 												) . '</span> | <a href="http://php.net/manual/en/datetime.settimestamp.php" target="_blank">more info&raquo;</a>'; ?> </td>
@@ -129,16 +129,16 @@ $view = ( wpfval( $_GET, 'view' ) ) ? sanitize_text_field( $_GET['view'] ) : '';
                                     <tr class="wpf-dw-tr">
                                         <td class="wpf-dw-td">PHP cURL Module</td>
                                         <td class="wpf-dw-td-value" style="line-height: 18px!important;">
-											<?php echo ( function_exists( 'curl_version' ) || extension_loaded( 'curl' ) || in_array( 'curl', get_loaded_extensions() ) ) ? '<span class="wpf-green">' . __( 'Available', 'wpforo' ) . '</span>' : '<span class="wpf-red">' . __( 'Not available', 'wpforo' ) . '</span> <span style="font-size: smaller; color: gray;">( ' . __(
-													'Please contact to your hosting service support team and ask them enable PHP cURL module'
+											<?php echo ( function_exists( 'curl_version' ) || extension_loaded( 'curl' ) || in_array( 'curl', get_loaded_extensions() ) ) ? '<span class="wpf-green">' . esc_html__( 'Available', 'wpforo' ) . '</span>' : '<span class="wpf-red">' . esc_html__( 'Not available', 'wpforo' ) . '</span> <span style="font-size: smaller; color: gray;">( ' . esc_html__(
+													'Please contact to your hosting service support team and ask them enable PHP cURL module', 'wpforo'
 												) . ' )</span> | <a href="https://deliciousbrains.com/php-curl-how-wordpress-makes-http-requests/" target="_blank">more info&raquo;</a>'; ?> </td>
                                     </tr>
 									<?php if( function_exists( 'apache_get_modules' ) ): ?>
                                         <tr class="wpf-dw-tr">
                                             <td class="wpf-dw-td">Permalinks / mod_rewrite</td>
                                             <td class="wpf-dw-td-value" style="line-height: 18px!important;">
-												<?php echo ( in_array( 'mod_rewrite', apache_get_modules() ) ) ? '<span class="wpf-green">' . __( 'Available', 'wpforo' ) . '</span>' : '<span class="wpf-red">' . __( 'Not enabled', 'wpforo' ) . '</span> <span style="font-size: smaller; color: gray;">( ' . __(
-														'Please enable mod_rewrite on your server, this is required for wpForo forum'
+												<?php echo ( in_array( 'mod_rewrite', apache_get_modules() ) ) ? '<span class="wpf-green">' . esc_html__( 'Available', 'wpforo' ) . '</span>' : '<span class="wpf-red">' . esc_html__( 'Not enabled', 'wpforo' ) . '</span> <span style="font-size: smaller; color: gray;">( ' . esc_html__(
+														'Please enable mod_rewrite on your server, this is required for wpForo forum', 'wpforo'
 													) . ' )</span> | <a href="https://codex.wordpress.org/Using_Permalinks#mod_rewrite:_.22Pretty_Permalinks.22" target="_blank">more info&raquo;</a>'; ?>
                                             </td>
                                         </tr>
@@ -150,7 +150,7 @@ $view = ( wpfval( $_GET, 'view' ) ) ? sanitize_text_field( $_GET['view'] ) : '';
 					<?php endif; ?>
 					<?php if( $view == 'issues' ): ?>
                         <tr>
-                            <td><h4><?php _e( 'Issues and Recommendations', 'wpforo' ) ?></h4></td>
+                            <td><h4><?php esc_html_e( 'Issues and Recommendations', 'wpforo' ) ?></h4></td>
                         </tr>
                         <tr>
                             <td>
@@ -158,7 +158,7 @@ $view = ( wpfval( $_GET, 'view' ) ) ? sanitize_text_field( $_GET['view'] ) : '';
                             </td>
                         </tr>
                         <tr>
-                            <td><h4><?php _e( 'Error Logs', 'wpforo' ) ?></h4></td>
+                            <td><h4><?php esc_html_e( 'Error Logs', 'wpforo' ) ?></h4></td>
                         </tr>
                         <tr>
                             <td>
@@ -352,17 +352,17 @@ function wpforo_issues() {
 	if( ! empty( $issues ) ) {
 		foreach( $issues as $key => $issue ) {
 			if( ! empty( $issue ) ) {
-				echo '<tr><td colspan="6" style="background:#d86868; color: #ffffff;font-size:14px; line-height:26px"><b>' . strtoupper( (string) $key ) . '</b></td></tr>';
+				echo '<tr><td colspan="6" style="background:#d86868; color: #ffffff;font-size:14px; line-height:26px"><b>' . esc_html( strtoupper( (string) $key ) ) . '</b></td></tr>';
 				foreach( $issue as $data ) {
 					echo '<tr>';
-					echo '<td class="wpf-ilevel-' . intval( $data['level'] ) . '" style="vertical-align: top;width:25%; font-size:15px; padding:10px; line-height: 22px;">' . $data['message'] . '</td>';
-					echo '<td style="vertical-align: top;font-size:13px;line-height:20px;padding:10px;">' . $data['solution'] . '</td>';
+					echo '<td class="wpf-ilevel-' . intval( $data['level'] ) . '" style="vertical-align: top;width:25%; font-size:15px; padding:10px; line-height: 22px;">' . wp_kses_post( $data['message'] ) . '</td>';
+					echo '<td style="vertical-align: top;font-size:13px;line-height:20px;padding:10px;">' . wp_kses_post( $data['solution'] ) . '</td>';
 					echo '</tr>';
 				}
 			}
 		}
 	} else {
-		echo '<tr><td><p>&nbsp;&nbsp;&nbsp;' . __( 'No issues found', 'wpforo' ) . '<p></td></tr>';
+		echo '<tr><td><p>&nbsp;&nbsp;&nbsp;' . esc_html__( 'No issues found', 'wpforo' ) . '<p></td></tr>';
 	}
 	echo '</table>';
 }
@@ -370,6 +370,7 @@ function wpforo_issues() {
 function wpforo_read_file_revers( $file ) {
 	$result  = [];
 	$numRows = 100;
+	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Reads only the last lines of a server log that can be very large; WP_Filesystem can only load a whole file into memory.
 	$handle  = fopen( $file, "r" );
 	while( ! feof( $handle ) ) {
 		array_push( $result, fgets( $handle, 4096 ) );
@@ -378,14 +379,14 @@ function wpforo_read_file_revers( $file ) {
 	$result = array_filter( $result );
 	$result = array_reverse( $result );
 	if( ! empty( $result ) ) {
-		echo '<h3 style="padding:5px 20px;">' . __( 'Error Log File', 'wpforo' ) . ': <code style="font-size:14px;">' . $file . '</code><h3>';
+		echo '<h3 style="padding:5px 20px;">' . esc_html__( 'Error Log File', 'wpforo' ) . ': <code style="font-size:14px;">' . esc_html( $file ) . '</code><h3>';
 		echo '<ul style="list-style:disc; margin:20px 30px;">';
 		foreach( $result as $error ) {
-			echo '<li style="border-bottom:1px dotted #cccccc; font-size:12px;line-height:16px; padding:0px 0px 3px 0px">' . $error . '</li>';
+			echo '<li style="border-bottom:1px dotted #cccccc; font-size:12px;line-height:16px; padding:0px 0px 3px 0px">' . esc_html( $error ) . '</li>';
 		}
 		echo '</ul>';
 	} else {
-		echo '<p>' . __( 'No errors found', 'wpforo' ) . '</p>';
+		echo '<p>' . esc_html__( 'No errors found', 'wpforo' ) . '</p>';
 	}
 
 }

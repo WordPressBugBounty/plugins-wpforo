@@ -24,7 +24,7 @@ $wpf_cron_nonce_action = 'wpforo_cron_jobs';
 // silent no-op) that a browser refresh re-submitting is safe.
 // -----------------------------------------------------------------------
 if (
-	'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' )
+	isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD']
 	&& isset( $_POST['wpforo_cron_action'] )
 	&& wp_verify_nonce( wpfval( $_POST, '_wpnonce' ), $wpf_cron_nonce_action )
 ) {
@@ -364,34 +364,34 @@ $wpf_fmt_when = function ( $ts ) use ( $now ) {
 	// here to surface on the current request.
 	WPF()->notice->show();
 	?>
-	<h3 style="margin-top: 0;"><?php _e( 'WP-Cron Jobs', 'wpforo' ); ?></h3>
+	<h3 style="margin-top: 0;"><?php esc_html_e( 'WP-Cron Jobs', 'wpforo' ); ?></h3>
 	<p class="wpf-info">
-		<?php _e( 'All scheduled events in this WordPress install. wpForo events are listed first. Use Run Now to fire a single event immediately, or Delete to remove it from the schedule.', 'wpforo' ); ?>
+		<?php esc_html_e( 'All scheduled events in this WordPress install. wpForo events are listed first. Use Run Now to fire a single event immediately, or Delete to remove it from the schedule.', 'wpforo' ); ?>
 	</p>
 
 	<?php if ( $cron_disabled ) : ?>
 		<div class="wpf-cron-banner warning">
-			<strong><?php _e( 'WP-Cron is disabled.', 'wpforo' ); ?></strong>
-			<?php _e( '<code>DISABLE_WP_CRON</code> is set. Events stay scheduled but will not fire automatically — you need to trigger wp-cron.php via a system cron or call it manually.', 'wpforo' ); ?>
+			<strong><?php esc_html_e( 'WP-Cron is disabled.', 'wpforo' ); ?></strong>
+			<?php echo wp_kses_post( __( '<code>DISABLE_WP_CRON</code> is set. Events stay scheduled but will not fire automatically — you need to trigger wp-cron.php via a system cron or call it manually.', 'wpforo' ) ); ?>
 		</div>
 	<?php elseif ( $cron_alt ) : ?>
 		<div class="wpf-cron-banner warning">
-			<strong><?php _e( 'Alternate WP-Cron in use.', 'wpforo' ); ?></strong>
-			<?php _e( '<code>ALTERNATE_WP_CRON</code> is set; events fire via redirect rather than WordPress\'s normal background spawn.', 'wpforo' ); ?>
+			<strong><?php esc_html_e( 'Alternate WP-Cron in use.', 'wpforo' ); ?></strong>
+			<?php echo wp_kses_post( __( '<code>ALTERNATE_WP_CRON</code> is set; events fire via redirect rather than WordPress\'s normal background spawn.', 'wpforo' ) ); ?>
 		</div>
 	<?php else : ?>
 		<div class="wpf-cron-banner ok">
 			<span class="dashicons dashicons-yes-alt" style="vertical-align: text-bottom;"></span>
-			<?php _e( 'WP-Cron is active. Events fire on the next page load past their scheduled time.', 'wpforo' ); ?>
+			<?php esc_html_e( 'WP-Cron is active. Events fire on the next page load past their scheduled time.', 'wpforo' ); ?>
 		</div>
 	<?php endif; ?>
 
 	<div class="wpf-cron-summary">
 		<div class="wpf-cron-counter">
-			<?php printf( __( '<strong>%d</strong> total scheduled events', 'wpforo' ), $total_count ); ?>
+			<?php printf( /* translators: %d: total count */ wp_kses_post( __( '<strong>%d</strong> total scheduled events', 'wpforo' ) ), esc_html( $total_count ) ); ?>
 		</div>
 		<div class="wpf-cron-counter wpforo">
-			<?php printf( __( '<strong>%d</strong> from wpForo', 'wpforo' ), $wpforo_count ); ?>
+			<?php printf( /* translators: %d: count */ wp_kses_post( __( '<strong>%d</strong> from wpForo', 'wpforo' ) ), esc_html( $wpforo_count ) ); ?>
 		</div>
 	</div>
 
@@ -403,7 +403,7 @@ $wpf_fmt_when = function ( $ts ) use ( $now ) {
 				<button type="submit" class="button button-secondary"
 				        onclick="return confirm('<?php echo esc_js( __( 'Run every scheduled wpForo cron event now? Long-running events may delay this admin page.', 'wpforo' ) ); ?>');">
 					<span class="dashicons dashicons-controls-play" style="vertical-align: text-bottom;"></span>
-					<?php _e( 'Run All wpForo Crons Now', 'wpforo' ); ?>
+					<?php esc_html_e( 'Run All wpForo Crons Now', 'wpforo' ); ?>
 				</button>
 			</form>
 		</div>
@@ -411,17 +411,17 @@ $wpf_fmt_when = function ( $ts ) use ( $now ) {
 
 	<?php if ( empty( $rows ) ) : ?>
 		<div class="wpf-cron-empty">
-			<?php _e( 'No scheduled events.', 'wpforo' ); ?>
+			<?php esc_html_e( 'No scheduled events.', 'wpforo' ); ?>
 		</div>
 	<?php else : ?>
 		<table class="wpf-cron-table widefat striped">
 			<thead>
 				<tr>
-					<th><?php _e( 'Hook', 'wpforo' ); ?></th>
-					<th style="width: 18%;"><?php _e( 'Next run', 'wpforo' ); ?></th>
-					<th style="width: 14%;"><?php _e( 'Schedule', 'wpforo' ); ?></th>
-					<th style="width: 13%;"><?php _e( 'Interval', 'wpforo' ); ?></th>
-					<th style="width: 240px;"><?php _e( 'Actions', 'wpforo' ); ?></th>
+					<th><?php esc_html_e( 'Hook', 'wpforo' ); ?></th>
+					<th style="width: 18%;"><?php esc_html_e( 'Next run', 'wpforo' ); ?></th>
+					<th style="width: 14%;"><?php esc_html_e( 'Schedule', 'wpforo' ); ?></th>
+					<th style="width: 13%;"><?php esc_html_e( 'Interval', 'wpforo' ); ?></th>
+					<th style="width: 240px;"><?php esc_html_e( 'Actions', 'wpforo' ); ?></th>
 				</tr>
 			</thead>
 			<tbody>
@@ -441,7 +441,7 @@ $wpf_fmt_when = function ( $ts ) use ( $now ) {
 				// still discoverable on hover.
 				$schedule_h   = $has_display ? $row['schedule'] : $schedule_lbl;
 				$interval_lbl = $row['interval'] > 0 ? $wpf_fmt_interval( $row['interval'] ) : '—';
-				$next_abs     = wp_date( 'Y-m-d H:i:s', $row['timestamp'] );
+				$next_abs     = wpforo_wp_date( 'Y-m-d H:i:s', $row['timestamp'] );
 				$row_class    = $row['is_wpforo'] ? 'wpforo-row' : '';
 				?>
 				<tr class="<?php echo esc_attr( $row_class ); ?>">
@@ -452,7 +452,7 @@ $wpf_fmt_when = function ( $ts ) use ( $now ) {
 						<strong><?php echo esc_html( $row['hook'] ); ?></strong>
 					</td>
 					<td>
-						<div><?php echo $wpf_fmt_when( $row['timestamp'] ); ?></div>
+						<div><?php echo wp_kses_post( $wpf_fmt_when( $row['timestamp'] ) ); ?></div>
 						<div style="color:#888;font-size:11px;"><?php echo esc_html( $next_abs ); ?></div>
 					</td>
 					<td>
@@ -474,7 +474,7 @@ $wpf_fmt_when = function ( $ts ) use ( $now ) {
 								'hook'         => $row['hook'],
 								'source'       => $row['is_wpforo'] ? 'wpForo' : __( 'Other / WordPress core', 'wpforo' ),
 								'timestamp'    => (int) $row['timestamp'],
-								'next_local'   => wp_date( 'Y-m-d H:i:s T', $row['timestamp'] ),
+								'next_local'   => wpforo_wp_date( 'Y-m-d H:i:s T', $row['timestamp'] ),
 								'next_gmt'     => gmdate( 'Y-m-d H:i:s', $row['timestamp'] ) . ' GMT',
 								'next_rel'     => wp_strip_all_tags( $wpf_fmt_when( $row['timestamp'] ) ),
 								// Schedule: raw key + human-readable display (when registered)
@@ -489,7 +489,7 @@ $wpf_fmt_when = function ( $ts ) use ( $now ) {
 							<button type="button" class="button details wpf-cron-details-btn"
 							        data-payload="<?php echo esc_attr( wp_json_encode( $details_payload ) ); ?>"
 							        title="<?php esc_attr_e( 'View full cron event attributes', 'wpforo' ); ?>">
-								<?php _e( 'Details', 'wpforo' ); ?>
+								<?php esc_html_e( 'Details', 'wpforo' ); ?>
 							</button>
 							<form method="post">
 								<?php wp_nonce_field( $wpf_cron_nonce_action ); ?>
@@ -498,18 +498,18 @@ $wpf_fmt_when = function ( $ts ) use ( $now ) {
 								<input type="hidden" name="hook"      value="<?php echo esc_attr( $row['hook'] ); ?>">
 								<input type="hidden" name="md5"       value="<?php echo esc_attr( $row['md5'] ); ?>">
 								<button type="submit" class="button" title="<?php esc_attr_e( 'Fire this event now', 'wpforo' ); ?>">
-									<?php _e( 'Run Now', 'wpforo' ); ?>
+									<?php esc_html_e( 'Run Now', 'wpforo' ); ?>
 								</button>
 							</form>
 							<form method="post"
-							      onsubmit="return confirm('<?php echo esc_js( sprintf( __( 'Delete the scheduled event \"%s\"? This removes it from WP-Cron immediately.', 'wpforo' ), $row['hook'] ) ); ?>');">
+							      onsubmit="return confirm('<?php echo esc_js( sprintf( /* translators: %s: row hook */ __( 'Delete the scheduled event \"%s\"? This removes it from WP-Cron immediately.', 'wpforo' ), $row['hook'] ) ); ?>');">
 								<?php wp_nonce_field( $wpf_cron_nonce_action ); ?>
 								<input type="hidden" name="wpforo_cron_action" value="delete">
 								<input type="hidden" name="timestamp" value="<?php echo (int) $row['timestamp']; ?>">
 								<input type="hidden" name="hook"      value="<?php echo esc_attr( $row['hook'] ); ?>">
 								<input type="hidden" name="md5"       value="<?php echo esc_attr( $row['md5'] ); ?>">
 								<button type="submit" class="button delete" title="<?php esc_attr_e( 'Remove this event from the schedule', 'wpforo' ); ?>">
-									<?php _e( 'Delete', 'wpforo' ); ?>
+									<?php esc_html_e( 'Delete', 'wpforo' ); ?>
 								</button>
 							</form>
 						</div>
@@ -524,45 +524,45 @@ $wpf_fmt_when = function ( $ts ) use ( $now ) {
 	<div id="wpf-cron-modal-overlay" class="wpf-cron-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="wpf-cron-modal-title" aria-hidden="true">
 		<div class="wpf-cron-modal">
 			<div class="wpf-cron-modal-header">
-				<h3 id="wpf-cron-modal-title"><?php _e( 'Cron event details', 'wpforo' ); ?></h3>
+				<h3 id="wpf-cron-modal-title"><?php esc_html_e( 'Cron event details', 'wpforo' ); ?></h3>
 				<button type="button" class="wpf-cron-modal-close" aria-label="<?php esc_attr_e( 'Close', 'wpforo' ); ?>">&times;</button>
 			</div>
 			<div class="wpf-cron-modal-body">
 				<dl>
-					<dt><?php _e( 'Hook', 'wpforo' ); ?></dt>
+					<dt><?php esc_html_e( 'Hook', 'wpforo' ); ?></dt>
 					<dd><code data-field="hook"></code></dd>
 
-					<dt><?php _e( 'Source', 'wpforo' ); ?></dt>
+					<dt><?php esc_html_e( 'Source', 'wpforo' ); ?></dt>
 					<dd data-field="source"></dd>
 
-					<dt><?php _e( 'Next run (site time)', 'wpforo' ); ?></dt>
+					<dt><?php esc_html_e( 'Next run (site time)', 'wpforo' ); ?></dt>
 					<dd data-field="next_local"></dd>
 
-					<dt><?php _e( 'Next run (GMT)', 'wpforo' ); ?></dt>
+					<dt><?php esc_html_e( 'Next run (GMT)', 'wpforo' ); ?></dt>
 					<dd data-field="next_gmt"></dd>
 
-					<dt><?php _e( 'Relative', 'wpforo' ); ?></dt>
+					<dt><?php esc_html_e( 'Relative', 'wpforo' ); ?></dt>
 					<dd data-field="next_rel"></dd>
 
-					<dt><?php _e( 'Schedule', 'wpforo' ); ?></dt>
+					<dt><?php esc_html_e( 'Schedule', 'wpforo' ); ?></dt>
 					<dd>
 						<code data-field="schedule"></code>
 						<span data-field="schedule_lbl" style="color:#666;margin-left:6px;"></span>
 					</dd>
 
-					<dt><?php _e( 'Interval', 'wpforo' ); ?></dt>
+					<dt><?php esc_html_e( 'Interval', 'wpforo' ); ?></dt>
 					<dd>
 						<span data-field="interval_lbl"></span>
 						<span data-field="interval" style="color:#666;"></span>
 					</dd>
 
-					<dt><?php _e( 'Arguments', 'wpforo' ); ?></dt>
+					<dt><?php esc_html_e( 'Arguments', 'wpforo' ); ?></dt>
 					<dd><pre data-field="args"></pre></dd>
 
-					<dt><?php _e( 'Signature (md5)', 'wpforo' ); ?></dt>
+					<dt><?php esc_html_e( 'Signature (md5)', 'wpforo' ); ?></dt>
 					<dd><code data-field="md5"></code></dd>
 
-					<dt><?php _e( 'Unix timestamp', 'wpforo' ); ?></dt>
+					<dt><?php esc_html_e( 'Unix timestamp', 'wpforo' ); ?></dt>
 					<dd><code data-field="timestamp"></code></dd>
 				</dl>
 			</div>

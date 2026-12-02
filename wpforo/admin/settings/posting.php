@@ -18,7 +18,7 @@ WPF()->settings->form_field( 'posting', 'comment_body_max_length' );
 ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-edit"></span> <?php _e( 'Edit and Delete', 'wpforo' ) ?>
+        <span class="dashicons dashicons-edit"></span> <?php esc_html_e( 'Edit and Delete', 'wpforo' ) ?>
     </div>
 
 <?php
@@ -33,7 +33,7 @@ WPF()->settings->form_field( 'posting', 'edit_log_display_limit' );
 
 <?php if( wpforo_is_module_enabled( 'revisions' ) ) : ?>
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-schedule"></span> <?php _e( 'Post Preview and Auto Drafting', 'wpforo' ) ?>
+        <span class="dashicons dashicons-schedule"></span> <?php esc_html_e( 'Post Preview and Auto Drafting', 'wpforo' ) ?>
     </div>
 
     <?php
@@ -45,7 +45,7 @@ WPF()->settings->form_field( 'posting', 'edit_log_display_limit' );
 <?php endif ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-paperclip"></span> <?php _e( 'Attachments', 'wpforo' ) ?>
+        <span class="dashicons dashicons-paperclip"></span> <?php esc_html_e( 'Attachments', 'wpforo' ) ?>
     </div>
 
 <?php
@@ -54,7 +54,7 @@ WPF()->settings->form_field( 'posting', 'attachs_to_medialib' );
 ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-editor-kitchensink"></span> <?php _e( 'Rich Editor Toolbar Location', 'wpforo' ) ?>
+        <span class="dashicons dashicons-editor-kitchensink"></span> <?php esc_html_e( 'Rich Editor Toolbar Location', 'wpforo' ) ?>
     </div>
 
 <?php
@@ -63,13 +63,13 @@ WPF()->settings->form_field( 'posting', 'reply_editor_toolbar_location' );
 ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-shortcode"></span> <?php _e( 'Apply Shortcodes', 'wpforo' ) ?>
+        <span class="dashicons dashicons-shortcode"></span> <?php esc_html_e( 'Apply Shortcodes', 'wpforo' ) ?>
     </div>
 
 <?php WPF()->settings->form_field( 'posting', 'content_do_shortcode' ); ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-text"></span> <?php _e( 'Post Content', 'wpforo' ) ?>
+        <span class="dashicons dashicons-text"></span> <?php esc_html_e( 'Post Content', 'wpforo' ) ?>
     </div>
 
 <?php WPF()->settings->form_field( 'posting', 'extra_html_tags' );

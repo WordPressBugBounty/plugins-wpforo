@@ -1,3 +1,4 @@
+<?php if ( ! defined( 'ABSPATH' ) ) exit; ?>
 <div class="wpforo-ai-helper<?php echo $wpf_ai_assistant_open ? ' wpf-ai-open' : ''; ?>" data-ai-preferences="<?php echo esc_attr( wp_json_encode( $wpf_ai_preferences ) ); ?>">
     <div class="wpf-ai-helper-content"<?php echo $wpf_ai_assistant_open ? ' style="display: block;"' : ''; ?>>
         <div class="wpf-ai-helper-inner">
@@ -144,7 +145,7 @@
                                         foreach ( $wpf_ai_languages as $code => $name ) :
                                             $selected = ( $current_lang === $code ) ? 'selected' : '';
                                             ?>
-                                            <option value="<?php echo esc_attr( $code ); ?>" <?php echo $selected; ?>><?php echo esc_html( $name ); ?></option>
+                                            <option value="<?php echo esc_attr( $code ); ?>" <?php echo esc_attr( $selected ); ?>><?php echo esc_html( $name ); ?></option>
                                         <?php endforeach; ?>
                                     </select>
                                     <p class="wpf-ai-pref-desc"><?php wpforo_phrase('AI will generate responses in this language') ?></p>

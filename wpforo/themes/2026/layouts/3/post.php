@@ -15,7 +15,7 @@
 		<div class="wpforo-qa-item-wrap">
             <?php if($post['parentid'] == 0): ?>
                 <?php $member = wpforo_member($post); $wpf_is_anon = function_exists('wpforo_is_anonymous_mask_member') ? wpforo_is_anonymous_mask_member($member) : false; $post_url = wpforo_post($post['postid'],'url'); ?>
-                <div id="post-<?php echo wpforo_bigintval($post['postid']) ?>" data-postid="<?php echo wpforo_bigintval($post['postid']) ?>" data-userid="<?php echo wpforo_bigintval($member['userid']) ?>" data-mention="<?php echo esc_attr( ( wpforo_setting( 'profiles', 'mention_nicknames' ) ? $member['user_nicename'] : '') ) ?>" data-isowner="<?php echo esc_attr( (int) (bool) wpforo_is_owner($member['userid']) ) ?>" class="post-wrap wpfn-<?php echo ($key+1); ?><?php if( !$post['is_first_post'] ) echo ' wpf-answer-wrap'; else echo ' wpfp-first'; ?>" <?php echo ($key == 1) ? ' style="border-top:none;" ' : ''; ?>>
+                <div id="post-<?php echo esc_attr( wpforo_bigintval($post['postid']) ) ?>" data-postid="<?php echo esc_attr( wpforo_bigintval($post['postid']) ) ?>" data-userid="<?php echo esc_attr( wpforo_bigintval($member['userid']) ) ?>" data-mention="<?php echo esc_attr( ( wpforo_setting( 'profiles', 'mention_nicknames' ) ? $member['user_nicename'] : '') ) ?>" data-isowner="<?php echo esc_attr( (int) (bool) wpforo_is_owner($member['userid']) ) ?>" class="post-wrap wpfn-<?php echo (esc_attr( $key+1 )); ?><?php if( !$post['is_first_post'] ) echo ' wpf-answer-wrap'; else echo ' wpfp-first'; ?>" <?php echo ($key == 1) ? ' style="border-top:none;" ' : ''; ?>>
                     <?php wpforo_share_toggle($post_url, $post['body']); ?>
                     <div class="wpforo-post wpfcl-1">
                         <div class="wpf-left">
@@ -51,7 +51,7 @@
                             </div>
                             <div class="wpforo-post-author">
                                 <?php if(  WPF()->usergroup->can('va') && wpforo_setting( 'profiles', 'avatars' ) ) : ?>
-                                    <div class="wpforo-post-avatar"><?php echo wpforo_user_avatar($member) ?></div>
+                                    <div class="wpforo-post-avatar"><?php echo wpforo_user_avatar($member) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Avatar <img> markup returned by WPF()->member->get_avatar(). ?></div>
                                 <?php endif; ?>
                                 <div class="wpforo-post-author-details">
                                     <div class="wpforo-post-author-name">
@@ -91,7 +91,7 @@
                                     <?php
                                         if( $post['is_first_post'] ){
                                             $answer_button = wpforo_setting( 'posting', 'qa_display_answer_editor' ) ? 'style="display:none;"' : '';
-                                            echo '<div class="wpf-answer-button" ' . $answer_button . '>';
+                                            echo '<div class="wpf-answer-button" ' . $answer_button . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static attribute string set above.
                                             wpforo_post_buttons( 'icon-text', 'answer', $forum, $topic, $post );
                                             echo '</div>';
                                         }
@@ -132,7 +132,7 @@
                             <div class="wpforo-qa-comment-loadrest">
 					            <?php if( $comment_count > ($count_comments = count($comments)) ) : ?>
                                     <a class="wpforo-qa-show-rest-comments" title="<?php wpforo_phrase('expand to show all comments on this post') ?>">
-							            <?php printf( wpforo_phrase('show %d more comments', false), ($comment_count - $count_comments ) ) ?>
+							            <?php printf( esc_html( wpforo_phrase('show %d more comments', false) ), (esc_html( $comment_count - $count_comments ) ) ) ?>
                                     </a>
 					            <?php endif; ?>
                             </div>
@@ -160,7 +160,7 @@
                         <div class="wpf-answer-sep">
                             <div class="wpf-answer-title">
                                 <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12.0867962,18 L6,21.8042476 L6,18 L4,18 C2.8954305,18 2,17.1045695 2,16 L2,4 C2,2.8954305 2.8954305,2 4,2 L20,2 C21.1045695,2 22,2.8954305 22,4 L22,16 C22,17.1045695 21.1045695,18 20,18 L12.0867962,18 Z M8,18.1957524 L11.5132038,16 L20,16 L20,4 L4,4 L4,16 L8,16 L8,18.1957524 Z M11,10.5857864 L15.2928932,6.29289322 L16.7071068,7.70710678 L11,13.4142136 L7.29289322,9.70710678 L8.70710678,8.29289322 L11,10.5857864 Z" fill-rule="evenodd"/></svg>
-                                <?php ( $topic['answers'] > 1 ) ? printf( wpforo_phrase('%d Answers', false), $topic['answers'] ) : printf( wpforo_phrase('%d Answer', false), $topic['answers'] ) ; ?>
+                                <?php ( $topic['answers'] > 1 ) ? printf( esc_html( wpforo_phrase('%d Answers', false) ), esc_html( $topic['answers'] ) ) : printf( esc_html( wpforo_phrase('%d Answer', false) ), esc_html( $topic['answers'] ) ) ; ?>
                             </div>
                             <div class="wpf-answer-filter">
                                 <?php wpforo_posts_ordering_dropdown() ?>

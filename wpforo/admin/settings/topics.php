@@ -5,7 +5,7 @@
 <?php WPF()->settings->header( 'topics' ); ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-screenoptions"></span> <?php _e( 'Extended Forum Layout', 'wpforo' ) ?>
+        <span class="dashicons dashicons-screenoptions"></span> <?php esc_html_e( 'Extended Forum Layout', 'wpforo' ) ?>
     </div>
 
 <?php
@@ -15,7 +15,7 @@ WPF()->settings->form_field( 'topics', 'layout_extended_intro_posts_length' );
 ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-screenoptions"></span> <?php _e( 'Q&A Forum Layout', 'wpforo' ) ?>
+        <span class="dashicons dashicons-screenoptions"></span> <?php esc_html_e( 'Q&A Forum Layout', 'wpforo' ) ?>
     </div>
 
 <?php
@@ -25,7 +25,7 @@ WPF()->settings->form_field( 'topics', 'layout_qa_first_post_reply' );
 ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-screenoptions"></span> <?php _e( 'Threaded Forum Layout', 'wpforo' ) ?>
+        <span class="dashicons dashicons-screenoptions"></span> <?php esc_html_e( 'Threaded Forum Layout', 'wpforo' ) ?>
     </div>
 
 <?php
@@ -35,7 +35,7 @@ WPF()->settings->form_field( 'topics', 'layout_threaded_first_post_reply' );
 ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-admin-generic"></span> <?php _e( 'General', 'wpforo' ) ?>
+        <span class="dashicons dashicons-admin-generic"></span> <?php esc_html_e( 'General', 'wpforo' ) ?>
     </div>
 
 <?php
@@ -66,11 +66,11 @@ WPF()->settings->form_field( 'topics', 'search_max_results' );
                                     <tr style="background-color: transparent;">
                                         <td style="border-bottom: 1px dashed #aaaaaa; padding: 8px 0;">
                                             <div class="wpf-switch-field">
-                                                <input type="radio" value="1" name="<?php echo $name ?>" id="<?php echo sanitize_title( $name ) ?>_1" <?php checked( $value ) ?>><label for="<?php echo sanitize_title( $name ) ?>_1"><?php _e( 'Yes', 'wpforo' ); ?></label> &nbsp;
-                                                <input type="radio" value="0" name="<?php echo $name ?>" id="<?php echo sanitize_title( $name ) ?>_0" <?php checked( $value, false ) ?>><label for="<?php echo sanitize_title( $name ) ?>_0"><?php _e( 'No', 'wpforo' ); ?></label>
+                                                <input type="radio" value="1" name="<?php echo esc_attr( $name ) ?>" id="<?php echo esc_attr( sanitize_title( $name ) ) ?>_1" <?php checked( $value ) ?>><label for="<?php echo esc_attr( sanitize_title( $name ) ) ?>_1"><?php esc_html_e( 'Yes', 'wpforo' ); ?></label> &nbsp;
+                                                <input type="radio" value="0" name="<?php echo esc_attr( $name ) ?>" id="<?php echo esc_attr( sanitize_title( $name ) ) ?>_0" <?php checked( $value, false ) ?>><label for="<?php echo esc_attr( sanitize_title( $name ) ) ?>_0"><?php esc_html_e( 'No', 'wpforo' ); ?></label>
                                             </div>
                                         </td>
-                                        <th style="border-bottom: 1px dashed #aaaaaa; width: auto;"><label style="font-weight: normal;"><?php echo $layout['name'] ?></label></th>
+                                        <th style="border-bottom: 1px dashed #aaaaaa; width: auto;"><label style="font-weight: normal;"><?php echo esc_html( $layout['name'] ) ?></label></th>
                                     </tr>
 								<?php endforeach; ?>
                             </table>
@@ -80,7 +80,7 @@ WPF()->settings->form_field( 'topics', 'search_max_results' );
                 </tbody>
             </table>
         </div>
-		<?php echo WPF()->settings->get_doc_link( $union_first_post ) ?>
+		<?php echo WPF()->settings->get_doc_link( $union_first_post ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called wpForo method. ?>
     </div>
     <!-- Option end -->
 

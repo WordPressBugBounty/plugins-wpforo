@@ -86,9 +86,9 @@ $json = json_encode( $data );
 ?>
 <div id="wpf-widget-recent-replies" class="wpforo-block-recent-posts wpforo-widget-wrap">
     <?php if( ! empty( $instance['title'] ) ) : ?>
-        <h3 class="widget-title"><?php echo apply_filters( 'widget_title', $instance['title'] ); ?></h3>
+        <h3 class="widget-title"><?php echo wp_kses_post( apply_filters( 'widget_title', $instance['title'] ) ); ?></h3>
     <?php endif; ?>
     <div class="wpforo-widget-content wpforo-ajax-widget <?php echo( ! $onload ? 'wpforo-ajax-widget-onload-false' : '' ); ?>" data-json="<?php echo esc_attr( $json ); ?>">
-        <?php echo $html; ?>
+        <?php echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Widget HTML built by the widget class. ?>
     </div>
 </div>

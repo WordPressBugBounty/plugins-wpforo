@@ -58,7 +58,7 @@ add_action( 'admin_notices', function() {
                         <hr/><table>%1$s</table>
                     </div>
             </div>',
-			$message
+			wp_kses_post( $message )
 		);
 		?>
         <script>
@@ -155,9 +155,10 @@ add_filter( 'register_url', function( $register_url ) {
 
 add_filter( 'login_url', function( $login_url ) {
 	if( wpforo_setting( 'authorization', 'use_our_login_url' ) && strpos(
-		                                                              (string) $_SERVER['REQUEST_URI'],
+		                                                              sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ),
 		                                                              '/wp-json/'
 	                                                              ) !== 0 && strpos(
+		                                                                         // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_wp_debug_backtrace_summary -- Not debug output: the call stack shows whether the login URL is requested by the WordPress auth-check popup, which must keep the default URL.
 		                                                                         (string) wp_debug_backtrace_summary(),
 		                                                                         'wp_auth_check_html, wp_login_url,'
 	                                                                         ) === false ) {
@@ -281,7 +282,7 @@ function wpforo_hook_usage( $hook = '' ) {
 	$output = '<div style="color: #990000; font-size: 16px;">Notice: a plugin conflict has been detected. wpForo forums are affected by other plugin errors.
         Please deactivate all plugins, delete all caches and test again.
         Then activate all plugins back one by one and find the conflict maker plugin.</div>
-        <pre style="display: none;">' . ( empty( $hook ) || ! isset( $wp_filter[ $hook ] ) ? 'No hook usage' : print_r(
+        <pre style="display: none;">' . ( empty( $hook ) || ! isset( $wp_filter[ $hook ] ) ? 'No hook usage' : print_r( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r -- Hidden diagnostic list of the hook's callbacks inside the plugin-conflict notice.
 			$wp_filter[ $hook ],
 			true
 		) ) . '</pre>';
@@ -378,6 +379,7 @@ function wpforo_include_once_theme_functions() {
 add_action( 'wpforo_after_init', 'wpforo_include_once_theme_functions' );
 
 function wpforo_meta_title( $title ) {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 	$meta_title = [];
 
 	if( ! wpforo_setting( 'seo', 'seo_title' ) ) return $title;
@@ -443,7 +445,7 @@ function wpforo_meta_title( $title ) {
 					$wpfpaged = ( isset( $_GET['wpfpaged'] ) && $_GET['wpfpaged'] > 1 ) ? ' - ' . wpforo_phrase(
 							'page',
 							false
-						) . ' ' . $_GET['wpfpaged'] . ' ' : '';
+						) . ' ' . intval( $_GET['wpfpaged'] ) . ' ' : '';
 					$view     = wpfval( $_GET, 'view' );
 					if( $view == 'unread' ) {
 						$main_title = wpforo_phrase( 'Unread Posts', false );
@@ -458,7 +460,7 @@ function wpforo_meta_title( $title ) {
 					$wpfpaged   = ( isset( $_GET['wpfpaged'] ) && $_GET['wpfpaged'] > 1 ) ? ' - ' . wpforo_phrase(
 							'page',
 							false
-						) . ' ' . $_GET['wpfpaged'] . ' ' : '';
+						) . ' ' . intval( $_GET['wpfpaged'] ) . ' ' : '';
 					$meta_title = [
 						wpforo_phrase( 'Tags', false ) . $wpfpaged,
 						WPF()->board->get_current( 'settings' )['title'],
@@ -467,13 +469,13 @@ function wpforo_meta_title( $title ) {
 				} elseif( $template === 'search' && wpfval( $_GET, 'wpfin' ) && wpfval(
 						$_GET,
 						'wpfs'
-					) && $_GET['wpfin'] === 'tag' ) {
+					) && isset( $_GET['wpfin'] ) && $_GET['wpfin'] === 'tag' ) {
 					$wpfpaged   = ( isset( $_GET['wpfpaged'] ) && $_GET['wpfpaged'] > 1 ) ? ' - ' . wpforo_phrase(
 							'page',
 							false
-						) . ' ' . $_GET['wpfpaged'] . ' ' : '';
+						) . ' ' . intval( $_GET['wpfpaged'] ) . ' ' : '';
 					$meta_title = [
-						wpforo_phrase( 'Topic Tag:', false ) . ' ' . esc_html( $_GET['wpfs'] ),
+						wpforo_phrase( 'Topic Tag:', false ) . ' ' . esc_html( sanitize_text_field( wp_unslash( $_GET['wpfs'] ?? '' ) ) ),
 						$wpfpaged,
 						WPF()->board->get_current( 'settings' )['title'],
 					];
@@ -482,7 +484,7 @@ function wpforo_meta_title( $title ) {
 					$wpfpaged   = ( isset( $_GET['wpfpaged'] ) && $_GET['wpfpaged'] > 1 ) ? ' - ' . wpforo_phrase(
 							'page',
 							false
-						) . ' ' . $_GET['wpfpaged'] . ' ' : '';
+						) . ' ' . intval( $_GET['wpfpaged'] ) . ' ' : '';
 					$meta_title = [
 						wpforo_phrase( ucfirst( (string) $template ), false ) . $wpfpaged,
 						WPF()->board->get_current( 'settings' )['title'],
@@ -520,6 +522,7 @@ function wpforo_meta_title( $title ) {
 	} else {
 		return $title;
 	}
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 }
 
 add_filter( 'document_title_parts', 'wpforo_meta_title', 100 );
@@ -575,6 +578,7 @@ function wpforo_get_canonical_url() {
 }
 
 function wpforo_add_meta_tags() {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 	if( ! wpforo_setting( 'seo', 'seo_meta' ) ) {
 		return;
 	}
@@ -681,19 +685,19 @@ function wpforo_add_meta_tags() {
 				$wpfpaged    = ( isset( $_GET['wpfpaged'] ) && $_GET['wpfpaged'] > 1 ) ? wpforo_phrase(
 					                                                                         'Page',
 					                                                                         false
-				                                                                         ) . ' ' . $_GET['wpfpaged'] . ' | ' : '';
+				                                                                         ) . ' ' . intval( $_GET['wpfpaged'] ) . ' | ' : '';
 				$description = $wpfpaged . wpforo_phrase( 'Forum Members List', false );
 			} elseif( isset( WPF()->current_object['template'] ) && WPF()->current_object['template'] === 'recent' ) {
 				$wpfpaged    = ( isset( $_GET['wpfpaged'] ) && $_GET['wpfpaged'] > 1 ) ? wpforo_phrase(
 					                                                                         'Page',
 					                                                                         false
-				                                                                         ) . ' ' . $_GET['wpfpaged'] . ' | ' : '';
+				                                                                         ) . ' ' . intval( $_GET['wpfpaged'] ) . ' | ' : '';
 				$description = $wpfpaged . wpforo_phrase( 'Recent Posts', false );
 			} elseif( isset( WPF()->current_object['template'] ) && WPF()->current_object['template'] === 'tags' ) {
 				$wpfpaged    = ( isset( $_GET['wpfpaged'] ) && $_GET['wpfpaged'] > 1 ) ? wpforo_phrase(
 					                                                                         'Page',
 					                                                                         false
-				                                                                         ) . ' ' . $_GET['wpfpaged'] . ' | ' : '';
+				                                                                         ) . ' ' . intval( $_GET['wpfpaged'] ) . ' | ' : '';
 				$description = $wpfpaged . wpforo_phrase( 'Tags', false );
 			} elseif( $tag = wpforo_get_current_tag_name() ) {
 				$title       = $paged . trim( (string) wpforo_phrase( 'Topic Tag:', false ) ) . ' ' . $tag;
@@ -709,7 +713,7 @@ function wpforo_add_meta_tags() {
 					$noindex = "<meta name=\"robots\" content=\"noindex\">\r\n";
 				}
 			}
-			$description = strip_tags( str_replace( '>', '> ', $description ) );
+			$description = wp_strip_all_tags( str_replace( '>', '> ', $description ) );
 			$description = preg_replace( '#[\t\r\n]+#iu', ' ', $description );
 			if( $image ) {
 				$og_img = '<meta property="og:image" content="' . $image . '" />' . "\r\n";
@@ -731,15 +735,17 @@ function wpforo_add_meta_tags() {
 				             $title
 			             ) . "\" />\r\n<meta property=\"twitter:card\" content=\"summary_large_image\" />\r\n" . $tw_img . "<!-- wpForo SEO End -->\r\n\r\n";
 			$schema    = "<!-- wpForo Schema -->" . $schema . "\r\n<!-- wpForo Schema End -->\r\n\r\n";
-			echo apply_filters( 'wpforo_seo_meta_tags', $meta_tags . $schema );
+			echo apply_filters( 'wpforo_seo_meta_tags', $meta_tags . $schema ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Meta tags and JSON-LD built by the SEO helpers; kses would strip them.
 		}
 	}
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 }
 
 add_action( 'wp_head', 'wpforo_add_meta_tags', 1 );
 
 add_action( 'wp_ajax_wpforo_answer_ajax', 'wpf_answer' );
 function wpf_answer() {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 	wpforo_verify_nonce( 'wpforo_answer_ajax' );
 	$response = [ 'notice' => WPF()->notice->get_notices() ];
 	if( ! is_user_logged_in() ) {
@@ -792,6 +798,7 @@ function wpf_answer() {
 		wp_send_json_success( $response );
 	}
 	wp_send_json_error( $response );
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 add_action( 'wp_ajax_wpforo_quote_ajax', 'wpf_quote' );
@@ -802,9 +809,7 @@ function wpf_quote() {
 		exit();
 	}
 	$post = WPF()->db->get_row(
-		'SELECT * FROM ' . WPF()->tables->posts . ' WHERE topicid = ' . $current_topicid . ' AND postid =' . wpforo_bigintval(
-			$_POST['postid']
-		),
+		'SELECT * FROM ' . WPF()->tables->posts . ' WHERE topicid = ' . $current_topicid . ' AND postid =' . wpforo_bigintval( sanitize_text_field( wp_unslash( $_POST['postid'] ?? '' ) ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 		ARRAY_A
 	);
 	if( ! ( WPF()->perm->forum_can( 'cr', $post['forumid'] ) || ( wpforo_is_owner(
@@ -831,13 +836,14 @@ function wpf_quote() {
 
 add_action( 'wp_ajax_wpforo_report_ajax', 'wpf_report' );
 function wpf_report() {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 	wpforo_verify_nonce( 'wpforo_report_ajax' );
 	if( ! is_user_logged_in() ) {
 		WPF()->notice->add( wpforo_get_login_or_register_notice_text() );
 		wp_send_json_error( WPF()->notice->get_notices() );
 	}
 
-	if( ! isset( $_POST['reportmsg'] ) || ! $_POST['reportmsg'] || ! isset( $_POST['postid'] ) || ! $_POST['postid'] ) {
+	if( empty( $_POST['reportmsg'] ) || empty( $_POST['postid'] ) ) {
 		WPF()->notice->add( 'Error: please insert some text to report.', 'error' );
 		wp_send_json_error( WPF()->notice->get_notices() );
 	}
@@ -851,7 +857,7 @@ function wpf_report() {
 	}
 
 	############### Sending Email  ##################
-	$report_text = substr( strip_tags( (string) $_POST['reportmsg'] ), 0, 1000 );
+	$report_text = substr( wp_strip_all_tags( (string) $_POST['reportmsg'] ), 0, 1000 ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Left slashed on purpose; the assembled e-mail is unslashed with stripslashes() below.
 	$reporter    = '<a href="' . WPF()->current_user['profile_url'] . '">' . ( WPF()->current_user['display_name'] ? WPF()->current_user['display_name'] : urldecode(
 			(string) WPF()->current_user['user_nicename']
 		) ) . '</a>';
@@ -868,7 +874,7 @@ function wpf_report() {
 		'<a target="_blank" href="' . esc_url( (string) $post_url ) . '">' . esc_url( (string) $post_url ) . '</a>',
 	];
 
-	$subject = stripslashes( strip_tags( str_replace( $from_tags, $to_words, (string) $subject ) ) );
+	$subject = stripslashes( wp_strip_all_tags( str_replace( $from_tags, $to_words, (string) $subject ) ) );
 	$message = stripslashes( str_replace( $from_tags, $to_words, (string) $message ) );
 
 	$admin_emails = wpforo_setting( 'email', 'admin_emails' );
@@ -883,14 +889,16 @@ function wpf_report() {
 	remove_filter( 'wp_mail_content_type', 'wpforo_set_html_content_type' );
 
 	############### Sending Email end  ##############
-	do_action( 'wpforo_after_post_report', $postid, $forumid, $_POST['reportmsg'] );
+	do_action( 'wpforo_after_post_report', $postid, $forumid, $_POST['reportmsg'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Passed to the hook as received so existing listeners keep getting the same value.
 	WPF()->notice->add( 'Message has been sent', 'success' );
 	wp_send_json_success( WPF()->notice->get_notices() );
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 add_action( 'wp_ajax_wpforo_sticky_ajax', 'wpf_sticky' );
 add_action( 'wp_ajax_nopriv_wpforo_sticky_ajax', 'wpf_sticky' );
 function wpf_sticky() {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 	wpforo_verify_nonce( 'wpforo_sticky_ajax' );
 	WPF()->notice->add( 'wrong data', 'error' );
 	$response = [ 'notice' => WPF()->notice->get_notices() ];
@@ -924,10 +932,12 @@ function wpf_sticky() {
 		}
 	}
 	wp_send_json_error( $response );
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 add_action( 'wp_ajax_wpforo_private_ajax', 'wpf_private' );
 function wpf_private() {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 	wpforo_verify_nonce( 'wpforo_private_ajax' );
 	if( ! WPF()->current_userid ) {
 		wp_send_json_error();
@@ -950,11 +960,13 @@ function wpf_private() {
 		wp_send_json_success();
 	}
 	wp_send_json_error();
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 add_action( 'wp_ajax_wpforo_solved_ajax', 'wpf_solved' );
 add_action( 'wp_ajax_nopriv_wpforo_solved_ajax', 'wpf_solved' );
 function wpf_solved() {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 	wpforo_verify_nonce( 'wpforo_solved_ajax' );
 	if( ! WPF()->current_userid ) {
 		wp_send_json_error();
@@ -983,10 +995,12 @@ function wpf_solved() {
 		}
 	}
 	wp_send_json_error();
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 add_action( 'wp_ajax_wpforo_approve_ajax', 'wpf_approve' );
 function wpf_approve() {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 	wpforo_verify_nonce( 'wpforo_approve_ajax' );
 	if( ! WPF()->current_userid ) {
 		WPF()->notice->add( wpforo_get_login_or_register_notice_text() );
@@ -1008,10 +1022,12 @@ function wpf_approve() {
 		wp_send_json_success();
 	}
 	wp_send_json_error();
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 add_action( 'wp_ajax_wpforo_close_ajax', 'wpf_close' );
 function wpf_close() {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 	wpforo_verify_nonce( 'wpforo_close_ajax' );
 	if( ! WPF()->current_userid ) {
 		wp_send_json_error();
@@ -1041,6 +1057,7 @@ function wpf_close() {
 		wp_send_json_success();
 	}
 	wp_send_json_error();
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 add_action( 'wp_ajax_wpforo_post_edit', 'wpforo_post_edit' );
@@ -1048,7 +1065,7 @@ add_action( 'wp_ajax_nopriv_wpforo_post_edit', 'wpforo_post_edit' );
 function wpforo_post_edit() {
 	wpforo_verify_nonce( 'wpforo_post_edit' );
 	$r = [ 'html' => '' ];
-	if( $postid = wpforo_bigintval( wpfval( $_POST, 'postid' ) ) ) {
+	if( $postid = wpforo_bigintval( wpfval( $_POST, 'postid' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 		if( $post = WPF()->post->get_post( $postid, false ) ) {
 			// forum_can() is a usergroup-level check and takes no post id, so for
 			// guests it cannot prove ownership of THIS post. Without this gate the
@@ -1087,6 +1104,7 @@ function wpforo_post_edit() {
 
 add_action( 'wp_ajax_wpforo_delete_ajax', 'wpf_delete' );
 function wpf_delete() {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 	wpforo_verify_nonce( 'wpforo_delete_ajax' );
 	$resp   = [];
 	$status = (string) wpfval( $_POST, 'status' );
@@ -1117,6 +1135,7 @@ function wpf_delete() {
 
 	$resp['notice'] = WPF()->notice->get_notices();
 	wp_send_json_error( $resp );
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 add_action( 'wp_ajax_wpforo_layout4_loadmore', 'wpfl4_loadmore' );
@@ -1131,7 +1150,7 @@ function wpfl4_loadmore() {
 		'filter'  => 'newest',
 		'paged'   => 1,
 	];
-	$request  = array_merge( $request, $_POST );
+	$request  = array_merge( $request, $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 
 	if( $forumid = intval( $request['forumid'] ) ) {
 		$items_count = 0;
@@ -1194,12 +1213,13 @@ function wpfl4_loadmore() {
 add_action( 'wp_ajax_wpforo_load_more_activities', 'wpforo_load_more_activities' );
 add_action( 'wp_ajax_nopriv_wpforo_load_more_activities', 'wpforo_load_more_activities' );
 function wpforo_load_more_activities() {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 	wpforo_verify_nonce( 'wpforo_load_more_activities' );
 
 	$items_per_page = 20;
 	$page           = ! empty( $_POST['page'] ) ? intval( $_POST['page'] ) : 1;
-	$activity_type  = ! empty( $_POST['type'] ) ? sanitize_text_field( $_POST['type'] ) : 'all';
-	$period         = ! empty( $_POST['period'] ) ? sanitize_text_field( $_POST['period'] ) : 'week';
+	$activity_type  = ! empty( $_POST['type'] ) ? sanitize_text_field( wp_unslash( $_POST['type'] ) ) : 'all';
+	$period         = ! empty( $_POST['period'] ) ? sanitize_text_field( wp_unslash( $_POST['period'] ) ) : 'week';
 
 	// Calculate date_from based on period
 	$date_from = null;
@@ -1280,13 +1300,13 @@ function wpforo_load_more_activities() {
 					if( $topic_data && ! empty( $topic_data['first_postid'] ) ) {
 						$first_post = WPF()->post->get_post( $topic_data['first_postid'] );
 						if( $first_post && ! empty( $first_post['body'] ) ) {
-							$excerpt = wp_trim_words( strip_tags( $first_post['body'] ), 20 );
+							$excerpt = wp_trim_words( wp_strip_all_tags( $first_post['body'] ), 20 );
 						}
 					}
 				} else {
 					$post = WPF()->post->get_post( $activity['itemid'] );
 					if( $post && ! empty( $post['body'] ) ) {
-						$excerpt = wp_trim_words( strip_tags( $post['body'] ), 20 );
+						$excerpt = wp_trim_words( wp_strip_all_tags( $post['body'] ), 20 );
 					}
 				}
 			}
@@ -1327,6 +1347,7 @@ function wpforo_load_more_activities() {
 		'html'     => $html,
 		'has_more' => $has_more,
 	] );
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 add_action( 'wp_ajax_wpforo_delete_activity', 'wpforo_delete_activity' );
@@ -1338,7 +1359,7 @@ function wpforo_delete_activity() {
 		wp_send_json_error( [ 'message' => wpforo_phrase( 'Permission denied', false ) ] );
 	}
 
-	$activity_id = ! empty( $_POST['activity_id'] ) ? wpforo_bigintval( $_POST['activity_id'] ) : 0;
+	$activity_id = ! empty( $_POST['activity_id'] ) ? wpforo_bigintval( sanitize_text_field( wp_unslash( $_POST['activity_id'] ) ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 	if( ! $activity_id ) {
 		wp_send_json_error( [ 'message' => wpforo_phrase( 'Invalid activity', false ) ] );
 	}
@@ -1355,7 +1376,7 @@ add_action( 'wp_ajax_nopriv_wpforo_topic_portable_form', 'wpforo_topic_portable_
 function wpforo_topic_portable_form() {
 	wpforo_verify_nonce( 'wpforo_topic_portable_form' );
 	$html = '';
-	if( $forumid = wpfval( $_POST, 'forumid' ) ) {
+	if( $forumid = wpfval( $_POST, 'forumid' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 		WPF()->form->current['varname'] = 'thread';
 		ob_start();
 		WPF()->tpl->topic_form( $forumid );
@@ -1375,7 +1396,7 @@ function wpforo_qa_comment_loadrest() {
 	wpforo_verify_nonce( 'wpforo_qa_comment_loadrest' );
 	WPF()->notice->add( 'wrong data', 'error' );
 	$response = [ 'output_html' => '', 'notice' => WPF()->notice->get_notices() ];
-	if( $parentid = wpfval( $_POST, 'parentid' ) ) {
+	if( $parentid = wpfval( $_POST, 'parentid' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 		$args = [
 			'root'      => $parentid,
 			'offset'    => wpforo_setting( 'topics', 'layout_qa_comments_limit_count' ),
@@ -1406,7 +1427,7 @@ add_action( 'wp_ajax_wpforo_post_url_fixer', 'wpforo_post_url_fixer' );
 add_action( 'wp_ajax_nopriv_wpforo_post_url_fixer', 'wpforo_post_url_fixer' );
 function wpforo_post_url_fixer() {
 	wpforo_verify_nonce( 'wpforo_post_url_fixer' );
-	if( ( $postid = wpforo_bigintval( wpfval( $_POST, 'postid' ) ) ) && ( $referer = wpfval( $_POST, 'referer' ) ) ) {
+	if( ( $postid = wpforo_bigintval( wpfval( $_POST, 'postid' ) ) ) && ( $referer = wpfval( $_POST, 'referer' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 		if( is_wpforo_url( $referer ) ) {
 			$diff         = 100;
 			$referer_hash = md5( $referer . $postid );
@@ -1419,7 +1440,7 @@ function wpforo_post_url_fixer() {
 			}
 			set_transient( 'wpforo_post_url_fixer' . $referer_hash, $nowtime, 1000 );
 			if( $post = WPF()->post->get_post( $postid ) ) {
-				echo WPF()->post->get_url( $post );
+				echo esc_url_raw( WPF()->post->get_url( $post ) );
 			}
 		}
 	}
@@ -1540,7 +1561,8 @@ function wpforo_dynamic_phrases_register() {
 		'wpforo-dynamic-phrases',
 		WPF()->folders['assets']['url'] . '/phrases.js',
 		false,
-		WPFORO_VERSION . '.' . $md5_js
+		WPFORO_VERSION . '.' . $md5_js,
+		false
 	);
 	if( $inline ) {
 		$js = preg_replace( '|[\r\n\t]+|', '', $js );
@@ -1781,6 +1803,7 @@ function wpforo_style_options( $css ) {
 add_filter( 'wpforo_dynamic_css_filter', 'wpforo_style_options' );
 
 function wpforo_admin_enqueue() {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 	wp_register_style(
 		'wpforo-font-awesome',
 		WPFORO_URL . '/assets/css/font-awesome/css/fontawesome-all.min.css',
@@ -1802,9 +1825,9 @@ function wpforo_admin_enqueue() {
 	);
 	wp_register_style( 'wpforo-admin', WPFORO_URL . '/admin/assets/css/admin.css', false, WPFORO_VERSION );
 	wp_localize_script( 'wp-color-picker', 'wpColorPickerL10n', [
-		'clear'         => __( 'Clear' ),
-		'defaultString' => __( 'Default' ),
-		'pick'          => __( 'Select Color' ),
+		'clear'         => __( 'Clear', 'wpforo' ),
+		'defaultString' => __( 'Default', 'wpforo' ),
+		'pick'          => __( 'Select Color', 'wpforo' ),
 	] );
 	wp_register_script(
 		'wpforo-contenthover-addons',
@@ -1859,7 +1882,8 @@ function wpforo_admin_enqueue() {
 		'wpforo-deactivation-js',
 		WPFORO_URL . '/admin/assets/js/deactivation-dialog.js',
 		[ 'jquery' ],
-		WPFORO_VERSION
+		WPFORO_VERSION,
+		false
 	);
 	wp_localize_script( 'wpforo-deactivation-js', 'wpforo_deactivation_obj', [
 		'msgReasonRequired'             => __( 'Please choose one reasons before sending a feedback!', 'wpforo' ),
@@ -1876,7 +1900,7 @@ function wpforo_admin_enqueue() {
 		'jquery-ui-draggable',
 		'jquery-ui-slider',
 		'jquery-touch-punch',
-	],                  false, true );
+	],                  get_bloginfo( 'version' ), true );
 
 	// Register AI Features admin assets
 	wp_register_style(
@@ -1895,7 +1919,7 @@ function wpforo_admin_enqueue() {
 
 	do_action( 'wpforo_admin_register_scripts' );
 
-	if( ! empty( $_GET['page'] ) && strpos( (string) $_GET['page'], 'wpforo' ) === 0 ) {
+	if( ! empty( $_GET['page'] ) && strpos( sanitize_text_field( wp_unslash( $_GET['page'] ) ), 'wpforo' ) === 0 ) {
 		wp_enqueue_style( 'wpforo-admin' );
 		wp_enqueue_script( 'wpforo-backend-js' );
 		wp_enqueue_style( 'wpforo-iconpicker-css' );
@@ -1912,7 +1936,7 @@ function wpforo_admin_enqueue() {
 		wp_enqueue_script( 'jquery-ui-sortable' );
 		wp_enqueue_script( 'jquery-color' );
 		wp_enqueue_script( 'wp-lists' );
-		if( preg_match( '#^wpforo-(?:\d+-)?forums$#iu', (string) $_GET['page'] ) ) {
+		if( preg_match( '#^wpforo-(?:\d+-)?forums$#iu', sanitize_text_field( wp_unslash( $_GET['page'] ) ) ) ) {
 			if( ! empty( $_GET['action'] ) ) {
 				//Just for excluding 'nav-menu' js loading//
 				wp_enqueue_script( 'postbox' );
@@ -1925,7 +1949,7 @@ function wpforo_admin_enqueue() {
 			}
 		} elseif( preg_match(
 			          '#^wpforo-(?:\d+-)?settings$#iu',
-			          (string) $_GET['page']
+			          sanitize_text_field( wp_unslash( $_GET['page'] ) )
 		          ) && ! empty( $_GET['wpf_tab'] ) && $_GET['wpf_tab'] === 'styles' ) {
 			wp_enqueue_style( 'wp-color-picker' );
 			wp_enqueue_script( 'wpforo-iris' );
@@ -1933,14 +1957,14 @@ function wpforo_admin_enqueue() {
 		} elseif( $_GET['page'] === wpforo_prefix_slug( 'dashboard' ) || $_GET['page'] === 'wpforo-overview' ) {
 			wp_enqueue_script( 'postbox' );
 			wp_enqueue_script( 'link' );
-		} elseif( preg_match( '#^wpforo-(?:\d+-)?addons$#iu', (string) $_GET['page'] ) ) {
+		} elseif( preg_match( '#^wpforo-(?:\d+-)?addons$#iu', sanitize_text_field( wp_unslash( $_GET['page'] ) ) ) ) {
 			wp_enqueue_script( 'wpforo-contenthover-addons' );
 		} elseif( $_GET['page'] === 'wpforo-ai' ) {
 			wp_enqueue_style( 'wpforo-ai-features' );
 			wp_enqueue_script( 'wpforo-ai-features-js' );
 		} elseif( preg_match(
 			          '#^wpforo-(?:\d+-)?settings$#iu',
-			          (string) $_GET['page']
+			          sanitize_text_field( wp_unslash( $_GET['page'] ) )
 		          ) && ! empty( $_GET['wpf_tab'] ) && $_GET['wpf_tab'] === 'ai' ) {
 			// Load AI features scripts on Settings > AI tab for bot user autocomplete
 			wp_enqueue_style( 'wpforo-ai-features' );
@@ -1965,6 +1989,7 @@ function wpforo_admin_enqueue() {
 	}
 
 	do_action( 'wpforo_admin_enqueue_scripts' );
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 }
 
 add_action( 'admin_enqueue_scripts', 'wpforo_admin_enqueue' );
@@ -1977,7 +2002,7 @@ function wpforo_admin_permalink_notice() {
 			'IMPORTANT: wpForo can\'t work with default permalink, please change permalink structure',
 			'wpforo'
 		);
-		printf( '<div class="%1$s"><p>%2$s</p></div>', $class, $message );
+		printf( '<div class="%1$s"><p>%2$s</p></div>', esc_attr( $class ), wp_kses_post( $message ) );
 	}
 }
 
@@ -2061,7 +2086,7 @@ function wpforo_userform_to_wpuser_html_form( $wp_user ) {
                 }
             }
         </style>
-        <h2 style="margin-bottom: 30px; margin-top: 50px;"><?php _e( 'Forum Profile Fields - wpForo' ); ?></h2>
+        <h2 style="margin-bottom: 30px; margin-top: 50px;"><?php esc_html_e( 'Forum Profile Fields - wpForo', 'wpforo' ); ?></h2>
         <table class="form-table wpforo-profile-table"
                style="box-shadow: 1px 1px 6px #cccccc; background: #f7f7f7; margin-bottom: 30px; width: 97%;">
             <tr>
@@ -2070,7 +2095,7 @@ function wpforo_userform_to_wpuser_html_form( $wp_user ) {
             <tr class="form-field">
                 <th scope="row" style="padding: 10px 20px 10px 20px; width: 30%;">
                     <label for="wpforo_usergroup">
-						<?php _e( 'Forum - Usergroup', 'wpforo' ); ?>
+						<?php esc_html_e( 'Forum - Usergroup', 'wpforo' ); ?>
                     </label>
 					<?php if( wpforo_setting( 'authorization', 'role_synch' ) ): ?>
                         <p class="description" style="font-weight: normal;">
@@ -2078,11 +2103,11 @@ function wpforo_userform_to_wpuser_html_form( $wp_user ) {
 								'admin.php?page=' . wpforo_prefix_slug( 'usergroups' )
 							) ?>
 							<?php echo sprintf(
-								__(
+								/* translators: %s: link */ esc_html__(
 									'Forum Usergroups are synched with User Roles based on the %s. When you change this user Role the Usergroup is automatically changed according to that table.',
 									'wpforo'
 								),
-								'<a href="' . $wpforo_synch_table . '" target="_blank">Role-Usergroup synchronization table</a>'
+								'<a href="' . esc_url( $wpforo_synch_table ) . '" target="_blank">Role-Usergroup synchronization table</a>'
 							); ?>
                         </p>
 					<?php endif; ?>
@@ -2090,21 +2115,21 @@ function wpforo_userform_to_wpuser_html_form( $wp_user ) {
                 <td style="padding: 15px 20px 10px 20px; vertical-align: top;">
 					<?php if( wpforo_setting( 'authorization', 'role_synch' ) ): ?>
                         <select id="wpforo_usergroup" disabled="disabled">
-                            <option value="0"><?php _e( 'Synced with user role', 'wpforo' ); ?></option>
+                            <option value="0"><?php esc_html_e( 'Synced with user role', 'wpforo' ); ?></option>
 							<?php WPF()->usergroup->show_selectbox( $groupid ); ?>
                         </select>
-                        <input type="hidden" name="wpforo_usergroup" value="<?php echo $groupid; ?>">
+                        <input type="hidden" name="wpforo_usergroup" value="<?php echo esc_attr( $groupid ); ?>">
                         &nbsp; <span
-                                style="color: green"><?php _e(
+                                style="color: green"><?php esc_html_e(
 								'Role-Usergroup Synchronization is Turned ON!',
 								'wpforo'
 							); ?></span>
                         <br/>
                         <p class="description"
-                           style="font-weight: normal; font-size: 13px; line-height: 18px;"><?php _e(
+                           style="font-weight: normal; font-size: 13px; line-height: 18px;"><?php echo wp_kses_post( __(
 								'This user Usergroup is automatically changed according to current Role. If you want to disable Role-Usergroup synchronization and manage Usergroups and User Roles independently, please navigate to <b>Dashboard > wpForo > Settings > Login & Registration</b> admin page and disable "Role-Usergroup Synchronization" option.',
 								'wpforo'
-							); ?></p>
+							) ); ?></p>
 					<?php else: ?>
                         <select id="wpforo_usergroup"
                                 name="wpforo_usergroup"<?php if( wpforo_is_owner( $userid ) || ! current_user_can(
@@ -2120,7 +2145,7 @@ function wpforo_userform_to_wpuser_html_form( $wp_user ) {
             <tr class="form-field">
                 <th scope="row" style="padding: 10px 20px 10px 20px;">
                     <label for="wpforo_usergroup">
-						<?php _e( 'Forum - Secondary Usergroups', 'wpforo' ); ?>
+						<?php esc_html_e( 'Forum - Secondary Usergroups', 'wpforo' ); ?>
                     </label>
                 </th>
                 <td style="padding: 15px 20px 10px 20px; vertical-align: top;">
@@ -2146,7 +2171,7 @@ function wpforo_userform_to_wpuser_html_form( $wp_user ) {
             </tr>
             <tr class="form-field">
                 <th scope="row" style="padding: 10px 20px 10px 20px;">
-                    <label for="wpforo_usertimezone"><?php _e( 'Forum - User Timezone', 'wpforo' ); ?></label>
+                    <label for="wpforo_usertimezone"><?php esc_html_e( 'Forum - User Timezone', 'wpforo' ); ?></label>
                 </th>
                 <td style="padding: 15px 20px 10px 20px; vertical-align: top;">
                     <select name="wpforo_usertimezone" id="wpforo_usertimezone">
@@ -2157,9 +2182,9 @@ function wpforo_userform_to_wpuser_html_form( $wp_user ) {
 			<?php if( ! empty( $user ) ) : ?>
                 <tr class="form-field">
                     <th scope="row" style="padding: 10px 20px 10px 20px;">
-                        <label><?php _e( 'User Reputation', 'wpforo' ); ?></label>
+                        <label><?php esc_html_e( 'User Reputation', 'wpforo' ); ?></label>
                         <p class="description"
-                           style="font-weight: normal;"><?php _e(
+                           style="font-weight: normal;"><?php esc_html_e(
 								'By default all members get rating badges and titles based on number of posts. However, using this option you can grant lower or higher rating to certain user (this user). The default member reputation badges, titles and points can be managed in Forums > Settings > Members Tab.',
 								'wpforo'
 							) ?></p>
@@ -2168,14 +2193,14 @@ function wpforo_userform_to_wpuser_html_form( $wp_user ) {
                         <div style="padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px dashed #cccccc;">
                             <label><input type="radio" id="wpf-user-rating-default"
                                           name="wpforo_use_member_custom_points"
-                                          value="0" <?php checked( ! $user['custom_points'] ) ?>> <?php _e(
+                                          value="0" <?php checked( ! $user['custom_points'] ) ?>> <?php esc_html_e(
 									'Default Rating',
 									'wpforo'
 								) ?></label>
                             &nbsp;&nbsp;
                             <label><input type="radio" id="wpf-user-rating-custom"
                                           name="wpforo_use_member_custom_points"
-                                          value="1" <?php checked( $user['custom_points'] ) ?>> <?php _e(
+                                          value="1" <?php checked( $user['custom_points'] ) ?>> <?php esc_html_e(
 									'Custom Rating',
 									'wpforo'
 								) ?></label>
@@ -2185,15 +2210,15 @@ function wpforo_userform_to_wpuser_html_form( $wp_user ) {
                                style="display: block; width: 100%; height: 150px; overflow-y: scroll;  hidden; border: 1px solid #ccc; border-top: none; border-bottom: none; <?php if( ! $user['custom_points'] ) echo 'opacity:0.5;' ?>">
                             <tr>
                                 <th style="text-align: center; width: 5%;">#</th>
-                                <th style="width: 30%"><?php _e( 'Rating Level', 'wpforo' ); ?></th>
-                                <th style="width: 35%"><?php _e( 'Rating Title', 'wpforo' ); ?></th>
-                                <th style="width: 30%;text-align:center;"><?php _e( 'Rating Badge', 'wpforo' ); ?></th>
+                                <th style="width: 30%"><?php esc_html_e( 'Rating Level', 'wpforo' ); ?></th>
+                                <th style="width: 35%"><?php esc_html_e( 'Rating Title', 'wpforo' ); ?></th>
+                                <th style="width: 30%;text-align:center;"><?php esc_html_e( 'Rating Badge', 'wpforo' ); ?></th>
                             </tr>
 							<?php $levels = WPF()->member->levels(); ?>
 							<?php foreach( $levels as $level ): $points = WPF()->member->rating( $level, 'points' );
 								$bgx = $level === $user['rating']['level'] ? 'background-color: #feff88' : ''; ?>
                                 <tr>
-                                    <td style="text-align: center;<?php echo $bgx ?>"><input type="radio"
+                                    <td style="text-align: center;<?php echo esc_attr( $bgx ) ?>"><input type="radio"
                                                                                              name="wpforo_member_custom_points"
                                                                                              id="wpf-user-rating-<?php echo intval(
 										                                                         $points
@@ -2203,22 +2228,22 @@ function wpforo_userform_to_wpuser_html_form( $wp_user ) {
 									                                                         ) ?>" <?php checked(
 											$level === $user['rating']['level']
 										) ?>></td>
-                                    <td style="<?php echo $bgx ?>"><h4><label
-                                                    for="wpf-user-rating-<?php echo intval( $points ) ?>"><?php _e(
+                                    <td style="<?php echo esc_attr( $bgx ) ?>"><h4><label
+                                                    for="wpf-user-rating-<?php echo intval( $points ) ?>"><?php esc_html_e(
 													'Level',
 													'wpforo'
 												); ?><?php echo esc_html( $level ) ?></label>
                                         </h4></td>
-                                    <td style="<?php echo $bgx ?>"><?php echo WPF()->member->rating(
+                                    <td style="<?php echo esc_attr( $bgx ) ?>"><?php echo esc_html( WPF()->member->rating(
 											$level,
 											'title'
-										) ?></td>
-                                    <td style="text-align:center;<?php echo $bgx ?>">
+										) ) ?></td>
+                                    <td style="text-align:center;<?php echo esc_attr( $bgx ) ?>">
                                         <div class="wpf-badge-full wpf-badge-level-<?php echo esc_attr( $level ) ?>"
-                                             style="color:<?php echo WPF()->member->rating(
+                                             style="color:<?php echo esc_attr( WPF()->member->rating(
 											     $level,
 											     'color'
-										     ) ?>;"><?php echo WPF()->member->rating_badge( $level, 'full' ); ?></div>
+										     ) ) ?>;"><?php echo WPF()->member->rating_badge( $level, 'full' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called wpForo method. ?></div>
                                     </td>
                                 </tr>
 							<?php endforeach; ?>
@@ -2249,6 +2274,7 @@ add_action( 'register_form', function() {
 },          21 );
 
 function wpforo_do_hook_user_register( $userid ) {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Runs on the user_register hook; the registration form's nonce is verified by its handler or by WordPress core.
 	WPF()->member->synchronize_user( $userid );
 	if( wpfval( $_POST, 'wpfreg' ) ) {
 		$data           = $_POST;
@@ -2291,11 +2317,13 @@ function wpforo_do_hook_user_register( $userid ) {
 
 		WPF()->member->update( $data, 'full', false );
 	}
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 add_action( 'user_register', 'wpforo_do_hook_user_register', 10, 1 );
 
 function wpforo_do_hook_update_profile( $userid ) {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Runs on WordPress profile-update hooks, after core has verified the user-edit nonce.
 	if( $userid ) {
 		if( current_user_can( 'create_users' ) || current_user_can( 'edit_user' ) ) {
 			if( wpfval( $_POST, 'wpforo_usergroup' ) || wpfkey( $_POST, 'wpforo_usertimezone' ) ) {
@@ -2307,7 +2335,7 @@ function wpforo_do_hook_update_profile( $userid ) {
 					if( current_user_can( 'administrator' ) ) {
 						if( wpfval( $_POST, 'wpforo_usergroup' ) ) {
 							if( $userid != 1 && ! wpforo_is_owner( $userid ) && current_user_can( 'administrator' ) ) {
-								$groupid = intval( $_POST['wpforo_usergroup'] );
+								$groupid = intval( $_POST['wpforo_usergroup'] ?? 0 );
 							}
 						}
 						if( wpfval( $_POST, 'wpforo_secondary_groupids' ) ) {
@@ -2330,9 +2358,9 @@ function wpforo_do_hook_update_profile( $userid ) {
 
 					$args = [
 						'groupid'            => intval( $groupid ),
-						'about'              => wpforo_kses( $_POST['description'], 'user_description' ),
+						'about'              => wpforo_kses( $_POST['description'] ?? '', 'user_description' ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Filtered through wpforo_kses() with the profile-description allow-list.
 						'timezone'           => ( isset( $_POST['wpforo_usertimezone'] ) ? sanitize_text_field(
-							$_POST['wpforo_usertimezone']
+							wp_unslash( $_POST['wpforo_usertimezone'] )
 						) : '' ),
 						'secondary_groupids' => $secondary_groupids,
 						'custom_points'      => $custom_points,
@@ -2346,6 +2374,7 @@ function wpforo_do_hook_update_profile( $userid ) {
 			}
 		}
 	}
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 add_action( 'personal_options_update', 'wpforo_do_hook_update_profile' );
@@ -2435,12 +2464,13 @@ function wpforo_pre_get_avatar_data( $args, $id_or_email ) {
 add_filter( 'pre_get_avatar_data', 'wpforo_pre_get_avatar_data', 10, 2 );
 
 function wpforo_move_uploded_default_attach( $argname, $return = 'html' ) {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Runs while a nonce-verified topic or post form is being saved.
 	if( ! empty( $_FILES[ $argname ] ) && ! empty( $_FILES[ $argname ]['name'] ) ) {
 		$name     = sanitize_file_name( $_FILES[ $argname ]['name'] );      //myimg.png
-		$type     = sanitize_mime_type( $_FILES[ $argname ]['type'] );      //image/png
-		$tmp_name = sanitize_text_field( $_FILES[ $argname ]['tmp_name'] ); //D:\wamp\tmp\php986B.tmp
-		$error    = intval( $_FILES[ $argname ]['error'] );                 //0
-		$size     = intval( $_FILES[ $argname ]['size'] );                  //6112
+		$type     = sanitize_mime_type( $_FILES[ $argname ]['type'] ?? '' );      //image/png
+		$tmp_name = sanitize_text_field( $_FILES[ $argname ]['tmp_name'] ?? '' ); //D:\wamp\tmp\php986B.tmp
+		$error    = intval( $_FILES[ $argname ]['error'] ?? 0 );                 //0
+		$size     = intval( $_FILES[ $argname ]['size'] ?? 0 );                  //6112
 
 		$phpFileUploadErrors = [
 			0 => 'There is no error, the file uploaded with success',
@@ -2488,6 +2518,10 @@ function wpforo_move_uploded_default_attach( $argname, $return = 'html' ) {
 
 		$attach_dir = WPF()->folders['default_attachments']['dir'];
 		$attach_url = WPF()->folders['default_attachments']['url//'];
+		// This address is saved inside the post, and wp_kses() takes everything before the first colon of a
+		// scheme-less address for a scheme and removes it. On a site whose address has a port the saved link
+		// "//localhost:8888/wp-content/..." became "8888/wp-content/...". Such a site gets the address with its scheme.
+		if( false !== strpos( (string) $attach_url, ':' ) ) $attach_url = WPF()->folders['default_attachments']['url'];
 		if( ! is_dir( $attach_dir ) ) wp_mkdir_p( $attach_dir );
 
 		$fnm = pathinfo( $name, PATHINFO_FILENAME );
@@ -2504,7 +2538,7 @@ function wpforo_move_uploded_default_attach( $argname, $return = 'html' ) {
 		$attach_fname = time() . ( ! $fnm_empty ? '-' : '' ) . $file_name;
 		$attach_path  = $attach_dir . DIRECTORY_SEPARATOR . $attach_fname;
 
-		if( is_dir( $attach_dir ) && move_uploaded_file( $tmp_name, $attach_path ) ) {
+		if( is_dir( $attach_dir ) && wpforo_handle_upload( $tmp_name, $attach_path ) ) {
 			$attach_id = wpforo_insert_to_media_library( $attach_path, $fnm );
 			if( $return === 'html' ) {
 				return "\r\n" . '<div id="wpfa-' . $attach_id . '" class="wpforo-attached-file"><a class="wpforo-default-attachment" href="' . esc_url(
@@ -2527,10 +2561,11 @@ function wpforo_move_uploded_default_attach( $argname, $return = 'html' ) {
 	}
 
 	return '';
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 function wpforo_add_default_attachment( $args ) {
-	if( ! empty( $_FILES['attachfile'] ) && ! empty( $_FILES['attachfile']['name'] ) ) {
+	if( ! empty( $_FILES['attachfile'] ) && ! empty( $_FILES['attachfile']['name'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Runs while a nonce-verified topic or post form is being saved.
 		if( WPF()->perm->can_attach( wpfval( $args, 'forumid' ) ) ) {
 			if( $default_attach = wpforo_move_uploded_default_attach( 'attachfile' ) ) {
 				$args['body']       .= $default_attach;
@@ -2885,7 +2920,7 @@ function wpforo_synch_roles() {
 		'id'       => 0,
 	];
 
-	$wpforo_synch_roles_data = isset( $_POST['wpforo_synch_roles_data'] ) ? $_POST['wpforo_synch_roles_data'] : '';
+	$wpforo_synch_roles_data = isset( $_POST['wpforo_synch_roles_data'] ) ? $_POST['wpforo_synch_roles_data'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.NonceVerification.Missing -- URL-encoded form string; parsed with parse_str() below once the nonce is checked. Nonce: Read before the nonce check that follows in this function; the value only selects or builds that check.
 
 	if( $wpforo_synch_roles_data ) {
 		parse_str( $wpforo_synch_roles_data, $data );
@@ -3502,7 +3537,7 @@ add_action( 'admin_bar_menu', function( $wp_admin_bar ) {
 },          999 );
 
 function wpforo_tag_search() {
-	$s             = wp_unslash( $_GET['q'] );
+	$s             = sanitize_text_field( wp_unslash( $_GET['q'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 	$tag_separator = ( strpos( $s, '،' ) !== false ) ? '،' : ',';
 	$tag_separator = apply_filters( 'wpforo_tag_separator', $tag_separator );
 	if( false !== strpos( (string) $s, $tag_separator ) ) {
@@ -3518,7 +3553,7 @@ function wpforo_tag_search() {
 			"SELECT `tag` FROM `" . WPF()->tables->tags . "` WHERE `tag` LIKE '" . esc_sql( $s ) . "%' LIMIT " . $limit
 		);
 		if( ! empty( $results ) ) {
-			echo implode( "\n", $results );
+			echo esc_html( implode( "\n", $results ) );
 		}
 	}
 	wp_die();
@@ -3539,7 +3574,7 @@ function wpforo_check_notifications() {
 	$data = [ 'alerts' => 0, 'notifications' => '' ];
 	if( is_user_logged_in() && wpforo_setting( 'notifications', 'notifications' ) ) {
 		$data['alerts'] = count( WPF()->activity->notifications );
-		if( wpfval( $_POST, 'getdata' ) ) {
+		if( wpfval( $_POST, 'getdata' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only AJAX poll that returns the current user's own notifications.
 			$data['notifications'] = WPF()->activity->notifications_list( false );
 		}
 		wp_send_json_success( $data );
@@ -3569,26 +3604,26 @@ function wpforo_recaptcha_note() {
 		                'Protect your forum from spam user registration!'
 	                ); ?></span>
 				<?php printf(
-					wpforo_phrase(
+					esc_html( wpforo_phrase(
 						'wpForo has not found any protection solution against spam user registration on the forum registration form. Please %1$s and enable the %2$s antibot protection in %3$s or install other alternative %4$s to avoid registration of spam users.',
 						false,
 						'native'
-					),
-					'<a class="wpf-rcnl" href="' . admin_url(
+					) ),
+					'<a class="wpf-rcnl" href="' . esc_url( admin_url(
 						'admin.php?page=' . wpforo_prefix_slug(
 							'base-settings'
 						) . '&wpf_tab=recaptcha#wpf-settings-tab'
-					) . '" target="_blank">' . wpforo_phrase( 'configure', false, 'lower' ) . '</a>',
+					) ) . '" target="_blank">' . esc_html( wpforo_phrase( 'configure', false, 'lower' ) ) . '</a>',
 					'<a class="wpf-rcngl" href="https://developers.google.com/recaptcha" target="_blank">Google reCAPTCHA</a>',
-					'<a href="' . admin_url(
+					'<a href="' . esc_url( admin_url(
 						'admin.php?page=' . wpforo_prefix_slug(
 							'base-settings'
 						) . '&wpf_tab=recaptcha#wpf-settings-tab'
-					) . '">' . wpforo_phrase( 'Settings &gt; Spam Protection Tab', false ) . '</a>',
-					'<a class="wpf-rcnwl" href="https://wordpress.org/plugins/search/spam+users/" target="_blank">' . wpforo_phrase(
+					) ) . '">' . esc_html( wpforo_phrase( 'Settings &gt; Spam Protection Tab', false ) ) . '</a>',
+					'<a class="wpf-rcnwl" href="https://wordpress.org/plugins/search/spam+users/" target="_blank">' . esc_html( wpforo_phrase(
 						'WordPress plugin',
 						false
-					) . '</a>'
+					) ) . '</a>'
 				)
 				?>
             </div>
@@ -3614,7 +3649,7 @@ function wpforo_admin_notice_recaptcha() {
 	if( wpforo_can_display_recaptcha_note() ) {
 		wp_enqueue_script( 'wpforo-backend-js' );
 		$class   = 'notice notice-error is-dismissible';
-		$message = __(
+		$message = /* translators: %s: text */ __(
 			'IMPORTANT! The forum registration form is probably under risk of spam attacks. Please configure wpForo built-in %s antibot for registration form to avoid spam registrations. If you don\'t use the forum registration form or you are sure that your registration forms are secured, just click on (x) button to dismiss this message.',
 			'wpforo'
 		);
@@ -3627,7 +3662,7 @@ function wpforo_admin_notice_recaptcha() {
 				'wpforo'
 			) . '</a>'
 		);
-		printf( '<div id="wpforo-admin-notice-recaptcha" class="%1$s"><p>%2$s</p></div>', $class, $message );
+		printf( '<div id="wpforo-admin-notice-recaptcha" class="%1$s"><p>%2$s</p></div>', esc_attr( $class ), wp_kses_post( $message ) );
 	}
 }
 
@@ -3670,7 +3705,7 @@ add_action( 'admin_notices', function() {
 					'wpforo-dissmiss-poll-version-is-old'
 				)
 			) . '">[' . __( 'dismiss', 'wpforo' ) . ']</a>';
-		printf( '<div class="%1$s"><p>%2$s</p></div>', $class, $message );
+		printf( '<div class="%1$s"><p>%2$s</p></div>', esc_attr( $class ), wp_kses_post( $message ) );
 	}
 } );
 
@@ -3697,7 +3732,7 @@ add_action( 'wpforo_after_init', function() {
 add_action( 'admin_enqueue_scripts', 'wpforo_cat_cover_js' );
 
 function wpforo_cat_cover_js() {
-	if( wpfval( $_GET, 'page' ) === wpforo_prefix_slug( 'forums' ) && ! did_action( 'wp_enqueue_media' ) ) {
+	if( wpfval( $_GET, 'page' ) === wpforo_prefix_slug( 'forums' ) && ! did_action( 'wp_enqueue_media' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 		wp_enqueue_media();
 	}
 }
@@ -3723,12 +3758,12 @@ function wpforo_debug() {
 	        </textarea>
             <h4>Options and Features</h4>
             <textarea style="width:100%; height:300px;">
-	            <?php echo @ 'route: ' . WPF()->board->route . "\r\n";
-	            echo @ 'use_home_url: ' . WPF()->board->get_current( 'is_standalone' ) . "\r\n";
-	            echo @ 'url: ' . wpforo_home_url() . "\r\n";
-	            echo @ 'pageid:' . WPF()->board->get_current( 'pageid' ) . "\r\n";
-	            echo @ 'default_groupid: ' . WPF()->usergroup->default_groupid . "\r\n";
-	            @print_r( WPF()->tpl->theme ) . "\r\n";
+	            <?php echo 'route: ' . esc_html( WPF()->board->route ) . "\r\n";
+	            echo 'use_home_url: ' . esc_html( WPF()->board->get_current( 'is_standalone' ) ) . "\r\n";
+	            echo 'url: ' . esc_html( wpforo_home_url() ) . "\r\n";
+	            echo 'pageid:' . esc_html( WPF()->board->get_current( 'pageid' ) ) . "\r\n";
+	            echo 'default_groupid: ' . esc_html( WPF()->usergroup->default_groupid ) . "\r\n";
+	            echo esc_html( print_r( WPF()->tpl->theme, true ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r -- Part of the hidden report that is printed only while the Debug Mode setting is on.
 	            ?>
 	        </textarea>
         </div>
@@ -3766,6 +3801,7 @@ add_action( 'wp_ajax_wpforo_dismiss_feature_intro', function() {
 
 // Feature Introduction Modal - redirect to wpForo Overview after update/activation
 add_action( 'admin_init', function() {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 	if( wp_doing_ajax() || wp_doing_cron() ) return;
 	if( is_network_admin() ) return;
 	if( isset( $_GET['activate-multi'] ) ) return;
@@ -3778,10 +3814,11 @@ add_action( 'admin_init', function() {
 	if( version_compare( $last_intro, $intro_version, '<' ) ) {
 		update_option( $version_option, $intro_version );
 		// Don't redirect if already on a wpForo page
-		if( isset( $_GET['page'] ) && strpos( sanitize_text_field( $_GET['page'] ), 'wpforo' ) !== false ) return;
+		if( isset( $_GET['page'] ) && strpos( sanitize_text_field( wp_unslash( $_GET['page'] ) ), 'wpforo' ) !== false ) return;
 		wp_safe_redirect( admin_url( 'admin.php?page=wpforo-overview' ) );
 		exit;
 	}
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 }, 1 );
 
 // AI Pricing Promo Notice - shows to users without active AI subscription

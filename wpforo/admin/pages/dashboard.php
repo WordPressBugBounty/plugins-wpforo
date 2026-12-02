@@ -4,7 +4,7 @@ if( ! defined( 'ABSPATH' ) ) exit;
 ?>
 
 <div id="wpf-admin-wrap" class="wrap">
-    <h1 style="padding:10px 10px 0;"><?php _e( 'Forum Dashboard', 'wpforo' ); ?></h1>
+    <h1 style="padding:10px 10px 0;"><?php esc_html_e( 'Forum Dashboard', 'wpforo' ); ?></h1>
 	<?php WPF()->notice->show() ?>
 
     <div id="dashboard-widgets-wrap">
@@ -16,29 +16,29 @@ if( ! defined( 'ABSPATH' ) ) exit;
                     <div class="wpf-box-wrap">
 
                         <div class="postbox wpf-dash-box" id="wpforo_dashboard_widget_statistic">
-                            <h2 class="wpf-box-header"><span><?php _e( 'Board Statistic', 'wpforo' ); ?></span></h2>
+                            <h2 class="wpf-box-header"><span><?php esc_html_e( 'Board Statistic', 'wpforo' ); ?></span></h2>
                             <div class="inside">
                                 <div class="main">
                                     <table style="width:98%; margin:0 auto; text-align:left;">
 										<?php $statistic = WPF()->statistic(); ?>
                                         <tr class="wpf-dw-tr">
-                                            <td class="wpf-dw-td"><?php _e( 'Forums', 'wpforo' ); ?></td>
+                                            <td class="wpf-dw-td"><?php esc_html_e( 'Forums', 'wpforo' ); ?></td>
                                             <td class="wpf-dw-td-value"><?php echo intval( $statistic['forums'] ) ?></td>
                                         </tr>
                                         <tr class="wpf-dw-tr">
-                                            <td class="wpf-dw-td"><?php _e( 'Topics', 'wpforo' ); ?></td>
+                                            <td class="wpf-dw-td"><?php esc_html_e( 'Topics', 'wpforo' ); ?></td>
                                             <td class="wpf-dw-td-value"><?php echo intval( $statistic['topics'] ) ?></td>
                                         </tr>
                                         <tr class="wpf-dw-tr">
-                                            <td class="wpf-dw-td"><?php _e( 'Posts', 'wpforo' ); ?></td>
+                                            <td class="wpf-dw-td"><?php esc_html_e( 'Posts', 'wpforo' ); ?></td>
                                             <td class="wpf-dw-td-value"><?php echo intval( $statistic['posts'] ) ?></td>
                                         </tr>
                                         <tr class="wpf-dw-tr">
-                                            <td class="wpf-dw-td"><?php _e( 'Members', 'wpforo' ); ?></td>
+                                            <td class="wpf-dw-td"><?php esc_html_e( 'Members', 'wpforo' ); ?></td>
                                             <td class="wpf-dw-td-value"><?php echo intval( $statistic['members'] ) ?></td>
                                         </tr>
                                         <tr class="wpf-dw-tr">
-                                            <td class="wpf-dw-td"><?php _e( 'Members Online', 'wpforo' ); ?></td>
+                                            <td class="wpf-dw-td"><?php esc_html_e( 'Members Online', 'wpforo' ); ?></td>
                                             <td class="wpf-dw-td-value"><?php echo intval( $statistic['online_members_count'] ) ?></td>
                                         </tr>
 										<?php
@@ -47,30 +47,30 @@ if( ! defined( 'ABSPATH' ) ) exit;
 										$size_aa     = wpforo_dir_size( WPF()->folders['attachments']['dir'] );
 										?>
                                         <tr class="wpf-dw-tr">
-                                            <td class="wpf-dw-td"><?php _e( 'Avatars Size', 'wpforo' ); ?></td>
-                                            <td class="wpf-dw-td-value"><?php echo wpforo_human_filesize( $size_avatar ); ?></td>
+                                            <td class="wpf-dw-td"><?php esc_html_e( 'Avatars Size', 'wpforo' ); ?></td>
+                                            <td class="wpf-dw-td-value"><?php echo esc_html( wpforo_human_filesize( $size_avatar ) ); ?></td>
                                         </tr>
                                         <tr class="wpf-dw-tr">
-                                            <td class="wpf-dw-td"><?php _e( 'Default Attachments Size', 'wpforo' ); ?></td>
-                                            <td class="wpf-dw-td-value"><?php echo wpforo_human_filesize( $size_da ); ?></td>
+                                            <td class="wpf-dw-td"><?php esc_html_e( 'Default Attachments Size', 'wpforo' ); ?></td>
+                                            <td class="wpf-dw-td-value"><?php echo esc_html( wpforo_human_filesize( $size_da ) ); ?></td>
                                         </tr>
 										<?php if( isset( $statistic['attachments'] ) && $statistic['attachment_sizes'] ) : ?>
                                             <tr class="wpf-dw-tr">
-                                                <td class="wpf-dw-td"><?php _e( 'Advanced Attachments', 'wpforo' ); ?></td>
-                                                <td class="wpf-dw-td-value"><?php echo esc_html( $statistic['attachments'] ) ?><?php _e( 'file(s)', 'wpforo' ); ?></td>
+                                                <td class="wpf-dw-td"><?php esc_html_e( 'Advanced Attachments', 'wpforo' ); ?></td>
+                                                <td class="wpf-dw-td-value"><?php echo esc_html( $statistic['attachments'] ) ?><?php esc_html_e( 'file(s)', 'wpforo' ); ?></td>
                                             </tr>
                                             <tr class="wpf-dw-tr">
-                                                <td class="wpf-dw-td"><?php _e( 'Advanced Attachments Size', 'wpforo' ); ?></td>
-                                                <td class="wpf-dw-td-value"><?php echo wpforo_human_filesize( $size_aa ); ?></td>
+                                                <td class="wpf-dw-td"><?php esc_html_e( 'Advanced Attachments Size', 'wpforo' ); ?></td>
+                                                <td class="wpf-dw-td-value"><?php echo esc_html( wpforo_human_filesize( $size_aa ) ); ?></td>
                                             </tr>
 										<?php endif ?>
                                         <tr class="wpf-dw-tr">
-                                            <td class="wpf-dw-td"><?php _e( 'Total Size', 'wpforo' ); ?></td>
+                                            <td class="wpf-dw-td"><?php esc_html_e( 'Total Size', 'wpforo' ); ?></td>
                                             <td class="wpf-dw-td-value">
                                                 <strong style="font-size:14px;">
 													<?php
 													$total = $size_avatar + $size_da + $size_aa;
-													echo wpforo_human_filesize( $total );
+													echo esc_html( wpforo_human_filesize( $total ) );
 													?>
                                                 </strong>
                                             </td>
@@ -83,9 +83,9 @@ if( ! defined( 'ABSPATH' ) ) exit;
                         <?php if( wpforo_current_user_is( 'admin' ) ) : ?>
                             <div class="postbox wpf-dash-box" id="wpforo_dashboard_widget_0" style="width: 50%;">
                                 <h2 class="wpf-box-header">
-                                    <span><?php _e( 'Forum Maintenance', 'wpforo' ); ?></span>
+                                    <span><?php esc_html_e( 'Forum Maintenance', 'wpforo' ); ?></span>
                                 </h2>
-                                <p class="wpf-info" style="padding:10px;"><?php _e( "This process may take a few seconds or dozens of minutes, please be patient and don't close this page. If you got 500 Server Error please don't worry, the data updating process is still working in MySQL server.", 'wpforo' ); ?></p>
+                                <p class="wpf-info" style="padding:10px;"><?php esc_html_e( "This process may take a few seconds or dozens of minutes, please be patient and don't close this page. If you got 500 Server Error please don't worry, the data updating process is still working in MySQL server.", 'wpforo' ); ?></p>
                                 <div class="inside">
                                     <div class="main">
                                         <div style="width:100%; padding:7px 0;">
@@ -100,17 +100,17 @@ if( ! defined( 'ABSPATH' ) ) exit;
                                             $flush_perma_soft      = wp_nonce_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'dashboard' ) . '&wpfaction=flush_permalinks&flush_type=soft' ), 'wpforo_flush_permalinks' );
                                             $flush_perma_hard      = wp_nonce_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'dashboard' ) . '&wpfaction=flush_permalinks&flush_type=hard' ), 'wpforo_flush_permalinks' );
                                             ?>
-                                            <a href="<?php echo esc_url( (string) $reset_cache ); ?>" style="min-width:160px; margin-bottom:10px; text-align:center;" class="button button-secondary"><?php _e( 'Delete All Caches', 'wpforo' ); ?></a>&nbsp;
-                                            <a href="<?php echo esc_url( (string) $clean_up ); ?>" style="min-width:160px; margin-bottom:10px; text-align:center;" class="button button-secondary"><?php _e( 'Clean Up', 'wpforo' ); ?></a>&nbsp;
-                                            <a href="<?php echo esc_url( (string) $reset_forums_stat_url ); ?>" style="min-width:160px; margin-bottom:10px; text-align:center;" class="button button-secondary"><?php _e( 'Update Forums Statistic', 'wpforo' ); ?></a>&nbsp;
-                                            <a href="<?php echo esc_url( (string) $reset_topics_stat_url ); ?>" style="min-width:160px; margin-bottom:10px; text-align:center;" class="button button-secondary"><?php _e( 'Update Topics Statistic', 'wpforo' ); ?></a>&nbsp;
-                                            <a href="<?php echo esc_url( (string) $recrawl_phrases ); ?>" style="min-width:160px; margin-bottom:10px; text-align:center;" class="button button-secondary"><?php _e( 'Rebuild Phrases', 'wpforo' ); ?></a>&nbsp;
-                                            <a href="<?php echo esc_url( (string) $reset_phrase_cache ); ?>" style="min-width:160px; margin-bottom:10px; text-align:center;" class="button button-secondary"><?php _e( 'Delete Phrase Cache', 'wpforo' ); ?></a>&nbsp;
-                                            <a href="<?php echo esc_url( (string) $rebuild_threads ); ?>" style="min-width:160px; margin-bottom:10px; text-align:center;" class="button button-secondary"><?php _e( 'Rebuild Threads', 'wpforo' ); ?></a>
+                                            <a href="<?php echo esc_url( (string) $reset_cache ); ?>" style="min-width:160px; margin-bottom:10px; text-align:center;" class="button button-secondary"><?php esc_html_e( 'Delete All Caches', 'wpforo' ); ?></a>&nbsp;
+                                            <a href="<?php echo esc_url( (string) $clean_up ); ?>" style="min-width:160px; margin-bottom:10px; text-align:center;" class="button button-secondary"><?php esc_html_e( 'Clean Up', 'wpforo' ); ?></a>&nbsp;
+                                            <a href="<?php echo esc_url( (string) $reset_forums_stat_url ); ?>" style="min-width:160px; margin-bottom:10px; text-align:center;" class="button button-secondary"><?php esc_html_e( 'Update Forums Statistic', 'wpforo' ); ?></a>&nbsp;
+                                            <a href="<?php echo esc_url( (string) $reset_topics_stat_url ); ?>" style="min-width:160px; margin-bottom:10px; text-align:center;" class="button button-secondary"><?php esc_html_e( 'Update Topics Statistic', 'wpforo' ); ?></a>&nbsp;
+                                            <a href="<?php echo esc_url( (string) $recrawl_phrases ); ?>" style="min-width:160px; margin-bottom:10px; text-align:center;" class="button button-secondary"><?php esc_html_e( 'Rebuild Phrases', 'wpforo' ); ?></a>&nbsp;
+                                            <a href="<?php echo esc_url( (string) $reset_phrase_cache ); ?>" style="min-width:160px; margin-bottom:10px; text-align:center;" class="button button-secondary"><?php esc_html_e( 'Delete Phrase Cache', 'wpforo' ); ?></a>&nbsp;
+                                            <a href="<?php echo esc_url( (string) $rebuild_threads ); ?>" style="min-width:160px; margin-bottom:10px; text-align:center;" class="button button-secondary"><?php esc_html_e( 'Rebuild Threads', 'wpforo' ); ?></a>
                                             <hr style="margin-bottom: 12px;">
-                                            <a href="<?php echo esc_url( (string) $flush_perma_soft ); ?>" style="min-width:48%; margin-bottom:10px; text-align:center;" class="button button-secondary"><?php _e( 'Soft Flush Permalinks', 'wpforo' ); ?></a>&nbsp;
-                                            <a href="<?php echo esc_url( (string) $flush_perma_hard ); ?>" style="min-width:48%; margin-bottom:10px; text-align:center;" class="button button-secondary"><?php _e( 'Hard Flush Permalinks', 'wpforo' ); ?></a>
-                                            <p style="margin: 0;"><?php _e('Whether to update .htaccess (hard flush) or just update rewrite_rules option (soft flush). The hard option creates "rewrite_rules_bk_{sec}" record in "wp_options" table and .htaccess-bk-{sec} backup file in the root directory.', 'wpforo') ?></p>
+                                            <a href="<?php echo esc_url( (string) $flush_perma_soft ); ?>" style="min-width:48%; margin-bottom:10px; text-align:center;" class="button button-secondary"><?php esc_html_e( 'Soft Flush Permalinks', 'wpforo' ); ?></a>&nbsp;
+                                            <a href="<?php echo esc_url( (string) $flush_perma_hard ); ?>" style="min-width:48%; margin-bottom:10px; text-align:center;" class="button button-secondary"><?php esc_html_e( 'Hard Flush Permalinks', 'wpforo' ); ?></a>
+                                            <p style="margin: 0;"><?php esc_html_e('Whether to update .htaccess (hard flush) or just update rewrite_rules option (soft flush). The hard option creates "rewrite_rules_bk_{sec}" record in "wp_options" table and .htaccess-bk-{sec} backup file in the root directory.', 'wpforo') ?></p>
                                         </div>
                                     </div>
                                 </div>

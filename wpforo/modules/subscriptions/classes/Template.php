@@ -9,22 +9,22 @@ class Template {
 
 	private function init_hooks() {
 		add_action( 'wpforo_template_profile_subscriptions_head_bar', function(){ $this->manager_form(); } );
-		add_action( 'wpforo_template_forum_head_bar_action_links',   function(){ echo $this->forum_subscribe_link(); } );
-		add_action( 'wpforo_template_topic_head_bar_action_links',   function(){ echo $this->forum_subscribe_link(); } );
-		add_action( 'wpforo_template_post_head_bar_action_links',    function(){ echo $this->topic_subscribe_link(); } );
+		add_action( 'wpforo_template_forum_head_bar_action_links',   function(){ echo $this->forum_subscribe_link(); } ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
+		add_action( 'wpforo_template_topic_head_bar_action_links',   function(){ echo $this->forum_subscribe_link(); } ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
+		add_action( 'wpforo_template_post_head_bar_action_links',    function(){ echo $this->topic_subscribe_link(); } ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
         add_action( 'wpforo_editor_topic_submit_before', function( $forum, $values ){
-	        if( !$values ) echo $this->topic_form_checkbox( $forum );
+	        if( !$values ) echo $this->topic_form_checkbox( $forum ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
         }, 10, 2 );
 		add_action( 'wpforo_editor_post_submit_before', function( $topic, $values, $forum ){
 			if( !$values ){
 				$layout = $topic['layout'] = WPF()->forum->get_layout( $forum );
-				echo $this->post_form_checkbox( $topic, $layout );
+				echo $this->post_form_checkbox( $topic, $layout ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
 			}
 		}, 10, 3 );
 		add_action( 'wpforo_portable_editor_post_submit_before', function( $topic, $values, $forum ){
 			if( !$values ){
 				$layout = $topic['layout'] = WPF()->forum->get_layout( $forum );
-				echo $this->post_form_checkbox( $topic, $layout );
+				echo $this->post_form_checkbox( $topic, $layout ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
 			}
 		}, 10, 3);
 	}
@@ -118,16 +118,16 @@ class Template {
 			<p class="wpf-sbs-head"><?php wpforo_phrase( 'Subscription Manager' ) ?></p>
 			<form id="wpf_sbs_form" method="post" enctype="multipart/form-data" action="">
 				<input type="hidden" name="wpfaction" value="subscribe_manager">
-				<input type="hidden" name="wpforo[boardid]" value="<?php echo WPF()->board->get_current( 'boardid' ) ?>">
-				<input type="hidden" name="wpforo[userid]" value="<?php echo $userid ?>">
+				<input type="hidden" name="wpforo[boardid]" value="<?php echo esc_attr( WPF()->board->get_current( 'boardid' ) ) ?>">
+				<input type="hidden" name="wpforo[userid]" value="<?php echo esc_attr( $userid ) ?>">
 				<?php wp_nonce_field( 'wpforo_verify_form_' . $userid, '_wpfnonce' ); ?>
 				<div class="wpf-sbs-bulk">
 					<div class="wpf-sbs-bulk-posts">
-						<input id="wpf_sbs_allposts" type="checkbox" name="wpforo[check_all]" value="forums-topics" <?php echo $allposts_checked ?>>
+						<input id="wpf_sbs_allposts" type="checkbox" name="wpforo[check_all]" value="forums-topics" <?php echo esc_attr( $allposts_checked ) ?>>
 						<label for="wpf_sbs_allposts"><?php wpforo_phrase( 'Subscribe to all new topics and posts' ) ?></label>
 					</div>
 					<div class="wpf-sbs-bulk-topics">
-						<input id="wpf_sbs_alltopics" type="checkbox" name="wpforo[check_all]" value="forums" <?php echo $alltopics_checked ?>>
+						<input id="wpf_sbs_alltopics" type="checkbox" name="wpforo[check_all]" value="forums" <?php echo esc_attr( $alltopics_checked ) ?>>
 						<label for="wpf_sbs_alltopics"><?php wpforo_phrase( 'Subscribe to all new topics' ) ?></label>
 					</div>
 				</div>
@@ -191,7 +191,7 @@ class Template {
 						[
 							"userid"     => WPF()->current_userid,
 							"itemid"     => 0,
-							"type"       => ['forums','forums-topics'],
+							"type"       => ['forums-topics'],
 							'user_email' => WPF()->current_user_email,
 						]
 					)

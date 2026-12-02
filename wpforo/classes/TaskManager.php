@@ -2,6 +2,8 @@
 
 namespace wpforo\classes;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery -- Works on wpForo's own tables (AI tasks, task logs, topics), which have no WordPress API, plus one admin user search on user_activation_key that WP_User_Query cannot express. The scheduler and the task screens need the current state, so the results are not cached.
+
 /**
  * wpForo AI Task Manager
  *
@@ -131,12 +133,12 @@ class TaskManager {
 	 */
 	public function reschedule_overdue_tasks() {
 		// Only run on wpForo AI admin page
-		if ( ! isset( $_GET['page'] ) || $_GET['page'] !== 'wpforo-ai' ) {
+		if ( ! isset( $_GET['page'] ) || $_GET['page'] !== 'wpforo-ai' ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 			return;
 		}
 
 		global $wpdb;
-		$five_mins_ago = date( 'Y-m-d H:i:s', strtotime( '-5 minutes' ) );
+		$five_mins_ago = gmdate( 'Y-m-d H:i:s', strtotime( '-5 minutes' ) );
 
 		// Get all active board IDs
 		$boardids = WPF()->board->get_active_boardids();
@@ -153,7 +155,7 @@ class TaskManager {
 			// Find active tasks that are overdue (more than 5 minutes past next_run_time)
 			$overdue_tasks = $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT task_id, board_id FROM {$table} WHERE status = 'active' AND next_run_time IS NOT NULL AND next_run_time <= %s",
+					"SELECT task_id, board_id FROM " . esc_sql( $table ) . " WHERE status = 'active' AND next_run_time IS NOT NULL AND next_run_time <= %s",
 					$five_mins_ago
 				),
 				ARRAY_A
@@ -257,9 +259,11 @@ class TaskManager {
 		$values[] = intval( $args['offset'] );
 
 		if ( ! empty( $values ) ) {
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The query is assembled above from fixed SQL fragments with placeholders and a whitelisted ORDER BY; the values are bound here.
 			$sql = $wpdb->prepare( $sql, $values );
 		}
 
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Prepared with $wpdb->prepare() above.
 		$results = $wpdb->get_results( $sql, ARRAY_A );
 
 		// Decode JSON config for each task
@@ -283,7 +287,7 @@ class TaskManager {
 
 		$table = $this->get_tasks_table();
 		$task = $wpdb->get_row(
-			$wpdb->prepare( "SELECT * FROM {$table} WHERE task_id = %d", intval( $task_id ) ),
+			$wpdb->prepare( "SELECT * FROM " . esc_sql( $table ) . " WHERE task_id = %d", intval( $task_id ) ),
 			ARRAY_A
 		);
 
@@ -498,7 +502,7 @@ class TaskManager {
 			$table = $this->get_tasks_table();
 			$wpdb->update(
 				$table,
-				[ 'next_run_time' => date( 'Y-m-d H:i:s', $next_run ) ],
+				[ 'next_run_time' => gmdate( 'Y-m-d H:i:s', $next_run ) ],
 				[ 'task_id' => $task_id ],
 				[ '%s' ],
 				[ '%d' ]
@@ -637,17 +641,17 @@ class TaskManager {
 		// Find next valid time
 		$check_time = $from;
 		for ( $i = 0; $i < 14; $i++ ) { // Check up to 2 weeks ahead
-			$day_of_week = date( 'w', $check_time );
+			$day_of_week = gmdate( 'w', $check_time );
 			$day_abbrev = array_search( $day_of_week, $day_map );
 
 			if ( in_array( $day_abbrev, $active_days ) ) {
 				// Check time window
-				$current_hour = intval( date( 'G', $check_time ) );
-				$current_min = intval( date( 'i', $check_time ) );
+				$current_hour = intval( gmdate( 'G', $check_time ) );
+				$current_min = intval( gmdate( 'i', $check_time ) );
 
 				// If before start time, set to start time
 				if ( $current_hour < $start_hour || ( $current_hour === $start_hour && $current_min < $start_min ) ) {
-					return strtotime( date( 'Y-m-d', $check_time ) . ' ' . sprintf( '%02d:%02d:00', $start_hour, $start_min ) );
+					return strtotime( gmdate( 'Y-m-d', $check_time ) . ' ' . sprintf( '%02d:%02d:00', $start_hour, $start_min ) );
 				}
 
 				// If within time window, return as is
@@ -657,7 +661,7 @@ class TaskManager {
 			}
 
 			// Move to next day at start time
-			$check_time = strtotime( date( 'Y-m-d', $check_time ) . ' +1 day ' . sprintf( '%02d:%02d:00', $start_hour, $start_min ) );
+			$check_time = strtotime( gmdate( 'Y-m-d', $check_time ) . ' +1 day ' . sprintf( '%02d:%02d:00', $start_hour, $start_min ) );
 		}
 
 		// Fallback to from time
@@ -688,7 +692,7 @@ class TaskManager {
 			// Find active tasks with next_run_time in the past for this board
 			$tasks = $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT task_id, board_id FROM {$table} WHERE status = 'active' AND next_run_time <= %s",
+					"SELECT task_id, board_id FROM " . esc_sql( $table ) . " WHERE status = 'active' AND next_run_time <= %s",
 					$now
 				),
 				ARRAY_A
@@ -1227,9 +1231,11 @@ class TaskManager {
 
 			// Filter out already processed topics (task_tag > 0)
 			if ( ! empty( $specific_ids ) ) {
-				$ids_str = implode( ',', $specific_ids );
 				$unprocessed_ids = $wpdb->get_col(
-					"SELECT topicid FROM " . WPF()->tables->topics . " WHERE topicid IN ($ids_str) AND task_tag = 0"
+					$wpdb->prepare(
+						"SELECT topicid FROM " . esc_sql( WPF()->tables->topics ) . " WHERE topicid IN (" . implode( ',', array_fill( 0, count( $specific_ids ), '%d' ) ) . ") AND task_tag = 0",
+						$specific_ids
+					)
 				);
 				$all_topic_ids = array_merge( $all_topic_ids, $unprocessed_ids );
 			}
@@ -1262,12 +1268,12 @@ class TaskManager {
 			$where_sql = implode( ' AND ', $where_clauses );
 
 			// Get random topics from forums
-			$forum_topic_ids = $wpdb->get_col(
-				"SELECT t.topicid FROM " . WPF()->tables->topics . " t
+			$topics_sql = "SELECT t.topicid FROM " . esc_sql( WPF()->tables->topics ) . " t
 				 WHERE $where_sql
 				 ORDER BY RAND()
-				 LIMIT $limit"
-			);
+				 LIMIT $limit";
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- The WHERE clause is built above from integer-cast forum IDs, fixed conditions and individually prepared date filters; LIMIT is cast with intval().
+			$forum_topic_ids = $wpdb->get_col( $topics_sql );
 
 			if ( $forum_topic_ids ) {
 				$all_topic_ids = array_merge( $all_topic_ids, $forum_topic_ids );
@@ -1511,6 +1517,7 @@ class TaskManager {
 		$query = "SELECT topicid FROM {$topics_table} WHERE {$where_sql} ORDER BY RAND() LIMIT %d";
 		$values[] = $limit;
 
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- The query is assembled above from fixed SQL fragments with placeholders; the values are bound here.
 		$results = $wpdb->get_col( $wpdb->prepare( $query, $values ) );
 
 		return $results ? array_map( 'intval', $results ) : [];
@@ -2340,10 +2347,10 @@ class TaskManager {
 		// Get today's credit usage for this task
 		global $wpdb;
 		$logs_table = $this->get_logs_table();
-		$today = date( 'Y-m-d' );
+		$today = gmdate( 'Y-m-d' );
 
 		$used_today = $wpdb->get_var( $wpdb->prepare(
-			"SELECT COALESCE(SUM(credits_used), 0) FROM {$logs_table} WHERE task_id = %d AND DATE(execution_time) = %s",
+			"SELECT COALESCE(SUM(credits_used), 0) FROM " . esc_sql( $logs_table ) . " WHERE task_id = %d AND DATE(execution_time) = %s",
 			$task['task_id'],
 			$today
 		) );
@@ -2371,7 +2378,7 @@ class TaskManager {
 		$table = $this->get_tasks_table();
 
 		$wpdb->query( $wpdb->prepare(
-			"UPDATE {$table} SET
+			"UPDATE " . esc_sql( $table ) . " SET
 				total_runs = total_runs + 1,
 				items_created = items_created + %d,
 				credits_used = credits_used + %d,
@@ -2523,7 +2530,7 @@ class TaskManager {
 		$table = $this->get_logs_table();
 
 		$logs = $wpdb->get_results( $wpdb->prepare(
-			"SELECT * FROM {$table} WHERE task_id = %d ORDER BY execution_time DESC LIMIT %d OFFSET %d",
+			"SELECT * FROM " . esc_sql( $table ) . " WHERE task_id = %d ORDER BY execution_time DESC LIMIT %d OFFSET %d",
 			intval( $task_id ),
 			intval( $args['limit'] ),
 			intval( $args['offset'] )
@@ -2555,11 +2562,11 @@ class TaskManager {
 		}
 
 		$data = [
-			'task_name' => sanitize_text_field( $_POST['task_name'] ?? '' ),
+			'task_name' => sanitize_text_field( wp_unslash( $_POST['task_name'] ?? '' ) ),
 			'task_type' => sanitize_key( $_POST['task_type'] ?? '' ),
 			'status'    => sanitize_key( $_POST['status'] ?? 'draft' ),
 			'board_id'  => $board_id,
-			'config'    => $_POST['config'] ?? '{}',
+			'config'    => $_POST['config'] ?? '{}', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON string; unslashed and decoded just below.
 		];
 
 		// Decode config if it's a JSON string
@@ -2808,7 +2815,7 @@ class TaskManager {
 			wp_send_json_error( [ 'message' => 'Permission denied' ] );
 		}
 
-		$search = sanitize_text_field( $_POST['search'] ?? '' );
+		$search = sanitize_text_field( wp_unslash( $_POST['search'] ?? '' ) );
 		$user_id = intval( $_POST['user_id'] ?? 0 );
 
 		global $wpdb;
@@ -2963,7 +2970,7 @@ class TaskManager {
 					SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as successful_runs,
 					SUM(items_created) as items_created,
 					SUM(credits_used) as credits_used
-				FROM {$logs_table}
+				FROM " . esc_sql( $logs_table ) . "
 				WHERE task_id = %d",
 				$task_id
 			)
@@ -3234,7 +3241,7 @@ class TaskManager {
 		// Get all active tasks of this type
 		$tasks = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE task_type = %s AND status = 'active'",
+				"SELECT * FROM " . esc_sql( $table ) . " WHERE task_type = %s AND status = 'active'",
 				$task_type
 			),
 			ARRAY_A

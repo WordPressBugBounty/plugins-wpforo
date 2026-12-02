@@ -40,7 +40,7 @@ if( ! defined( 'ABSPATH' ) ) exit;
                                 <p class="wpf-extra wpfcl-1">
                                     <input type="checkbox" value="1" name="rememberme" id="wpf-login-remember">
                                     <label for="wpf-login-remember"><?php wpforo_phrase( 'Remember Me' ) ?> | </label>
-                                    <a href="<?php echo wpforo_lostpassword_url(); ?>" class="wpf-forgot-pass"><?php wpforo_phrase( 'Lost your password?' ) ?></a>
+                                    <a href="<?php echo esc_url( wpforo_lostpassword_url() ); ?>" class="wpf-forgot-pass"><?php wpforo_phrase( 'Lost your password?' ) ?></a>
                                 </p>
                                 <input type="submit" name="wpforologin" value="<?php wpforo_phrase( 'Sign In' ) ?>"/>
 								<?php if( wpforo_setting( 'authorization', 'user_register' ) ): ?>

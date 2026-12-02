@@ -29,7 +29,7 @@ $subscribes = (array) wpfval( WPF()->current_object, 'subscribes' );
                     <div class="sbn-icon"><i class="fas fa-1x <?php echo ( $subscribe['type'] == 'forum' ) ? 'fa-comments' : 'fa-file-alt'; ?>"></i></div>
                     <div class="sbn-title"><a href="<?php echo esc_url( (string) $item_url ) ?>"><?php echo esc_html( $item['title'] ) ?></a></div>
 					<?php if( WPF()->current_object['user_is_same_current_user'] || wpforo_current_user_is( 'admin' ) ) : ?>
-                        <div class="sbn-action"><span class="wpf-sbn-unsbscrb" data-boardid="<?php echo WPF()->board->get_current( 'boardid' ) ?>" data-key="<?php echo $subscribe['confirmkey'] ?>" title="<?php wpforo_phrase( 'Unsubscribe' ); ?>"><i class="fas fa-bell-slash"></i></span></div>
+                        <div class="sbn-action"><span class="wpf-sbn-unsbscrb" data-boardid="<?php echo esc_attr( WPF()->board->get_current( 'boardid' ) ) ?>" data-key="<?php echo esc_attr( $subscribe['confirmkey'] ) ?>" title="<?php wpforo_phrase( 'Unsubscribe' ); ?>"><i class="fas fa-bell-slash"></i></span></div>
 					<?php else : ?>
                         <div class="sbn-action">&nbsp;</div>
 					<?php endif ?>

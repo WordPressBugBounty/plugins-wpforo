@@ -35,15 +35,16 @@ class Phrases {
 	}
 	
 	public function init_list_table() {
-		if( wpfval( $_GET, 'page' ) === wpforo_prefix_slug( 'phrases' ) ) {
+		if( wpfval( $_GET, 'page' ) === wpforo_prefix_slug( 'phrases' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 			$this->list_table = new PhrasesListTable();
 			$this->list_table->prepare_items();
 		}
 	}
 	
 	function add( $args = [], $clear_cache = true ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Request fallback for calls without arguments; the callers are nonce-verified action handlers.
 		if( empty( $args ) && empty( $_REQUEST['phrase'] ) ) return false;
-		if( empty( $args ) && ! empty( $_REQUEST['phrase'] ) ) $args = $_REQUEST['phrase'];
+		if( empty( $args ) && ! empty( $_REQUEST['phrase'] ) ) $args = $_REQUEST['phrase']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Request fallback when called without arguments; each field is unslashed and sanitised below.
 		
 		if( empty( $args['langid'] ) ) $args['langid'] = $this->langid;
 		if( empty( $args['package'] ) ) $args['package'] = 'wpforo';
@@ -66,10 +67,11 @@ class Phrases {
 		WPF()->notice->add( 'Phrase add error', 'error' );
 		
 		return false;
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	
 	function edit( $args = [] ) {
-		if( ! $args && ! empty( $_REQUEST['phrases'] ) ) $args = $_REQUEST['phrases'];
+		if( ! $args && ! empty( $_REQUEST['phrases'] ) ) $args = $_REQUEST['phrases']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.NonceVerification.Recommended -- Request fallback when called without arguments; each field is unslashed and sanitised below. Nonce: Request fallback for calls without arguments; the callers are nonce-verified action handlers.
 		if( ! empty( $args ) ) {
 			foreach( $args as $phraseid => $phrase ) {
 				WPF()->db->update(
@@ -100,6 +102,7 @@ class Phrases {
 	function get_phrases( $args = [], &$items_count = 0, $count = false ) {
 		$default = [
 			'include' => [],        // array( 2, 10, 25 )
+			// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- 'exclude' is an argument of wpForo's own query builder (IDs to leave out of a custom-table query), not a WP_Query or get_posts() parameter.
 			'exclude' => [],        // array( 2, 10, 25 )
 			'langid'  => $this->langid,
 			'package' => [],
@@ -182,8 +185,7 @@ class Phrases {
 		$file = WPFORO_DIR . '/admin/assets/xml/' . $xmlfile;
 		if( file_exists( $file ) && function_exists( 'xml_parser_create' ) ) {
 			$xr  = xml_parser_create();
-			$fp  = fopen( $file, "r" );
-			$xml = fread( $fp, filesize( $file ) );
+			$xml = file_get_contents( $file );
 			
 			xml_parser_set_option( $xr, XML_OPTION_CASE_FOLDING, 1 );
 			xml_parse_into_struct( $xr, $xml, $vals );
@@ -230,10 +232,11 @@ class Phrases {
 	}
 	
 	function add_lang() {
-		if( is_array( $_FILES['add_lang']['name'] ) && ! empty( $_FILES['add_lang']['name'] ) && isset( $_FILES['add_lang']['name']['xml'] ) ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Called from Actions::add_new_xml_translation() after check_admin_referer().
+		if( is_array( $_FILES['add_lang']['name'] ?? null ) && ! empty( $_FILES['add_lang']['name'] ) && isset( $_FILES['add_lang']['name']['xml'] ) ) {
 			if( ! is_dir( WPFORO_DIR . '/admin/xml' ) ) wp_mkdir_p( WPFORO_DIR . '/admin/xml' );
 			
-			$error = $_FILES['add_lang']['error']['xml'];
+			$error = intval( $_FILES['add_lang']['error']['xml'] ?? 0 );
 			
 			if( $error ) {
 				$error = wpforo_file_upload_error( $error );
@@ -245,7 +248,7 @@ class Phrases {
 			$xmlfile = strtolower( sanitize_file_name( $_FILES['add_lang']['name']['xml'] ) );
 			$ext     = strtolower( (string) pathinfo( $xmlfile, PATHINFO_EXTENSION ) );
 			if( $ext === 'xml' ) {
-				if( move_uploaded_file( sanitize_text_field( $_FILES['add_lang']['tmp_name']['xml'] ), WPFORO_DIR . '/admin/assets/xml/' . $xmlfile ) ) {
+				if( wpforo_handle_upload( sanitize_text_field( $_FILES['add_lang']['tmp_name']['xml'] ?? '' ), WPFORO_DIR . '/admin/assets/xml/' . $xmlfile ) ) {
 					if( $langid = $this->xml_import( $xmlfile ) ) {
 						delete_transient( 'wpforo_get_phrases' );
 						WPF()->notice->add( 'New language successfully added and changed wpforo language to new language', 'success' );
@@ -263,6 +266,7 @@ class Phrases {
 		WPF()->notice->add( 'Can\'t add new language', 'error' );
 		
 		return false;
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 	
 	public function set_language_status( $langid ) {
@@ -319,7 +323,7 @@ class Phrases {
 				$lang['langid'] = intval( $lang['langid'] );
 				printf(
 					'<option value="%1$d" %2$s>%3$s</option>',
-					$lang['langid'],
+					esc_attr( $lang['langid'] ),
 					( $lang['langid'] === $selected ) ? 'selected' : '',
 					esc_html( $lang['name'] )
 				);

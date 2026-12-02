@@ -50,6 +50,8 @@ class AddonsService {
     private static $dev_env_notice_shown    = false;
     private static $dev_licenses_collected  = [];
     private static $dev_licenses_registered = false;
+    /** Addons page of the first host that collected licenses for the dev-licenses notice */
+    private static $dev_licenses_store_url  = '';
     /** Per-request "already rendered" markers so several host plugins never duplicate addon notices/rows */
     private static $notices_shown = [];
     /** Shared (not slug-prefixed) queue + single-event hook for "updates can't be installed" notices — one email for all hosts */
@@ -103,14 +105,11 @@ class AddonsService {
         // Handle dismissal of dev environment notices
         add_action( 'admin_init', [ $this, 'handle_dev_notice_dismiss' ] );
         
-        // Track when admin has seen tamper notices
-        add_action( 'admin_init', [ $this, 'track_tamper_notice_view' ] );
-        
         // Intercept plugin activation to validate addon before allowing it
         add_action( 'activate_plugin', [ $this, 'validate_on_activation' ] );
         
         // Intercept WordPress updater downloads to block tampered addons with a visible error
-        add_filter( 'upgrader_pre_download', [ $this, 'block_tampered_update_download' ], 10, 2 );
+        add_filter( 'upgrader_pre_download', [ $this, 'block_tampered_update_download' ], 10, 3 );
         
         // Clear tamper flag when a plugin is deleted
         add_action( 'deleted_plugin', [ $this, 'on_plugin_deleted' ], 10, 2 );
@@ -127,7 +126,7 @@ class AddonsService {
     public function install_and_activate( string $product_id ): array {
         $license     = $this->licenseService->get( $product_id );
         $plugin_slug = self::sanitize_slug( $license['plugin_slug'] ?? '' );
-        $plugin_file = ! empty( $license['license_key'] ) ? $this->get_installed_plugin_file( $plugin_slug ) : '';
+        $plugin_file = ( ! empty( $license['license_key'] ) && LicenseService::is_usable( $license ) ) ? $this->get_installed_plugin_file( $plugin_slug ) : '';
         
         if( $plugin_file ) {
             // Verify here so a bad manual upload gets a clear JSON error instead of the activation gate's wp_die()
@@ -240,25 +239,46 @@ class AddonsService {
      */
     private function request_download( string $product_id ): array {
         $license = $this->licenseService->get( $product_id );
-        if( empty( $license ) || empty( $license['license_key'] ) ) {
+        if( empty( $license ) || empty( $license['license_key'] ) || ! LicenseService::is_usable( $license ) ) {
             return [ 'success' => false, 'error' => __( 'No active license for this product', 'gvectors' ) ];
         }
         
         $response = $this->licenseService->apiService->get_addon_download_url( $product_id, $license['license_key'] );
-        error_log( '[gVectors Addon] download-url response: ' . print_r( $response, true ) );
+        self::debug_log( 'download-url response:', $response );
         if( empty( $response['success'] ) || empty( $response['data']['download_url'] ) ) {
             $error = $response['error'] ?? __( 'Failed to get download URL', 'gvectors' );
             if( isset( $response['data']['error'] ) ) $error = $response['data']['error'];
-            error_log( '[gVectors Addon] Failed to get download URL: ' . $error );
+            self::debug_log( 'Failed to get download URL: ' . $error );
             
             return [ 'success' => false, 'error' => $error ];
         }
         
         $download_url = add_query_arg( 'site_domain', rawurlencode( LicenseModule::get_site_domain() ), $response['data']['download_url'] );
         $plugin_slug  = self::sanitize_slug( $response['data']['plugin_slug'] ?? '' );
-        error_log( '[gVectors Addon] download_url: ' . $download_url . ' | plugin_slug: ' . $plugin_slug );
+        self::debug_log( 'download_url: ' . strtok( $download_url, '?' ) . ' | plugin_slug: ' . $plugin_slug );
         
         return [ 'success' => true, 'download_url' => $download_url, 'plugin_slug' => $plugin_slug ];
+    }
+
+    /**
+     * Install diagnostics for support requests.
+     * Written only while WP_DEBUG is on, and never with the signed part of a download link.
+     *
+     * @param string $message What happened
+     * @param mixed  $data    Optional value to append as JSON
+     */
+    private static function debug_log( string $message, $data = null ): void {
+        if( ! defined( 'WP_DEBUG' ) || ! WP_DEBUG ) return;
+        
+        if( null !== $data ) {
+            if( is_array( $data ) && isset( $data['data']['download_url'] ) ) {
+                $data['data']['download_url'] = strtok( (string) $data['data']['download_url'], '?' );
+            }
+            $message .= ' ' . wp_json_encode( $data );
+        }
+        
+        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Install diagnostics for support requests, written only while WP_DEBUG is on.
+        error_log( '[gVectors Addon] ' . $message );
     }
     
     /**
@@ -274,7 +294,7 @@ class AddonsService {
         }
         
         $license = $this->licenseService->get( $product_id );
-        if( empty( $license ) || empty( $license['license_key'] ) ) {
+        if( empty( $license ) || empty( $license['license_key'] ) || ! LicenseService::is_usable( $license ) ) {
             return [ 'success' => false, 'error' => __( 'No active license for this product', 'gvectors' ) ];
         }
         
@@ -316,7 +336,7 @@ class AddonsService {
         
         // Only filesystem/permission failures offer the manual (ZIP + FTP) install path; others (download, archive...) just report the error
         if( is_wp_error( $result ) ) {
-            error_log( '[gVectors Addon] WP_Error from upgrader: ' . $result->get_error_message() );
+            self::debug_log( 'WP_Error from upgrader: ' . $result->get_error_message() );
             
             return [ 'success' => false, 'error' => $result->get_error_message(), 'manual_install' => self::is_filesystem_error( $result ) ];
         }
@@ -326,14 +346,14 @@ class AddonsService {
             $has_errors    = is_wp_error( $errors ) && $errors->has_errors();
             $error         = $has_errors ? $errors->get_error_message() : __( 'Installation failed', 'gvectors' );
             $skin_feedback = method_exists( $skin, 'get_upgrade_messages' ) ? $skin->get_upgrade_messages() : [];
-            error_log( '[gVectors Addon] Install result=false. Error: ' . $error . ' | Feedback: ' . print_r( $skin_feedback, true ) );
+            self::debug_log( 'Install result=false. Error: ' . $error . ' | Feedback:', $skin_feedback );
             
             // false without errors: WP_Upgrader::fs_connect() needed filesystem credentials, which an AJAX request can't ask for
             return [ 'success' => false, 'error' => $error, 'manual_install' => ! $has_errors || self::is_filesystem_error( $errors ) ];
         }
         
-        error_log( '[gVectors Addon] Install result: ' . print_r( $result, true ) );
-        error_log( '[gVectors Addon] Skin messages: ' . print_r( $skin->get_upgrade_messages(), true ) );
+        self::debug_log( 'Install result:', $result );
+        self::debug_log( 'Skin messages:', $skin->get_upgrade_messages() );
         
         $plugin_file = $installed_plugin ?: $upgrader->plugin_info();
         
@@ -364,7 +384,8 @@ class AddonsService {
             if( ! in_array( $sig_result, [ 'valid', 'legacy_valid' ], true ) ) {
                 // Signatures invalid after fresh installation — possible MITM or corrupted download
                 if( $plugin_file && is_plugin_active( $plugin_file ) ) {
-                    deactivate_plugins( $plugin_file );
+                    // On this site only, never for a whole network
+                    deactivate_plugins( $plugin_file, false, false );
                 }
                 
                 return [
@@ -504,6 +525,9 @@ class AddonsService {
      */
     public function plugin_info( $result, $action, $args ) {
         if( $action !== 'plugin_information' ) return $result;
+
+        // No gVectors store product on this site: every details popup belongs to WordPress
+        if( ! $this->has_store_footprint() ) return $result;
         
         // Fetch addon metadata from proxy server (cached via transient)
         $proxy_addons = $this->get_proxy_addons_map();
@@ -671,6 +695,21 @@ class AddonsService {
     }
 
     /**
+     * Does another host plugin on this site hold a license for this store product? Its instance then
+     * downloads the product's updates, with its own license key.
+     */
+    private function product_licensed_by_other_host( string $product_id ): bool {
+        if( $product_id === '' ) return false;
+        foreach( LicenseModule::get_host_slugs() as $host ) {
+            if( $host === $this->config->get_core_plugin_slug() ) continue;
+            $actions = LicenseModule::getActionsService( $host );
+            if( $actions && ! empty( $actions->addonsService->licenseService->get( $product_id )['license_key'] ) ) return true;
+        }
+
+        return false;
+    }
+
+    /**
      * Claim the right to render a per-addon notice/row once per request across all host plugin instances.
      */
     private static function claim_notice( string $type, string $plugin_slug ): bool {
@@ -758,10 +797,15 @@ class AddonsService {
         // 0) Verify manifest cryptographic signature (Ed25519)
         // Prevents manifest forgery — attacker cannot modify signed_for/file_hash/signatures
         // without invalidating the signature, and cannot re-sign without the server's private key.
-        if( $manifest_signature !== null
-            && $this->config->get_manifest_public_key() !== 'REPLACE_WITH_YOUR_ED25519_PUBLIC_KEY_HEX'
-            && function_exists( 'sodium_crypto_sign_verify_detached' )
-        ) {
+        // A manifest without a signature could be written by anyone to match any files, so by itself it
+        // proves nothing: it is accepted only for a copy that has a license (unsigned_manifest_allowed()).
+        $has_signature = is_string( $manifest_signature ) && $manifest_signature !== '';
+        if( ! $has_signature && ! $this->unsigned_manifest_allowed( $plugin_slug ) ) {
+            $this->mark_addon_tampered( $plugin_slug, [ 'Unsigned signature manifest' ] );
+            
+            return 'tampered';
+        }
+        if( $has_signature && function_exists( 'sodium_crypto_sign_verify_detached' ) ) {
             try {
                 $canonical_json = json_encode( $manifest, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
                 $public_key     = sodium_hex2bin( $this->config->get_manifest_public_key() );
@@ -837,6 +881,9 @@ class AddonsService {
         $all_php_files = $this->get_php_files_recursive( $plugin_dir );
         foreach( $all_php_files as $php_file ) {
             $relative = str_replace( $plugin_dir . '/', '', $php_file );
+            // WordPress's PHP translation files (*.l10n.php, written by translation plugins such as Loco
+            // Translate into the addon's own folder) are not part of the addon
+            if( substr( $relative, -9 ) === '.l10n.php' ) continue;
             if( ! isset( $manifest[ $relative ] ) ) {
                 $this->mark_addon_tampered( $plugin_slug, [
                     'Unauthorized PHP file not in manifest: ' . $relative,
@@ -885,7 +932,6 @@ class AddonsService {
         if( ! is_dir( $plugin_dir ) ) return 'valid';
         
         $suspicious_patterns = [
-            '/\b(nulled|cracked|patched|warez|gpl\s*club|gpldl)\b/i',
             '/eval\s*\(\s*base64_decode\s*\(/i',
             '/eval\s*\(\s*gzinflate\s*\(/i',
             '/eval\s*\(\s*str_rot13\s*\(/i',
@@ -1206,12 +1252,49 @@ class AddonsService {
     /**
      * Activate an installed addon
      */
+    /**
+     * The Addons page switches on and off only what the store sells: an installed plugin that is a store
+     * addon this host manages. Any other plugin, a host plugin, and an addon that is active for the whole
+     * network belong to WordPress's own Plugins screens.
+     *
+     * @return string '' when the plugin may be toggled from the Addons page, otherwise the reason it may not
+     */
+    private function addon_toggle_error( string $plugin_file ): string {
+        if( ! function_exists( 'get_plugins' ) ) {
+            require_once ABSPATH . 'wp-admin/includes/plugin.php';
+        }
+        
+        $slug = dirname( $plugin_file );
+        // A license held here names a store product by itself, also one added to the store after the
+        // addon list was last fetched; without a license the store's list decides
+        $store_addon = $slug !== '.' && ! $this->is_host_plugin( $slug )
+                       && ( $this->addon_has_license( $slug ) || ( $this->is_known_addon( $slug ) && $this->manages_addon( $slug ) ) );
+        if( ! $store_addon || ! isset( get_plugins()[ $plugin_file ] ) ) {
+            return __( 'Only addons from the gVectors store can be managed here. Use the Plugins page for other plugins.', 'gvectors' );
+        }
+        
+        if( is_multisite() && is_plugin_active_for_network( $plugin_file ) ) {
+            return __( 'This addon is active for the whole network. Manage it on the network Plugins page.', 'gvectors' );
+        }
+        
+        return '';
+    }
+    
     public function activate( string $plugin_file ): array {
         if( ! current_user_can( 'activate_plugins' ) ) {
             return [ 'success' => false, 'error' => __( 'Permission denied', 'gvectors' ) ];
         }
         
-        $result = activate_plugin( $plugin_file );
+        $error = $this->addon_toggle_error( $plugin_file );
+        if( $error !== '' ) return [ 'success' => false, 'error' => $error ];
+        
+        // WordPress's own per-plugin rule (on a network: site admins only when the network lets them manage plugins)
+        if( ! current_user_can( 'activate_plugin', $plugin_file ) ) {
+            return [ 'success' => false, 'error' => __( 'Permission denied', 'gvectors' ) ];
+        }
+        
+        // On the current site only, never for a whole network
+        $result = activate_plugin( $plugin_file, '', false );
         
         if( is_wp_error( $result ) ) {
             return [ 'success' => false, 'error' => $result->get_error_message() ];
@@ -1228,7 +1311,15 @@ class AddonsService {
             return [ 'success' => false, 'error' => __( 'Permission denied', 'gvectors' ) ];
         }
         
-        deactivate_plugins( $plugin_file );
+        $error = $this->addon_toggle_error( $plugin_file );
+        if( $error !== '' ) return [ 'success' => false, 'error' => $error ];
+        
+        if( ! current_user_can( 'deactivate_plugin', $plugin_file ) ) {
+            return [ 'success' => false, 'error' => __( 'Permission denied', 'gvectors' ) ];
+        }
+        
+        // On the current site only, never for a whole network
+        deactivate_plugins( $plugin_file, false, false );
         
         return [ 'success' => true, 'message' => __( 'Addon deactivated successfully', 'gvectors' ) ];
     }
@@ -1237,8 +1328,75 @@ class AddonsService {
     // Legacy License Checking (old gVectors system)
     // ==========================================
     
+    /**
+     * Does this site use the gVectors store (a license, a checkout, an installed store addon)?
+     * Without that the update check, the plugin details popup and the update cache refresh do nothing,
+     * and no background request is sent to the store — see LicenseModule::has_store_footprint().
+     */
+    private function has_store_footprint(): bool {
+        return LicenseModule::has_store_footprint( $this->config->get_core_plugin_slug() );
+    }
+
+    /**
+     * Is the host plugin active for the whole network (not activated site by site)?
+     */
+    private function host_is_network_active(): bool {
+        if( ! is_multisite() ) return false;
+        
+        $prefix = $this->config->get_core_plugin_slug() . '/';
+        foreach( array_keys( (array) get_site_option( 'active_sitewide_plugins', [] ) ) as $plugin_file ) {
+            if( strpos( (string) $plugin_file, $prefix ) === 0 ) return true;
+        }
+        
+        return false;
+    }
+    
+    /**
+     * Does the current site hold a license of its own: a usable license, or a confirmed old-store license?
+     */
+    private function holds_licenses(): bool {
+        foreach( $this->licenseService->get_all() as $license ) {
+            if( is_array( $license ) && ! empty( $license['license_key'] ) && LicenseService::is_usable( $license ) ) return true;
+        }
+        
+        $legacy = get_option( $this->legacy_licenses_option, [] );
+        foreach( is_array( $legacy ) ? $legacy : [] as $row ) {
+            if( ! empty( $row['has_license'] ) ) return true;
+        }
+        
+        return false;
+    }
+    
+    /**
+     * On a multisite network the plugin files and WordPress's update list are shared by every site, while
+     * licenses belong to the site they were activated on. When the host plugin is active for the whole
+     * network, a site that holds no license of its own leaves the shared work to the main site: it runs no
+     * integrity scan, shows no license notices, switches nothing off, and uses the main site's licenses
+     * when WordPress builds the update list or activates an addon.
+     *
+     * A site that holds licenses, and every site of a network where the host plugin is activated site by
+     * site, works on its own exactly like a single site.
+     */
+    private function defers_to_main_site(): bool {
+        return is_multisite() && ! is_main_site() && $this->host_is_network_active() && ! $this->holds_licenses();
+    }
+    
     public function check_for_updates( $transient ) {
         if( empty( $transient->checked ) ) return $transient;
+        
+        // The update list belongs to the whole network: a site without licenses of its own builds the offers
+        // from the main site's licenses, so the list is the same whichever site triggers the check
+        if( $this->defers_to_main_site() ) {
+            switch_to_blog( get_main_site_id() );
+            try {
+                return $this->check_for_updates( $transient );
+            } finally {
+                restore_current_blog();
+            }
+        }
+
+        // No gVectors store product on this site: nothing to offer, WordPress's update data stays as it is
+        if( ! $this->has_store_footprint() ) return $transient;
         
         $licenses = $this->licenseService->get_all();
         
@@ -1297,17 +1455,10 @@ class AddonsService {
                     $update->new_version = $latest_version;
                     $update->url         = ! empty( $proxy_info['plugin_uri'] ) ? $proxy_info['plugin_uri'] : '';
                     
-                    // Set package to the proxy server's wp-download endpoint
-                    // The proxy validates the license and 302 redirects to a temporary download URL
-                    $update->package = add_query_arg( [
-                                                          'product_id'  => $product_id,
-                                                          'license_key' => $license['license_key'],
-                                                          'site_domain' => LicenseModule::get_site_domain(),
-                                                          'site_token'  => LicenseModule::get_site_token(),
-                                                      ],
-                                                      trailingslashit(
-                                                          $this->config->get_proxy_server_url()
-                                                      ) . 'addon/wp-download' );
+                    // The saved link names the product only: it tells the download handler which update this
+                    // is. The license key and the site identity go to the store when the download starts, and
+                    // not in a URL — see download_update_package()
+                    $update->package = $this->update_package_url( (string) $product_id );
                     
                     $update->icons        = ! empty( $proxy_info['logo'] ) ? [ '1x' => $proxy_info['logo'], '2x' => $proxy_info['logo'] ] : [];
                     $update->banners      = [];
@@ -1357,21 +1508,9 @@ class AddonsService {
                     $update->new_version = $latest_version;
                     $update->url         = ! empty( $proxy_info['plugin_uri'] ) ? $proxy_info['plugin_uri'] : '';
                     if( $migrated && ! empty( $migrated['license_key'] ) ) {
-                        $update->package = add_query_arg( [
-                                                              'product_id'  => $migrated['product_id'],
-                                                              'license_key' => $migrated['license_key'],
-                                                              'site_domain' => LicenseModule::get_site_domain(),
-                                                              'site_token'  => LicenseModule::get_site_token(),
-                                                          ],
-                                                          trailingslashit(
-                                                              $this->config->get_proxy_server_url()
-                                                          ) . 'addon/wp-download' );
+                        $update->package = $this->update_package_url( (string) $migrated['product_id'] );
                     } else {
-                        $update->package = add_query_arg( [
-                                                              'plugin_slug' => $plugin_slug,
-                                                              'site_domain' => LicenseModule::get_site_domain(),
-                                                              'site_token'  => LicenseModule::get_site_token(),
-                                                          ], trailingslashit( $this->config->get_proxy_server_url() ) . 'addon/legacy-wp-download' );
+                        $update->package = $this->legacy_update_package_url( (string) $plugin_slug );
                     }
                     
                     $update->icons        = ! empty( $proxy_info['logo'] ) ? [ '1x' => $proxy_info['logo'], '2x' => $proxy_info['logo'] ] : [];
@@ -1427,21 +1566,9 @@ class AddonsService {
                 $_update->new_version = $_latest;
                 $_update->url         = $_proxy['plugin_uri'] ?? '';
                 if( $_migrated && ! empty( $_migrated['license_key'] ) ) {
-                    $_update->package = add_query_arg( [
-                                                           'product_id'  => $_migrated['product_id'],
-                                                           'license_key' => $_migrated['license_key'],
-                                                           'site_domain' => LicenseModule::get_site_domain(),
-                                                           'site_token'  => LicenseModule::get_site_token(),
-                                                       ],
-                                                       trailingslashit(
-                                                           $this->config->get_proxy_server_url()
-                                                       ) . 'addon/wp-download' );
+                    $_update->package = $this->update_package_url( (string) $_migrated['product_id'] );
                 } else {
-                    $_update->package = add_query_arg( [
-                                                           'plugin_slug' => $_slug,
-                                                           'site_domain' => LicenseModule::get_site_domain(),
-                                                           'site_token'  => LicenseModule::get_site_token(),
-                                                       ], trailingslashit( $this->config->get_proxy_server_url() ) . 'addon/legacy-wp-download' );
+                    $_update->package = $this->legacy_update_package_url( (string) $_slug );
                 }
                 $_update->icons                       = ! empty( $_proxy['logo'] ) ? [ '1x' => $_proxy['logo'], '2x' => $_proxy['logo'] ] : [];
                 $_update->banners                     = [];
@@ -1611,11 +1738,90 @@ class AddonsService {
     }
     
     /**
-     * Intercept WordPress updater package downloads to block tampered addons with a visible error.
-     * This hooks into 'upgrader_pre_download' so the user sees a clear message in the update UI.
-     * The actual download is handled by the proxy server's addon/wp-download endpoint (302 redirect).
+     * Update link for a licensed addon, as saved in WordPress's update list and printed on the Updates
+     * screen: it names the product only, never the license key or the site token.
      */
-    public function block_tampered_update_download( $reply, $package ) {
+    private function update_package_url( string $product_id ): string {
+        return add_query_arg( [ 'product_id' => $product_id ], trailingslashit( $this->config->get_proxy_server_url() ) . 'addon/wp-download' );
+    }
+    
+    /**
+     * The same for an addon covered by an old-store license that hasn't been migrated yet.
+     */
+    private function legacy_update_package_url( string $plugin_slug ): string {
+        return add_query_arg( [ 'plugin_slug' => $plugin_slug ], trailingslashit( $this->config->get_proxy_server_url() ) . 'addon/legacy-wp-download' );
+    }
+    
+    /**
+     * Download an addon update. The saved link names only the product, so the license key and the site
+     * token are never stored in WordPress's update list and never printed on the Updates screen. They don't
+     * travel in a URL here either: the store is asked for a one-time download link the way the Install
+     * button asks (ApiService: the site identity in the request headers, the key in the request body), and
+     * the file is then downloaded from that link.
+     *
+     * @param string $package   The saved update link (already checked to point at the store)
+     * @param bool   $is_legacy An old-store license: the store finds it by plugin slug and site
+     * @param array  $parsed    The link's query arguments
+     * @param mixed  $upgrader  The running WP_Upgrader, when WordPress passed it
+     *
+     * @return string|WP_Error Path of the downloaded ZIP, or the error WordPress should show
+     */
+    private function download_update_package( string $package, bool $is_legacy, array $parsed, $upgrader ) {
+        $product_id = (string) ( $parsed['product_id'] ?? '' );
+        $license    = [];
+        if( ! $is_legacy ) {
+            $license = $this->licenseService->get( $product_id );
+            if( empty( $license['license_key'] ) ) {
+                return new WP_Error( 'gvectors_no_license', __( 'No active license for this product', 'gvectors' ) );
+            }
+        }
+        
+        // What WordPress itself prints before a download, with the link as it was saved
+        if( is_object( $upgrader ) && isset( $upgrader->skin ) && is_object( $upgrader->skin ) && method_exists( $upgrader->skin, 'feedback' ) ) {
+            $upgrader->skin->feedback( 'downloading_package', $package );
+        }
+        
+        $failed = static function( string $reason ) use ( $upgrader ): WP_Error {
+            $message = ( is_object( $upgrader ) && ! empty( $upgrader->strings['download_failed'] ) ) ? $upgrader->strings['download_failed'] : __( 'Download failed.', 'gvectors' );
+            
+            return new WP_Error( 'download_failed', $message, $reason );
+        };
+        
+        $api      = $this->licenseService->apiService;
+        $response = $is_legacy
+            ? $api->get_legacy_addon_download_url( self::sanitize_slug( $parsed['plugin_slug'] ?? '' ) )
+            : $api->get_addon_download_url( $product_id, (string) $license['license_key'], true );
+        
+        if( ! empty( $response['success'] ) && ! empty( $response['data']['download_url'] ) ) {
+            $url = add_query_arg( 'site_domain', rawurlencode( LicenseModule::get_site_domain() ), (string) $response['data']['download_url'] );
+        } elseif( $is_legacy && ( 404 === ( $response['code'] ?? 0 ) || 'no_store_footprint' === ( $response['reason'] ?? '' ) ) ) {
+            // The store doesn't have the link endpoint for old-store licenses yet (404), or this host plugin
+            // itself has no store product and its requests stay silent (another host plugin on the site built
+            // this update). The store's download address for these licenses takes the site identity in the URL
+            $url = add_query_arg( [ 'site_domain' => LicenseModule::get_site_domain(), 'site_token' => LicenseModule::get_site_token() ], $package );
+        } else {
+            // The store's own words when it gave any ("License has expired"), next to WordPress's "Download failed."
+            $reason = $response['data']['error'] ?? ( $response['error'] ?? '' );
+            
+            return $failed( is_string( $reason ) ? $reason : '' );
+        }
+        
+        if( ! function_exists( 'download_url' ) ) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+        }
+        $file = download_url( $url, 300 );
+        
+        return is_wp_error( $file ) ? $failed( $file->get_error_message() ) : $file;
+    }
+    
+    /**
+     * Intercept WordPress updater package downloads of store addons: a tampered addon is refused with a
+     * visible error, any other gets its package downloaded here — see download_update_package().
+     * This hooks into 'upgrader_pre_download' so the user sees a clear message in the update UI.
+     * A link saved by an older version (it carries the license key) is left to WordPress, which downloads it
+     * from the store's addon/wp-download endpoint as before.
+     */
+    public function block_tampered_update_download( $reply, $package, $upgrader = null ) {
         if( is_wp_error( $reply ) || ! is_string( $package ) ) return $reply;
         
         // Intercept our own addon download URLs (both regular and legacy-wp-download endpoints)
@@ -1647,7 +1853,21 @@ class AddonsService {
             );
         }
         
-        return $reply;
+        // Another filter already took over this download
+        if( $reply !== false ) return $reply;
+        
+        // A link saved before this version still carries the key: WordPress downloads it as it always did
+        if( isset( $parsed['license_key'] ) || isset( $parsed['site_token'] ) ) return $reply;
+        
+        // The key and the token go to the store only: the link must point at the store's own endpoint
+        $endpoint = trailingslashit( $this->config->get_proxy_server_url() ) . ( $is_legacy ? 'addon/legacy-wp-download' : 'addon/wp-download' );
+        if( strpos( $package, $endpoint . '?' ) !== 0 ) return $reply;
+        
+        // A product another gVectors host plugin on this site holds the license for: that host's handler
+        // does the download. With no license on any host, download_update_package() says so.
+        if( ! $is_legacy && empty( $license['license_key'] ) && $this->product_licensed_by_other_host( (string) $product_id ) ) return $reply;
+        
+        return $this->download_update_package( $package, $is_legacy, $parsed, $upgrader );
     }
     
     /**
@@ -1686,6 +1906,18 @@ class AddonsService {
         $slug = dirname( $plugin_file );
         if( $slug === '.' || $this->is_host_plugin( $slug ) ) return;
         
+        // A network site without licenses of its own: the main site's licenses decide
+        if( $this->defers_to_main_site() ) {
+            switch_to_blog( get_main_site_id() );
+            try {
+                $this->validate_on_activation( $plugin_file );
+            } finally {
+                restore_current_blog();
+            }
+            
+            return;
+        }
+        
         // Skip all checks on development/local/staging environments
         if( LicenseModule::is_development_site() ) return;
         
@@ -1707,9 +1939,12 @@ class AddonsService {
             $reasons[] = __( 'No valid license found for this addon on this site.', 'gvectors' );
         }
         
-        // 2) Signature & integrity checks
+        // 2) Signature & integrity checks. They always run, so a copy that fails them is flagged and gets its
+        // notice; but only a copy without a license is refused. A licensed copy is activated and its notice
+        // offers "Reinstall Addon". Licensed means confirmed here: while the store can't be asked about an
+        // old-store license (unknown), the license reason above stays open, but bad files are still refused.
         $sig_result = $this->verify_addon_signatures( $slug );
-        if( $sig_result !== 'valid' && $sig_result !== 'legacy_valid' ) {
+        if( $sig_result !== 'valid' && $sig_result !== 'legacy_valid' && ! $this->is_licensed_copy( $slug ) ) {
             $reasons[] = self::signature_failure_reason( $sig_result );
         }
         
@@ -1762,7 +1997,8 @@ class AddonsService {
     private function addon_has_license( string $plugin_slug ): bool {
         $licenses = $this->licenseService->get_all();
         foreach( $licenses as $license ) {
-            if( isset( $license['plugin_slug'] ) && $license['plugin_slug'] === $plugin_slug ) {
+            // A refunded or invalid license is kept only to show what happened: it licenses nothing
+            if( isset( $license['plugin_slug'] ) && $license['plugin_slug'] === $plugin_slug && LicenseService::is_usable( $license ) ) {
                 return true;
             }
         }
@@ -1799,6 +2035,15 @@ class AddonsService {
      */
     public function verify_all_addon_signatures(): void {
         $this->prune_missing_addons();
+        
+        // A network site without licenses of its own leaves the scan to the main site, and drops what an
+        // earlier version may have flagged here: those flags only said "not licensed on THIS site"
+        if( $this->defers_to_main_site() ) {
+            if( get_option( $this->tampered_option, [] ) ) update_option( $this->tampered_option, [] );
+            if( get_option( $this->tamper_dismissed_option, [] ) ) update_option( $this->tamper_dismissed_option, [] );
+            
+            return;
+        }
 
         // Skip all checks on development/local/staging environments
         if( LicenseModule::is_development_site() ) return;
@@ -1808,7 +2053,7 @@ class AddonsService {
         $licensed_slugs = [];
         foreach( $licenses as $product_id => $license ) {
             $slug = $license['plugin_slug'] ?? '';
-            if( ! empty( $slug ) ) $licensed_slugs[] = $slug;
+            if( ! empty( $slug ) && LicenseService::is_usable( $license ) ) $licensed_slugs[] = $slug;
         }
         
         // Scan for installed addons that are known to the proxy but have no license
@@ -1941,6 +2186,39 @@ class AddonsService {
     }
     
     /**
+     * Is the addon a licensed copy on this site: a usable license here (active, expired or cancelled — not
+     * refunded or invalid), or a confirmed license from the old gVectors store, active or expired?
+     * Read from what is already stored; no request is made.
+     */
+    private function is_licensed_copy( string $plugin_slug ): bool {
+        if( $this->addon_has_license( $plugin_slug ) ) return true;
+        
+        $legacy = get_option( $this->legacy_licenses_option, [] );
+        
+        return is_array( $legacy ) && ! empty( $legacy[ $plugin_slug ]['has_license'] );
+    }
+    
+    /**
+     * May a manifest without a signature be accepted for this addon?
+     *
+     * The store signs every manifest since April 2026; copies it handed out before that carry an unsigned
+     * one (the flat format). Such a copy is accepted only on the strength of a license: a usable license on
+     * this site, or an old-store license. Its other file checks still run, and its next update or
+     * "Reinstall Addon" brings a signed copy. A copy with no license has only its manifest to show, and an
+     * unsigned manifest can be written by anyone, so it is refused.
+     *
+     * While the store can't be asked about an old-store license nothing is decided (never flag on missing
+     * data), the same as for a copy with no manifest at all.
+     */
+    private function unsigned_manifest_allowed( string $plugin_slug ): bool {
+        if( $this->is_licensed_copy( $plugin_slug ) ) return true;
+        
+        $legacy = $this->check_legacy_license( $plugin_slug );
+        
+        return ! empty( $legacy['has_license'] ) || ! empty( $legacy['unknown'] );
+    }
+    
+    /**
      * Decide whether to deactivate a tampered addon based on the grace period.
      * Grace period: show FATAL notice for TAMPER_GRACE_DAYS days.
      * After the grace period AND admin has viewed the notice, deactivate.
@@ -1948,6 +2226,10 @@ class AddonsService {
     private function maybe_deactivate_tampered( string $plugin_slug ): void {
         $tampered = get_option( $this->tampered_option, [] );
         if( ! isset( $tampered[ $plugin_slug ] ) ) return;
+        
+        // A copy licensed on this site is never switched off for its files: it stays flagged and its notice
+        // offers "Reinstall Addon". The grace period below is only for copies with no license anywhere.
+        if( $this->is_licensed_copy( $plugin_slug ) ) return;
         
         $info        = $tampered[ $plugin_slug ];
         $detected_at = isset( $info['detected_at'] ) ? strtotime( $info['detected_at'] ) : false;
@@ -1967,8 +2249,12 @@ class AddonsService {
         // Deactivate after grace period if admin has viewed the notice
         if( $days_since >= $this->config->get_tamper_grace_days() && $admin_has_seen ) {
             $plugin_file = $this->get_installed_plugin_file( $plugin_slug );
+            // An addon that is active for the whole network is never switched off by one site
+            if( $plugin_file && is_multisite() && is_plugin_active_for_network( $plugin_file ) ) return;
+            
             if( $plugin_file && is_plugin_active( $plugin_file ) ) {
-                deactivate_plugins( $plugin_file );
+                // On this site only
+                deactivate_plugins( $plugin_file, false, false );
                 // Update tamper record to note deactivation
                 $tampered[ $plugin_slug ]['deactivated_at'] = current_time( 'mysql' );
                 update_option( $this->tampered_option, $tampered );
@@ -1981,21 +2267,17 @@ class AddonsService {
     // ==========================================
     
     /**
-     * Track when an admin views tamper notices (called on admin_init).
-     * Records the first time admin sees each tamper notice.
+     * Remember that an administrator was shown the integrity notice of these addons. The grace period of an
+     * unlicensed copy only ends after the notice was really on someone's screen, so this is called from the
+     * notice itself with the addons it printed — never from a page load that showed nothing.
      */
-    public function track_tamper_notice_view(): void {
-        if( ! current_user_can( 'administrator' ) ) return;
-
-        $this->prune_missing_addons();
-
-        $tampered = get_option( $this->tampered_option, [] );
-        if( empty( $tampered ) ) return;
-
-        $seen    = get_option( $this->tamper_dismissed_option, [] );
-        $updated = false;
+    private function mark_tamper_notice_seen( array $slugs ): void {
+        if( ! $slugs ) return;
         
-        foreach( $tampered as $slug => $info ) {
+        $seen    = get_option( $this->tamper_dismissed_option, [] );
+        $seen    = is_array( $seen ) ? $seen : [];
+        $updated = false;
+        foreach( $slugs as $slug ) {
             if( ! isset( $seen[ $slug ] ) ) {
                 $seen[ $slug ] = current_time( 'mysql' );
                 $updated       = true;
@@ -2023,6 +2305,12 @@ class AddonsService {
      */
     public function maybe_refresh_update_transient(): void {
         if( wp_doing_ajax() ) return;
+        
+        // The shared update list is the main site's to refresh
+        if( $this->defers_to_main_site() ) return;
+
+        // No gVectors store product on this site: WordPress's update cache is not ours to reset
+        if( ! $this->has_store_footprint() ) return;
         
         $flag = $this->config->get_core_plugin_slug() . '_gvectors_update_transient_refreshed';
         if( get_transient( $flag ) ) return;
@@ -2210,7 +2498,7 @@ class AddonsService {
      * Saves a transient so the notice is suppressed for a set period.
      */
     public function handle_dev_notice_dismiss(): void {
-        if( ! current_user_can( 'administrator' ) ) return;
+        if( ! current_user_can( 'activate_plugins' ) ) return;
 
         if( ! empty( $_GET['gvectors_dismiss_dev_env'] ) ) {
             check_admin_referer( 'gvectors_dismiss_dev_env' );
@@ -2231,7 +2519,7 @@ class AddonsService {
             $slug = sanitize_key( $_GET['gvectors_notice_slug'] );
             if( in_array( $type, [ 'tampered', 'expired', 'legacy' ], true ) ) {
                 check_admin_referer( 'gvectors_dismiss_' . $type . '_' . $slug );
-                set_transient( 'gvectors_' . $type . '_dismissed_' . $slug, 1, 30 * DAY_IN_SECONDS );
+                set_transient( 'gvectors_' . $type . '_dismissed_' . $slug, 1, 5 * DAY_IN_SECONDS );
                 wp_safe_redirect( remove_query_arg( [ 'gvectors_dismiss_addon_notice', 'gvectors_notice_slug', '_wpnonce' ] ) );
                 exit;
             }
@@ -2246,7 +2534,7 @@ class AddonsService {
     public function dev_environment_notice(): void {
         if( ! $this->is_notice_page() ) return;
         if( self::$dev_env_notice_shown ) return;
-        if( ! current_user_can( 'administrator' ) ) return;
+        if( ! current_user_can( 'activate_plugins' ) ) return;
         if( ! LicenseModule::is_development_site() ) return;
         if( get_transient( self::$shared_dev_env_transient ) ) return;
 
@@ -2281,7 +2569,7 @@ class AddonsService {
      */
     public function dev_licenses_notice(): void {
         if( ! $this->is_notice_page() ) return;
-        if( ! current_user_can( 'administrator' ) ) return;
+        if( ! current_user_can( 'activate_plugins' ) ) return;
         if( ! LicenseModule::is_development_site() ) return;
         if( get_transient( self::$shared_dev_licenses_transient ) ) return;
 
@@ -2292,6 +2580,9 @@ class AddonsService {
             if( ! in_array( $license['status'], [ 'active', 'trial' ], true ) ) continue;
             if( ! empty( $license['expires_at'] ) && strtotime( $license['expires_at'] ) < time() ) continue;
             self::$dev_licenses_collected[ $product_id ] = $license;
+        }
+        if( self::$dev_licenses_store_url === '' ) {
+            self::$dev_licenses_store_url = admin_url( $this->config->get_dashboard_addons_store_url() );
         }
 
         // Register the actual rendering callback once (fires after all instances have collected)
@@ -2349,10 +2640,11 @@ class AddonsService {
                 'You have active addon licenses on this development/staging site. Before deploying to production, note the Transaction IDs or License Keys below, deactivate all licenses from this domain, then re-activate them on your live site using the Transaction ID or License Key:',
                 'gvectors'
             ),
-            $rows,
+            wp_kses_post( $rows ),
             sprintf(
+                /* translators: %s: link to the gVectors Store Addons page */
                 esc_html__( 'On your production site go to %s and activate each license using its Transaction ID or License Key.', 'gvectors' ),
-                '<a href="' . esc_url( admin_url( 'admin.php?page=gvectors-addons' ) ) . '">' . esc_html__( 'gVectors Store Addons', 'gvectors' ) . '</a>'
+                '<a href="' . esc_url( self::$dev_licenses_store_url ) . '">' . esc_html__( 'gVectors Store Addons', 'gvectors' ) . '</a>'
             ),
             esc_url( $dismiss_url ),
             esc_html__( 'Dismiss for 24 hours', 'gvectors' )
@@ -2365,7 +2657,9 @@ class AddonsService {
      */
     public function tampered_addon_notice(): void {
         if( ! $this->is_notice_page() ) return;
-        if( ! current_user_can( 'administrator' ) ) return;
+        if( ! current_user_can( 'activate_plugins' ) ) return;
+        // The main site holds the network's licenses and shows what concerns them
+        if( $this->defers_to_main_site() ) return;
 
         $this->prune_missing_addons();
 
@@ -2374,6 +2668,7 @@ class AddonsService {
         $tampered = get_option( $this->tampered_option, [] );
         if( empty( $tampered ) ) return;
 
+        $printed = [];
         foreach( $tampered as $slug => $info ) {
             if( ! $this->is_addon_present( $slug ) ) continue;
             if( get_transient( 'gvectors_tampered_dismissed_' . $slug ) ) continue;
@@ -2396,11 +2691,20 @@ class AddonsService {
             
             $reason_text = $reason_labels[ $reason ] ?? $reason_labels['tampered'];
             
+            // A copy licensed on this site (also with an expired license, or one from the old store) is never
+            // switched off for its files: its notice has no countdown, it only asks for a clean copy
+            $licensed_copy = ! $unlicensed && $this->is_licensed_copy( $slug );
+            
             if( $deactivated ) {
                 $status_text = sprintf(
                     '<strong style="color:#dc3232;">%s %s</strong>',
                     esc_html__( 'This addon has been deactivated on:', 'gvectors' ),
                     esc_html( $deactivated )
+                );
+            } elseif( $licensed_copy ) {
+                $status_text = sprintf(
+                    '<strong>%s</strong>',
+                    esc_html__( 'The addon keeps working. Only its files need to be replaced with a clean copy.', 'gvectors' )
                 );
             } else {
                 $days_left = $this->config->get_tamper_grace_days();
@@ -2415,6 +2719,7 @@ class AddonsService {
                     $status_text = sprintf(
                         '<strong style="color:#dc3232;">%s</strong>',
                         sprintf(
+                            /* translators: %d: number of days left */
                             esc_html__( 'This addon will be automatically deactivated in %d day(s) if not resolved.', 'gvectors' ),
                             $days_left
                         )
@@ -2432,9 +2737,9 @@ class AddonsService {
                 'gvectors_dismiss_tampered_' . $slug
             );
 
-            $store_link = '<a href="' . admin_url( $this->config->get_dashboard_addons_store_url() ) . '">Addons Store</a>';
+            $store_link = '<a href="' . esc_url( admin_url( $this->config->get_dashboard_addons_store_url() ) ) . '">Addons Store</a>';
             // A paying customer's copy that fails verification: one click on the Addons page replaces it with a clean copy
-            $licensed = ! $unlicensed && $this->has_active_license( $slug );
+            $licensed = $licensed_copy && $this->has_active_license( $slug );
             if( $licensed ) {
                 $title       = esc_html__( 'gVectors Security Alert — Addon Files Not Verified', 'gvectors' );
                 $action_text = sprintf(
@@ -2442,15 +2747,25 @@ class AddonsService {
                     esc_html__( 'Your license is active: open the %s page and click "Reinstall Addon" for this addon to replace its files with a clean copy.', 'gvectors' ),
                     $store_link
                 );
+            } elseif( $licensed_copy ) {
+                // Licensed, but "Reinstall Addon" needs an active license
+                $title       = esc_html__( 'gVectors Security Alert — Addon Files Not Verified', 'gvectors' );
+                $action_text = sprintf(
+                    /* translators: %s: Addons Store page link */
+                    esc_html__( 'Your license for this addon is not active. Renew it on the %s page, then click "Reinstall Addon" there to replace its files with a clean copy.', 'gvectors' ),
+                    $store_link
+                );
             } elseif( $unlicensed ) {
                 $title       = esc_html__( 'gVectors — License Not Found for This Site', 'gvectors' );
                 $action_text = sprintf(
+                    /* translators: %s: Addons Store page link */
                     esc_html__( 'If you bought this addon on our old gVectors store, enter your old license key in the license field of the %s page: it will be linked to this site and this notice disappears. Otherwise, please purchase a license there.', 'gvectors' ),
                     $store_link
                 );
             } else {
                 $title       = esc_html__( 'gVectors Security Alert — Unauthorized Addon Detected', 'gvectors' );
                 $action_text = sprintf(
+                    /* translators: %s: Addons Store page link */
                     esc_html__( 'Please purchase a valid license at %s or remove the unauthorized addon.', 'gvectors' ),
                     $store_link
                 );
@@ -2465,15 +2780,19 @@ class AddonsService {
                 . '</div>',
                 $unlicensed ? 'notice-warning' : 'notice-error',
                 $unlicensed ? '' : 'border-left-color:#dc3232;',
-                $title,
+                esc_html( $title ),
                 '<code>' . esc_html( $slug ) . '</code>',
                 esc_html( $reason_text ),
-                $status_text,
-                $action_text,
+                wp_kses_post( $status_text ),
+                wp_kses_post( $action_text ),
                 esc_url( $dismiss_url ),
-                esc_html__( 'Dismiss for 1 month', 'gvectors' )
+                esc_html__( 'Dismiss for 5 days', 'gvectors' )
             );
+            $printed[] = $slug;
         }
+        
+        // The notice was really shown: only now does it count as seen (the grace period of an unlicensed copy needs that)
+        $this->mark_tamper_notice_seen( $printed );
     }
     
     /**
@@ -2482,6 +2801,7 @@ class AddonsService {
      */
     public function register_unlicensed_update_row_hooks(): void {
         if( ! is_admin() ) return;
+        if( $this->defers_to_main_site() ) return;
         
         $update_plugins = get_site_transient( 'update_plugins' );
         if( empty( $update_plugins->response ) ) return;
@@ -2549,7 +2869,8 @@ class AddonsService {
         echo '<div class="update-message notice inline notice-warning notice-alt" style="padding:9px 12px;">';
         printf(
             '<p>' .
-            __( 'Warning: your license is not active. Please <a href="%1$s">activate your existing license</a> or <a href="%1$s">purchase a new one</a> to receive updates.', 'gvectors' ) .
+            /* translators: %1$s: URL of the Addons Store page */
+            wp_kses_post( __( 'Warning: your license is not active. Please <a href="%1$s">activate your existing license</a> or <a href="%1$s">purchase a new one</a> to receive updates.', 'gvectors' ) ) .
             '</p>',
             esc_url( admin_url( $this->config->get_dashboard_addons_store_url() ) )
         );
@@ -2564,7 +2885,9 @@ class AddonsService {
      */
     public function expired_license_notice(): void {
         if( ! $this->is_notice_page() ) return;
-        if( ! current_user_can( 'administrator' ) ) return;
+        if( ! current_user_can( 'activate_plugins' ) ) return;
+        // The main site holds the network's licenses and shows what concerns them
+        if( $this->defers_to_main_site() ) return;
         
         $this->prune_missing_addons();
 
@@ -2584,6 +2907,7 @@ class AddonsService {
             $update_text = '';
             if( $has_update ) {
                 $update_text = sprintf(
+                    /* translators: 1: new version number, 2: installed version number */
                     ' ' . esc_html__( 'A new version (%1$s) is available but your current version (%2$s) cannot be updated without an active subscription.', 'gvectors' ),
                     '<strong>' . esc_html( $latest ) . '</strong>',
                     '<strong>' . esc_html( $current ) . '</strong>'
@@ -2603,16 +2927,18 @@ class AddonsService {
                 . '</div>',
                 esc_html__( 'gVectors License Expired:', 'gvectors' ),
                 sprintf(
+                    /* translators: %s: addon name */
                     esc_html__( 'Your license for "%s" has expired. The addon will continue to work, but you will not receive updates or support.', 'gvectors' ),
                     '<strong>' . esc_html( $product_name ) . '</strong>'
                 ),
-                $update_text,
+                wp_kses_post( $update_text ),
                 sprintf(
+                    /* translators: %s: Addons Store page link */
                     esc_html__( 'Renew your subscription at %s to receive updates and support.', 'gvectors' ),
-                    '<a href="' . admin_url( $this->config->get_dashboard_addons_store_url() ) . '">Addons Store</a>'
+                    '<a href="' . esc_url( admin_url( $this->config->get_dashboard_addons_store_url() ) ) . '">Addons Store</a>'
                 ),
                 esc_url( $dismiss_url ),
-                esc_html__( 'Dismiss for 1 month', 'gvectors' )
+                esc_html__( 'Dismiss for 5 days', 'gvectors' )
             );
         }
     }
@@ -2624,7 +2950,9 @@ class AddonsService {
      */
     public function legacy_license_notice(): void {
         if( ! $this->is_notice_page() ) return;
-        if( ! current_user_can( 'administrator' ) ) return;
+        if( ! current_user_can( 'activate_plugins' ) ) return;
+        // The main site holds the network's licenses and shows what concerns them
+        if( $this->defers_to_main_site() ) return;
         
         $this->prune_missing_addons();
 
@@ -2658,6 +2986,7 @@ class AddonsService {
                 . '</div>',
                 esc_html__( 'gVectors Addon — Legacy License:', 'gvectors' ),
                 sprintf(
+                    /* translators: %s: addon name */
                     esc_html__(
                         'Your "%s" addon is using a legacy license that has expired. The addon will continue to work without any issues, but automatic updates are not available.',
                         'gvectors'
@@ -2665,6 +2994,7 @@ class AddonsService {
                     '<strong>' . esc_html( $plugin_name ) . '</strong>'
                 ),
                 sprintf(
+                    /* translators: %1$s: Addons Store page link */
                     esc_html__(
                         'To receive new updates, please purchase a new subscription at the %1$s. After completing the transaction, re-download and install the addon to get the latest version with full license activation.',
                         'gvectors'
@@ -2672,7 +3002,7 @@ class AddonsService {
                     '<a href="' . esc_url( $addons_page_url ) . '">' . esc_html__( 'Addons Store', 'gvectors' ) . '</a>'
                 ),
                 esc_url( $dismiss_url ),
-                esc_html__( 'Dismiss for 1 month', 'gvectors' )
+                esc_html__( 'Dismiss for 5 days', 'gvectors' )
             );
         }
     }

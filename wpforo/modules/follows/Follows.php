@@ -134,7 +134,7 @@ class Follows {
 	}
 	
 	private function get_confirm_key() {
-		return substr( md5( rand() . time() ), 0, 32 );
+		return substr( md5( wp_rand() . time() ), 0, 32 );
 	}
 	
 	/**
@@ -148,9 +148,9 @@ class Follows {
 		$follow['itemid']   = wpforo_bigintval( $follow['itemid'] );
 		$follow['userid']   = wpforo_bigintval( $follow['userid'] );
 		$follow['active']   = (bool) intval( $follow['active'] );
-		$follow['name']     = trim( strip_tags( (string) $follow['name'] ) );
+		$follow['name']     = trim( wp_strip_all_tags( (string) $follow['name'] ) );
 		$follow['email']    = sanitize_email( $follow['email'] );
-		if( ! ( $follow['itemtype'] = trim( strip_tags( (string) $follow['itemtype'] ) ) ) ) $follow['itemtype'] = 'user';
+		if( ! ( $follow['itemtype'] = trim( wp_strip_all_tags( (string) $follow['itemtype'] ) ) ) ) $follow['itemtype'] = 'user';
 		if( ! ( $follow['confirmkey'] = trim( (string) $follow['confirmkey'] ) ) ) $follow['confirmkey'] = $this->get_confirm_key();
 		$follow['confirm_link']  = $this->get_confirm_link( $follow['confirmkey'] );
 		$follow['unfollow_link'] = $this->get_unfollow_link( $follow['confirmkey'] );

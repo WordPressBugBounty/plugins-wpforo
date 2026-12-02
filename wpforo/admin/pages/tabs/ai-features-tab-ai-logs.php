@@ -7,6 +7,8 @@
  * @since 3.0.0
  */
 
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 use wpforo\classes\AILogs;
 
 /**
@@ -23,7 +25,7 @@ function wpforo_ai_render_ai_logs_tab( $is_connected, $status ) {
 
 	// Get all boards and determine current board
 	$boards          = WPF()->board->get_boards();
-	$current_boardid = isset( $_GET['boardid'] ) ? intval( $_GET['boardid'] ) : 0;
+	$current_boardid = isset( $_GET['boardid'] ) ? intval( $_GET['boardid'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 
 	// Validate boardid exists
 	$valid_boardids = array_column( $boards, 'boardid' );
@@ -49,7 +51,7 @@ function wpforo_ai_render_ai_logs_tab( $is_connected, $status ) {
 		?>
 		<div class="wpforo-ai-board-tabs">
 			<div class="wpforo-ai-board-current">
-				<?php echo esc_html__( 'Board:', 'wpforo' ); ?> <strong><?php echo $current_board_title; ?></strong>
+				<?php echo esc_html__( 'Board:', 'wpforo' ); ?> <strong><?php echo esc_html( $current_board_title ); ?></strong>
 			</div>
 			<div class="wpforo-ai-board-tabs-list">
 				<?php foreach ( $boards as $board ) :
@@ -64,7 +66,7 @@ function wpforo_ai_render_ai_logs_tab( $is_connected, $status ) {
 					?>
 					<a href="<?php echo esc_url( $tab_url ); ?>" class="wpforo-ai-board-tab <?php echo esc_attr( $active_class ); ?>">
 						<span class="dashicons dashicons-category"></span>
-						<?php echo $board_label; ?>
+						<?php echo esc_html( $board_label ); ?>
 					</a>
 				<?php endforeach; ?>
 			</div>
@@ -257,7 +259,7 @@ function wpforo_ai_render_ai_logs_tab( $is_connected, $status ) {
 					<?php if ( $total_logs > $per_page ) : ?>
 						<div class="tablenav-pages">
 							<span class="displaying-num">
-								<?php printf( esc_html__( '%s items', 'wpforo' ), number_format( $total_logs ) ); ?>
+								<?php printf( /* translators: %s: total logs */ esc_html__( '%s items', 'wpforo' ), number_format( $total_logs ) ); ?>
 							</span>
 							<span class="pagination-links">
 								<button type="button" class="button first-page" data-page="1" disabled>
@@ -271,13 +273,13 @@ function wpforo_ai_render_ai_logs_tab( $is_connected, $status ) {
 								<span class="paging-input">
 									<span class="current-page">1</span>
 									<?php esc_html_e( 'of', 'wpforo' ); ?>
-									<span class="total-pages"><?php echo ceil( $total_logs / $per_page ); ?></span>
+									<span class="total-pages"><?php echo esc_html( ceil( $total_logs / $per_page ) ); ?></span>
 								</span>
 								<button type="button" class="button next-page" data-page="2" <?php echo $total_logs <= $per_page ? 'disabled' : ''; ?>>
 									<span class="screen-reader-text"><?php esc_html_e( 'Next page', 'wpforo' ); ?></span>
 									<span aria-hidden="true">&rsaquo;</span>
 								</button>
-								<button type="button" class="button last-page" data-page="<?php echo ceil( $total_logs / $per_page ); ?>" <?php echo $total_logs <= $per_page ? 'disabled' : ''; ?>>
+								<button type="button" class="button last-page" data-page="<?php echo esc_attr( ceil( $total_logs / $per_page ) ); ?>" <?php echo $total_logs <= $per_page ? 'disabled' : ''; ?>>
 									<span class="screen-reader-text"><?php esc_html_e( 'Last page', 'wpforo' ); ?></span>
 									<span aria-hidden="true">&raquo;</span>
 								</button>
@@ -452,7 +454,7 @@ function wpforo_ai_render_log_row( $log ) {
 			</span>
 		</td>
 		<td class="column-summary">
-			<span class="wpforo-ai-log-summary"><?php echo $summary; ?></span>
+			<span class="wpforo-ai-log-summary"><?php echo wp_kses_post( $summary ); ?></span>
 			<?php if ( $duration > 0 ) : ?>
 				<span class="wpforo-ai-log-duration" title="<?php esc_attr_e( 'Duration', 'wpforo' ); ?>">
 					(<?php echo number_format( $duration ); ?>ms)

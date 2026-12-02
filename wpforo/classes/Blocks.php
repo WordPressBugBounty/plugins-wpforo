@@ -15,26 +15,28 @@ class Blocks {
     }
     
     public function register_blocks() {
-        $dir = WPFORO_DIR . '/blocks/online-members';
-        register_block_type( $dir );
-        
-        $dir = WPFORO_DIR . '/blocks/search';
-        register_block_type( $dir );
-        
-        $dir = WPFORO_DIR . '/blocks/tags';
-        register_block_type( $dir );
-        
-        $dir = WPFORO_DIR . '/blocks/forums';
-        register_block_type( $dir );
-        
-        $dir = WPFORO_DIR . '/blocks/profile';
-        register_block_type( $dir );
-        
-        $dir = WPFORO_DIR . '/blocks/recent-posts';
-        register_block_type( $dir );
-        
-        $dir = WPFORO_DIR . '/blocks/recent-topics';
-        register_block_type( $dir );
+        foreach( [ 'online-members', 'search', 'tags', 'forums', 'profile', 'recent-posts', 'recent-topics' ] as $block ) {
+            $dir        = WPFORO_DIR . '/blocks/' . $block;
+            $asset_file = include( $dir . '/index.asset.php' );
+
+            // The editor assets are registered before the block itself, so WordPress loads them with the block,
+            // including the editor style inside the iframed editor canvas (block API version 3).
+            wp_register_script(
+                'wpforo-' . $block . '-editor-script',
+                WPFORO_URL . '/blocks/' . $block . '/index.js',
+                $asset_file['dependencies'],
+                $asset_file['version'],
+                false
+            );
+            wp_register_style(
+                'wpforo-' . $block . '-editor-style',
+                WPFORO_URL . '/blocks/online-members/editor.css',
+                [ 'dashicons' ],
+                $asset_file['version']
+            );
+
+            register_block_type( $dir );
+        }
     }
     
     public function enqueue_block_editor_assets() {
@@ -46,7 +48,8 @@ class Blocks {
             $handle,
             WPFORO_URL . '/blocks/online-members/index.js',
             $asset_file['dependencies'],
-            $asset_file['version']
+            $asset_file['version'],
+            false
         );
         
         wp_enqueue_style(
@@ -64,7 +67,8 @@ class Blocks {
             $handle_search,
             WPFORO_URL . '/blocks/search/index.js',
             $asset_file['dependencies'],
-            $asset_file['version']
+            $asset_file['version'],
+            false
         );
         
         wp_enqueue_style(
@@ -95,7 +99,8 @@ class Blocks {
             $handle_tags,
             WPFORO_URL . '/blocks/tags/index.js',
             $asset_file['dependencies'],
-            $asset_file['version']
+            $asset_file['version'],
+            false
         );
 
         wp_enqueue_style(
@@ -113,7 +118,8 @@ class Blocks {
             $handle_forums,
             WPFORO_URL . '/blocks/forums/index.js',
             $asset_file['dependencies'],
-            $asset_file['version']
+            $asset_file['version'],
+            false
         );
 
         wp_enqueue_style(
@@ -131,7 +137,8 @@ class Blocks {
             $handle_profile,
             WPFORO_URL . '/blocks/profile/index.js',
             $asset_file['dependencies'],
-            $asset_file['version']
+            $asset_file['version'],
+            false
         );
 
         wp_enqueue_style(
@@ -149,7 +156,8 @@ class Blocks {
             $handle_recent_posts,
             WPFORO_URL . '/blocks/recent-posts/index.js',
             $asset_file['dependencies'],
-            $asset_file['version']
+            $asset_file['version'],
+            false
         );
 
         wp_enqueue_style(
@@ -167,7 +175,8 @@ class Blocks {
             $handle_recent_topics,
             WPFORO_URL . '/blocks/recent-topics/index.js',
             $asset_file['dependencies'],
-            $asset_file['version']
+            $asset_file['version'],
+            false
         );
 
         wp_enqueue_style(

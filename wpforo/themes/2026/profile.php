@@ -22,7 +22,7 @@ if( !wpforo_setting('profiles', 'avatars') ): ?>
         <div class="wpforo-profile-head-panel">
             <?php if( WPF()->usergroup->can( 'va' ) && wpforo_setting( 'profiles', 'avatars' ) ): ?>
                 <div class="wpf-profile-avatar">
-                    <?php echo wpforo_user_avatar( $user, 150, '', true ); ?>
+                    <?php echo wpforo_user_avatar( $user, 150, '', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Avatar <img> markup returned by WPF()->member->get_avatar(). ?>
                     <div class="wpf-profile-online"><?php WPF()->member->show_online_indicator( $user['userid'] ) ?></div>
                 </div>
             <?php endif; ?>
@@ -47,7 +47,7 @@ if( !wpforo_setting('profiles', 'avatars') ): ?>
                         '<a href="' . wpforo_home_url( wpforo_settings_get_slug( 'recent' ) ) . '"><i class="fa-solid fa-reply"></i> ' . wpforo_phrase('Recent Posts', false) . '</a>'
                     ];
                 $profile_head_menu = apply_filters('wpforo_profile_head_menu', $profile_head_menu);
-                if( !wpforo_setting('profiles', 'profile_header') ) echo implode(' &nbsp; | &nbsp; ', $profile_head_menu);
+                if( !wpforo_setting('profiles', 'profile_header') ) echo implode(' &nbsp; | &nbsp; ', $profile_head_menu); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Profile menu links assembled above and passed through a filter.
             ?>
         </div>
     </div>

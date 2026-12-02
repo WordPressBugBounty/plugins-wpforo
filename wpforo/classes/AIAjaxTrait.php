@@ -89,7 +89,7 @@ trait AIAjaxTrait {
 	 * @return int The board ID that was switched to (0 if default board).
 	 */
 	protected function switch_board_context( $param_name = 'boardid' ) {
-		$boardid = isset( $_POST[ $param_name ] ) ? intval( $_POST[ $param_name ] ) : 0;
+		$boardid = isset( $_POST[ $param_name ] ) ? intval( $_POST[ $param_name ] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Helper for AJAX handlers, which verify the nonce with verify_ajax_nonce() or verify_ajax_request() before calling it.
 		if ( $boardid > 0 ) {
 			WPF()->change_board( $boardid );
 		}
@@ -130,11 +130,12 @@ trait AIAjaxTrait {
 	 * @return mixed Sanitized value.
 	 */
 	protected function get_post_param( $key, $default = '', $sanitize = 'text' ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Helper for AJAX handlers, which verify the nonce with verify_ajax_nonce() or verify_ajax_request() before calling it.
 		if ( ! isset( $_POST[ $key ] ) ) {
 			return $default;
 		}
 
-		$value = $_POST[ $key ];
+		$value = $_POST[ $key ]; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitised by the branch selected through $sanitize below.
 
 		switch ( $sanitize ) {
 			case 'int':
@@ -159,6 +160,7 @@ trait AIAjaxTrait {
 			default:
 				return sanitize_text_field( $value );
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 
 	/**
@@ -199,14 +201,14 @@ trait AIAjaxTrait {
 	protected function require_post_params( $required ) {
 		$missing = [];
 		foreach ( $required as $param ) {
-			if ( ! isset( $_POST[ $param ] ) || $_POST[ $param ] === '' ) {
+			if ( ! isset( $_POST[ $param ] ) || $_POST[ $param ] === '' ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Helper for AJAX handlers, which verify the nonce with verify_ajax_nonce() or verify_ajax_request() before calling it.
 				$missing[] = $param;
 			}
 		}
 
 		if ( ! empty( $missing ) ) {
 			$this->send_error(
-				sprintf( __( 'Missing required parameters: %s', 'wpforo' ), implode( ', ', $missing ) ),
+				sprintf( /* translators: %s: text */ __( 'Missing required parameters: %s', 'wpforo' ), implode( ', ', $missing ) ),
 				400
 			);
 		}

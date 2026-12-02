@@ -16,21 +16,21 @@ if( ! wpforo_setting( 'forums', 'layout_threaded_display_subforums' ) ){
 $childs = apply_filters('wpforo_sub_forum_list_threaded_layout', $childs);
 ?>
 
-<div id="wpf-cat-<?php echo $cat['forumid'] ?>" class="wpf-subforums wpfl-4 wpforo-section">
+<div id="wpf-cat-<?php echo esc_attr( $cat['forumid'] ) ?>" class="wpf-subforums wpfl-4 wpforo-section">
     <div class="wpforo-category"></div>
-    <div id="wpf-forums-<?php echo $cat['forumid'] ?>" class="wpf-cat-forums">
+    <div id="wpf-forums-<?php echo esc_attr( $cat['forumid'] ) ?>" class="wpf-cat-forums">
         <div class="wpf-cat-forum-list">
             <?php if(!empty($childs)): ?>
                 <?php foreach($childs as $child): ?>
                     <?php if($child == $cat['forumid'] || !WPF()->perm->forum_can('vf', $child) ) continue; $forum = wpforo_forum( $child ); ?>
                     <div class="wpf-forum-item  <?php wpforo_unread($child, 'forum'); ?>">
-                        <span class="wpf-circle wpf-s" style="color: <?php echo $forum['color'] ?>; display: inline-flex; margin-right: 8px;">
-                            <i class="<?php echo $forum['icon'] ?>"></i>
+                        <span class="wpf-circle wpf-s" style="color: <?php echo esc_attr( $forum['color'] ) ?>; display: inline-flex; margin-right: 8px;">
+                            <i class="<?php echo esc_attr( $forum['icon'] ) ?>"></i>
                         </span>
-                        <?php $forum_description = (wpfval($forum, 'description')) ? 'wpf-tooltip="' . esc_attr(strip_tags((string) $forum['description'])) . '"  wpf-tooltip-size="long"' : ''; ?>
-                        <a href="<?php echo esc_url((string) $forum['url']); ?>" <?php echo $forum_description ?>>
+                        <?php $forum_description = (wpfval($forum, 'description')) ? 'wpf-tooltip="' . esc_attr(wp_strip_all_tags((string) $forum['description'])) . '"  wpf-tooltip-size="long"' : ''; ?>
+                        <a href="<?php echo esc_url((string) $forum['url']); ?>" <?php echo $forum_description // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Tooltip attributes built above with esc_attr(). ?>>
                             <?php echo esc_html($forum['title']); ?>
-                            <span class="wpf-forum-item-stat">&nbsp;<?php echo '<span wpf-tooltip="' . esc_attr(wpforo_phrase('Threads', false)) . '">' . wpforo_print_number($forum['topics']) . '</span> <sep>/</sep> <span wpf-tooltip="' . esc_attr(wpforo_phrase('Posts', false)) . '">' . wpforo_print_number($forum['posts']) . '</span>' ?></span>
+                            <span class="wpf-forum-item-stat">&nbsp;<?php echo '<span wpf-tooltip="' . esc_attr(wpforo_phrase('Threads', false)) . '">' . esc_html( wpforo_print_number($forum['topics']) ) . '</span> <sep>/</sep> <span wpf-tooltip="' . esc_attr(wpforo_phrase('Posts', false)) . '">' . esc_html( wpforo_print_number($forum['posts']) ) . '</span>' ?></span>
                         </a>
                     </div>
                 <?php endforeach; ?>

@@ -87,6 +87,7 @@ class Forums {
 	}
 	
 	public function add( $args = [], $checkperm = true ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Request fallback for calls without arguments; the callers are nonce-verified action handlers.
 		if( $checkperm && ! WPF()->usergroup->can_manage_forum() ) {
 			WPF()->notice->add( 'Permission denied for add forum', 'error' );
 			
@@ -94,7 +95,7 @@ class Forums {
 		}
 		
 		if( empty( $args ) && empty( $_REQUEST['forum'] ) ) return false;
-		if( empty( $args ) && ! empty( $_REQUEST['forum'] ) ) $args = $_REQUEST['forum'];
+		if( empty( $args ) && ! empty( $_REQUEST['forum'] ) ) $args = $_REQUEST['forum']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Request fallback when called without arguments; each field is unslashed and sanitised below.
 		
 		$args['title'] = sanitize_text_field( stripslashes( (string) wpfval( $args, 'title' ) ) );
 		if( ! $args['title'] ) {
@@ -115,6 +116,7 @@ class Forums {
 		$args['permission']    = ( (array) wpfval( $args, 'permission' ) ) + $group_access_relation;
 		$args['permission']    = serialize( array_map( 'sanitize_text_field', $args['permission'] ) );
 		
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- 'meta_key' is a column of wpForo's forums table (SEO keywords), not a post meta query.
 		$args['meta_key']     = sanitize_text_field( stripslashes( (string) wpfval( $args, 'meta_key' ) ) );
 		$args['meta_desc']    = sanitize_text_field( stripslashes( (string) wpfval( $args, 'meta_desc' ) ) );
 		$args['icon']         = sanitize_text_field( (string) wpfval( $args, 'icon' ) );
@@ -168,6 +170,7 @@ class Forums {
 			'topics'       => $args['topics'],
 			'posts'        => $args['posts'],
 			'permissions'  => $args['permission'],
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- 'meta_key' is a column of wpForo's forums table (SEO keywords), not a post meta query.
 			'meta_key'     => $args['meta_key'],
 			'meta_desc'    => $args['meta_desc'],
 			'status'       => $args['status'],
@@ -211,9 +214,11 @@ class Forums {
 		WPF()->notice->add( 'Can\'t add forum', 'error' );
 		
 		return false;
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	
 	public function edit( $args = [], $checkperm = true ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Request fallback for calls without arguments; the callers are nonce-verified action handlers.
 		if( $checkperm && ! WPF()->usergroup->can_manage_forum() ) {
 			WPF()->notice->add( 'Permission denied for edit forum', 'error' );
 			
@@ -221,8 +226,8 @@ class Forums {
 		}
 		
 		if( empty( $args ) && empty( $_REQUEST['forum'] ) ) return false;
-		if( empty( $args ) && ! empty( $_REQUEST['forum'] ) ) $args = $_REQUEST['forum'];
-		if( ! isset( $args['forumid'] ) && isset( $_GET['id'] ) ) $args['forumid'] = $_GET['id'];
+		if( empty( $args ) && ! empty( $_REQUEST['forum'] ) ) $args = $_REQUEST['forum']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Request fallback when called without arguments; each field is unslashed and sanitised below.
+		if( ! isset( $args['forumid'] ) && isset( $_GET['id'] ) ) $args['forumid'] = intval( $_GET['id'] );
 		
 		$args['forumid'] = (int) wpfval( $args, 'forumid' );
 		if( ! $forum = $this->get_forum( $args['forumid'] ) ) {
@@ -251,6 +256,7 @@ class Forums {
 		$args['permission']    = ( (array) wpfval( $args, 'permission' ) ) + $group_access_relation;
 		$args['permission']    = serialize( array_map( 'sanitize_text_field', $args['permission'] ) );
 		
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- 'meta_key' is a column of wpForo's forums table (SEO keywords), not a post meta query.
 		$args['meta_key']     = sanitize_text_field( stripslashes( (string) wpfval( $args, 'meta_key' ) ) );
 		$args['meta_desc']    = sanitize_text_field( stripslashes( (string) wpfval( $args, 'meta_desc' ) ) );
 		$args['icon']         = sanitize_text_field( wpfval( $args, 'icon' ) );
@@ -302,6 +308,7 @@ class Forums {
 				'cover'        => $args['cover'],
 				'cover_height' => $args['cover_height'],
 				'permissions'  => $args['permission'],
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- 'meta_key' is a column of wpForo's forums table (SEO keywords), not a post meta query.
 				'meta_key'     => $args['meta_key'],
 				'meta_desc'    => $args['meta_desc'],
 				'status'       => $args['status'],
@@ -330,11 +337,12 @@ class Forums {
 		WPF()->notice->add( 'Forum update error', 'error' );
 		
 		return false;
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	
 	public function delete( $forumid = 0, $checkperm = true ) {
 		$forumid = intval( $forumid );
-		if( ! $forumid && isset( $_REQUEST['id'] ) ) $forumid = intval( $_REQUEST['id'] );
+		if( ! $forumid && isset( $_REQUEST['id'] ) ) $forumid = intval( $_REQUEST['id'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Request fallback for calls without arguments; the callers are nonce-verified action handlers.
 		
 		if( $checkperm && ! WPF()->usergroup->can_manage_forum() ) {
 			WPF()->notice->add( 'Permission denied for delete forum', 'error' );
@@ -369,6 +377,7 @@ class Forums {
 	}
 	
 	public function merge( $forumid = 0, $mergeid = 0 ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Request fallback for calls without arguments; the callers are nonce-verified action handlers.
 		$forumid = intval( $forumid );
 		$mergeid = intval( $mergeid );
 		
@@ -409,6 +418,7 @@ class Forums {
 		WPF()->notice->add( 'Forum merging error', 'error' );
 		
 		return false;
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	
 	public function rebuild_last_infos( $forumid, $update_parent_forums = true ) {
@@ -592,6 +602,7 @@ class Forums {
 		
 		$default = [
 			'include'        => [],  // array( 2, 10, 25 )
+			// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- 'exclude' is an argument of wpForo's own query builder (IDs to leave out of a custom-table query), not a WP_Query or get_posts() parameter.
 			'exclude'        => [],  // array( 2, 10, 25 )
 			'parent_include' => [],  // array( 2, 10, 25 )
 			'parent_exclude' => [],  // array( 2, 10, 25 )
@@ -727,9 +738,10 @@ class Forums {
 	}
 	
 	function update_hierarchy() {
-		if( is_array( $_REQUEST['forum'] ) && ! empty( $_REQUEST['forum'] ) ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Request fallback for calls without arguments; the callers are nonce-verified action handlers.
+		if( is_array( $_REQUEST['forum'] ?? null ) && ! empty( $_REQUEST['forum'] ) ) {
 			$i = 0;
-			foreach( $_REQUEST['forum'] as $hierarchy ) {
+			foreach( $_REQUEST['forum'] as $hierarchy ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Hierarchy rows; the forum ID, parent ID and order are cast to integers below.
 
 				// Security: extract only expected keys instead of extract()
 				$forumid  = isset( $hierarchy['forumid'] ) ? $hierarchy['forumid'] : null;
@@ -766,6 +778,7 @@ class Forums {
 			}
 			
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	
 	/**
@@ -921,7 +934,7 @@ class Forums {
 			$forum = wpforo_forum( $forumid );
 			$name  = wpfval( $forum, 'title' );
 			if( $type === 'select_box' ) { ?>
-            <option value="<?php echo $forumid ?>" <?php echo( ( ! $cats && $depth == 0 || ( in_array( $forumid, $disabled ) ) ) ? ' disabled ' : '' );
+            <option value="<?php echo esc_attr( $forumid ) ?>" <?php echo( ( ! $cats && $depth == 0 || ( in_array( $forumid, $disabled ) ) ) ? ' disabled ' : '' );
 			echo( in_array( $forumid, $selected ) ? ' selected ' : '' ) ?> > <?php echo esc_html( str_repeat( '— ', $depth ) . trim( (string) $name ) ) ?></option><?php
 			} elseif( $type === 'drag_menu' ) {
 				switch( $forum['layout'] ) {
@@ -942,54 +955,54 @@ class Forums {
 				}
 				?>
 
-                <li id="menu-item-<?php echo $forumid ?>" class="menu-item menu-item-depth-<?php echo esc_attr( $depth ) ?>">
-                    <input id="forumid-<?php echo $forumid ?>" type="hidden" name="forum[<?php echo $forumid ?>][forumid]"/>
-                    <input id="parentid-<?php echo $forumid ?>" type="hidden" name="forum[<?php echo $forumid ?>][parentid]"/>
-                    <input id="order-<?php echo $forumid ?>" type="hidden" name="forum[<?php echo $forumid ?>][order]"/>
+                <li id="menu-item-<?php echo esc_attr( $forumid ) ?>" class="menu-item menu-item-depth-<?php echo esc_attr( $depth ) ?>">
+                    <input id="forumid-<?php echo esc_attr( $forumid ) ?>" type="hidden" name="forum[<?php echo esc_attr( $forumid ) ?>][forumid]"/>
+                    <input id="parentid-<?php echo esc_attr( $forumid ) ?>" type="hidden" name="forum[<?php echo esc_attr( $forumid ) ?>][parentid]"/>
+                    <input id="order-<?php echo esc_attr( $forumid ) ?>" type="hidden" name="forum[<?php echo esc_attr( $forumid ) ?>][order]"/>
                     <dl class="menu-item-bar">
                         <dt class="menu-item-handle forum_width">
-                            <span class="item-title forumtitle"><span style="font-weight:400; cursor:help;" title="Forum ID"><?php echo $forumid; ?> &nbsp;|&nbsp;</span> <?php echo apply_filters(
+                            <span class="item-title forumtitle"><span style="font-weight:400; cursor:help;" title="Forum ID"><?php echo esc_html( $forumid ); ?> &nbsp;|&nbsp;</span> <?php echo wp_kses_post( apply_filters(
 		                            'wpforo_dashboard_forums_item_name',
 		                            esc_html( $name ),
 		                            $forumid
-	                            ); ?></span>
+	                            ) ); ?></span>
                             <span class="item-controls">
-                            	<span class="wpforo-cat-layout"><?php echo( $depth != 0 ? __( 'Topics', 'wpforo' ) . '&nbsp;(' . intval( $forum['topics'] ) . ')&nbsp;,&nbsp;' . __(
+                            	<span class="wpforo-cat-layout"><?php echo( $depth != 0 ? esc_html__( 'Topics', 'wpforo' ) . '&nbsp;(' . intval( $forum['topics'] ) . ')&nbsp;,&nbsp;' . esc_html__(
 				                            'Posts',
 				                            'wpforo'
 			                            ) . '&nbsp;(' . intval( $forum['posts'] ) . ')&nbsp; | &nbsp;' : '' ) ?><?php echo( $depth == 0 ? '(&nbsp;<i>' . esc_html(
 				                            $layout_name
 			                            ) . '</i>&nbsp;)&nbsp; | &nbsp;' : '' ); ?></span>
                                 <span class="menu_add">
-                                    <a href="<?php echo admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'forums' ) . '&action=add&parentid=' . $forumid ) ?>">
+                                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'forums' ) . '&action=add&parentid=' . $forumid ) ) ?>">
                                         <span class="dashicons dashicons-plus"
-                                              title="<?php if( $depth ) : _e( 'Add a new Subforum', 'wpforo' ); else: _e( 'Add a new Forum in this Category', 'wpforo' ); endif; ?>"></span>
+                                              title="<?php if( $depth ) : esc_html_e( 'Add a new Subforum', 'wpforo' ); else: esc_html_e( 'Add a new Forum in this Category', 'wpforo' ); endif; ?>"></span>
                                     </a>
                                 </span> &nbsp;|&nbsp;
                                 <span class="menu_copy">
-                                    <a href="<?php echo wp_nonce_url(
+                                    <a href="<?php echo esc_url( wp_nonce_url(
 	                                    admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'forums' ) . '&wpfaction=forum_copy&forumid=' . $forumid ),
 	                                    'forum_copy',
 	                                    '_wpfnonce'
-                                    ) ?>" onclick="return confirm( '<?php wpforo_phrase( 'Are you sure you want to copy this forum?' ) ?>' )">
-                                        <span class="dashicons dashicons-admin-page" title="<?php _e( 'Copy', 'wpforo' ); ?>"></span>
+                                    ) ) ?>" onclick="return confirm( '<?php wpforo_phrase( 'Are you sure you want to copy this forum?' ) ?>' )">
+                                        <span class="dashicons dashicons-admin-page" title="<?php esc_html_e( 'Copy', 'wpforo' ); ?>"></span>
                                     </a>
                                 </span> &nbsp;|&nbsp;
                                 <span class="menu_edit">
-                                    <a href="<?php echo admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'forums' ) . '&id=' . $forumid . '&action=edit' ) ?>">
-                                        <span class="dashicons dashicons-edit" title="<?php _e( 'edit', 'wpforo' ) ?>"></span>
+                                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'forums' ) . '&id=' . $forumid . '&action=edit' ) ) ?>">
+                                        <span class="dashicons dashicons-edit" title="<?php esc_html_e( 'edit', 'wpforo' ) ?>"></span>
                                     </a>
                                 </span>&nbsp;|&nbsp;
                                 <?php if( WPF()->usergroup->can_manage_forum() ): ?>
                                     <span class="menu_delete">
-                                        <a href="<?php echo admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'forums' ) . '&id=' . $forumid . '&action=del' ) ?>">
-                                            <span class="dashicons dashicons-trash" title="<?php _e( 'delete', 'wpforo' ) ?>"></span>
+                                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'forums' ) . '&id=' . $forumid . '&action=del' ) ) ?>">
+                                            <span class="dashicons dashicons-trash" title="<?php esc_html_e( 'delete', 'wpforo' ) ?>"></span>
                                         </a>
                                     </span>&nbsp;|&nbsp;
                                 <?php endif; ?>
 								<span class="menu_view">
                                     <a href="<?php echo esc_url( (string) wpforo_forum( $forumid, 'url' ) ); ?>">
-                                        <span class="dashicons dashicons-visibility" title="<?php _e( 'View', 'wpforo' ) ?>"></span>
+                                        <span class="dashicons dashicons-visibility" title="<?php esc_html_e( 'View', 'wpforo' ) ?>"></span>
                                     </a>
                                 </span>
 
@@ -1009,8 +1022,8 @@ class Forums {
 					'<span class="wpf-dl-item %1$s"><a href="%2$s"><span class="wpf-circle wpf-s" style="display: inline-flex; %3$s"><i class="%4$s"></i></span><span class="wpf-dl-item-label">%5$s</span></a></span>',
 					( in_array( $forumid, $selected ) ? 'wpf-dl-current' : '' ),
 					esc_url( (string) wpforo_forum( $forumid, 'url' ) ),
-					( ( $forum['color'] = trim( (string) $forum['color'] ) ) ? 'color: ' . $forum['color'] . ';' : '' ),
-					$forum['icon'],
+					( ( $forum['color'] = trim( (string) $forum['color'] ) ) ? 'color: ' . esc_attr( $forum['color'] ) . ';' : '' ),
+					esc_attr( $forum['icon'] ),
 					esc_html( $name )
 				);
 			} elseif( $type === 'subscribe_manager_form' ) {
@@ -1028,15 +1041,15 @@ class Forums {
 						}
 						?>
                         <div class="wpf-sbs-div wpf-sbs-checkbox">
-                            <input id="wpf_sbs_allposts_<?php echo $forumid ?>" type="checkbox" name="wpforo[forums][<?php echo $forumid ?>]" value="forum-topic" <?php echo $forum_topic_attr ?>><label
-                                    class="wpf-sbsp" for="wpf_sbs_allposts_<?php echo $forumid ?>"><?php wpforo_phrase( 'topics and posts' ) ?></label>
-                            <input id="wpf_sbs_alltopics_<?php echo $forumid ?>" type="checkbox" name="wpforo[forums][<?php echo $forumid ?>]" value="forum" <?php echo $forum_attr ?>><label
-                                    class="wpf-sbst" for="wpf_sbs_alltopics_<?php echo $forumid ?>"><?php wpforo_phrase( 'topics' ) ?></label>
+                            <input id="wpf_sbs_allposts_<?php echo esc_attr( $forumid ) ?>" type="checkbox" name="wpforo[forums][<?php echo esc_attr( $forumid ) ?>]" value="forum-topic" <?php echo esc_attr( $forum_topic_attr ) ?>><label
+                                    class="wpf-sbsp" for="wpf_sbs_allposts_<?php echo esc_attr( $forumid ) ?>"><?php wpforo_phrase( 'topics and posts' ) ?></label>
+                            <input id="wpf_sbs_alltopics_<?php echo esc_attr( $forumid ) ?>" type="checkbox" name="wpforo[forums][<?php echo esc_attr( $forumid ) ?>]" value="forum" <?php echo esc_attr( $forum_attr ) ?>><label
+                                    class="wpf-sbst" for="wpf_sbs_alltopics_<?php echo esc_attr( $forumid ) ?>"><?php wpforo_phrase( 'topics' ) ?></label>
                         </div>
 					<?php endif; ?>
-                    <div class="wpf-sbs-div wpf-sbs-form-title<?php echo ( $depth > 0 ) ? ' wpf-sbs-forum' : ' wpf-sbs-cat'; ?>"><?php echo esc_html( str_repeat( '— ', $depth ) ) . trim(
+                    <div class="wpf-sbs-div wpf-sbs-form-title<?php echo ( $depth > 0 ) ? ' wpf-sbs-forum' : ' wpf-sbs-cat'; ?>"><?php echo esc_html( str_repeat( '— ', $depth ) ) . esc_html( trim(
 								(string) $name
-							) ?></div>
+							) ) ?></div>
                 </li>
 				<?php
 			}
@@ -1076,7 +1089,7 @@ class Forums {
 							}
 						}
 					}
-					echo $html;
+					echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup assembled above.
 				} elseif( function_exists( 'ob_start' ) ) {
 					ob_start();
 					$this->forum_list( $parentids, $type, $selected, $cats, $disabled );
@@ -1085,7 +1098,7 @@ class Forums {
 					// Store non-autoloaded: this HTML blob is only read on forum pages via wpforo_get_option(),
 					// so autoloading it on every request wastes memory. Keeps autoload=no across cache rebuilds (#1150).
 					if( $type !== 'drag_menu' ) wpforo_update_option( 'forum_tree_' . $key, $cache_html, false );
-					echo $html;
+					echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup assembled above.
 				}
 			} else {
 				$this->forum_list( $parentids, $type, $selected, $cats, $disabled );
@@ -1098,16 +1111,19 @@ class Forums {
 	}
 	
 	function parentid( $topicid = 0 ) {
-		if( isset( $_GET['page'] ) && preg_match( '#^wpforo-(?:\d+-)?forums$#iu', (string) $_GET['page'] ) ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
+		if( isset( $_GET['page'] ) && preg_match( '#^wpforo-(?:\d+-)?forums$#iu', sanitize_text_field( wp_unslash( $_GET['page'] ) ) ) ) {
 			if( isset( $_GET['id'] ) ) return WPF()->db->get_var( "SELECT `parentid` FROM `" . WPF()->tables->forums . "` WHERE `forumid` = " . intval( $_GET['id'] ) );
-		} elseif( isset( $_GET['page'] ) && preg_match( '#^wpforo-(?:\d+-)?topics$#iu', (string) $_GET['page'] ) ) {
-			if( isset( $_GET['id'] ) ) return WPF()->db->get_var( "SELECT `forumid` FROM `" . WPF()->tables->topics . "` WHERE `topicid` = " . wpforo_bigintval( $_GET['id'] ) );
+		} elseif( isset( $_GET['page'] ) && preg_match( '#^wpforo-(?:\d+-)?topics$#iu', sanitize_text_field( wp_unslash( $_GET['page'] ) ) ) ) {
+			if( isset( $_GET['id'] ) ) return WPF()->db->get_var( "SELECT `forumid` FROM `" . WPF()->tables->topics . "` WHERE `topicid` = " . wpforo_bigintval( sanitize_text_field( wp_unslash( $_GET['id'] ) ) ) );
 		} else {
 			if( $topicid ) return WPF()->db->get_var( "SELECT `forumid` FROM `" . WPF()->tables->topics . "` WHERE `topicid` = " . wpforo_bigintval( $topicid ) );
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	
 	function permissions() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 		$access_arr = WPF()->perm->get_accesses();
 		if( ! empty( $access_arr ) ) {
 			
@@ -1144,6 +1160,7 @@ class Forums {
 				
 			}
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	
 	/**
@@ -1341,7 +1358,7 @@ class Forums {
 		foreach( $forums as $forum ) {
 			if( isset( $forum['level'] ) ) $forum['level'] = $forum['level'] - 2;
 			$prefix = ( $forum['level'] == 0 ) ? '' : str_repeat( '&mdash;', $forum['level'] );
-			echo '<option value="' . esc_attr( $forum['forumid'] ) . '"> ' . $prefix . '&nbsp;' . esc_html( $forum['title'] ) . '</option>';
+			echo '<option value="' . esc_attr( $forum['forumid'] ) . '"> ' . esc_html( $prefix ) . '&nbsp;' . esc_html( $forum['title'] ) . '</option>';
 			if( ! empty( $forum['children'] ) ) {
 				$this->dropdown( $forum['children'] );
 			}

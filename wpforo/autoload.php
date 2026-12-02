@@ -1,4 +1,5 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) exit;
 
 use wpforo\wpforo;
 
@@ -57,7 +58,7 @@ function wpforo_deactivate_all_old_addons() {
 	}
 
 	add_action('admin_init', function(){
-		if( strpos( (string) $_SERVER['REQUEST_URI'], '/plugins.php' ) !== false ){
+		if( strpos( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ), '/plugins.php' ) !== false ){
 			$new_plugins_by_text_domain = [
 				'wpforo_mempress',
 				'wpforo_surmem',

@@ -11,9 +11,9 @@ WPF()->settings->form_field('board', 'url_structure');
 ?>
 
 <div class="wpf-subtitle">
-    <span class="dashicons dashicons-admin-links"></span> <?php _e( 'Permalinks', 'wpforo' ) ?>
+    <span class="dashicons dashicons-admin-links"></span> <?php esc_html_e( 'Permalinks', 'wpforo' ) ?>
     <div class="wpf-opt-doc" style="float: right; font-size: 16px; margin-right: -8px;">
-        <a href="https://wpforo.com/docs/wpforo-v3/settings/board-settings/#permalinks" title="<?php _e('Read the documentation', 'wpforo') ?>" target="_blank"><i class="far fa-question-circle"></i></a>
+        <a href="https://wpforo.com/docs/wpforo-v3/settings/board-settings/#permalinks" title="<?php esc_html_e('Read the documentation', 'wpforo') ?>" target="_blank"><i class="far fa-question-circle"></i></a>
     </div>
 </div>
 
@@ -32,8 +32,8 @@ foreach( WPF()->settings->slugs as $_slug => $slug ){
                     &nbsp;
                 </div>
             </div>',
-			$_slug,
-			urldecode( (string) $slug )
+			esc_attr( $_slug ),
+			esc_attr( urldecode( (string) $slug ) )
 		);
 	}
 }

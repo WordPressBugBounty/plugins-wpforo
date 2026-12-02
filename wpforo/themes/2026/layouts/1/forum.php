@@ -16,10 +16,10 @@ $cover_styles = wpforo_get_forum_cover_styles( $cat );
 ?>
 
 <div class="wpfl-1 wpforo-section">
-    <div class="wpforo-category" <?php echo $cover_styles['cover'] ?>>
-        <div class="wpforo-cat-panel" <?php echo $cover_styles['blur'] ?>>
-            <div class="cat-title" title="<?php echo esc_attr( strip_tags( $cat['description'] ) ); ?>">
-                <span class="cat-name" <?php echo $cover_styles['title'] ?>><?php echo esc_html( $cat['title'] ); ?></span>
+    <div class="wpforo-category" <?php echo $cover_styles['cover'] // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Inline style attribute built in wpforo_get_forum_cover_styles(), URL passed through esc_attr(). ?>>
+        <div class="wpforo-cat-panel" <?php echo $cover_styles['blur'] // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Inline style attribute built in wpforo_get_forum_cover_styles(), URL passed through esc_attr(). ?>>
+            <div class="cat-title" title="<?php echo esc_attr( wp_strip_all_tags( $cat['description'] ) ); ?>">
+                <span class="cat-name" <?php echo $cover_styles['title'] ?>><?php echo esc_html( $cat['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Inline style attribute built in wpforo_get_forum_cover_styles(), URL passed through esc_attr(). ?></span>
             </div>
             <?php if( WPF()->current_object['template'] === 'forum' ) wpforo_template_add_topic_button( $cat['forumid'] ); ?>
         </div>
@@ -53,7 +53,7 @@ $cover_styles = wpforo_get_forum_cover_styles( $cat );
 		}
 		$forum_icon = ( ! empty( $forum['icon'] ) ) ? $forum['icon'] : 'fas fa-comments';
 		?>
-        <div id="wpf-forum-<?php echo $forum['forumid'] ?>" class="forum-wrap <?php wpforo_unread( $forum['forumid'], 'forum' ) ?>">
+        <div id="wpf-forum-<?php echo esc_attr( $forum['forumid'] ) ?>" class="forum-wrap <?php wpforo_unread( $forum['forumid'], 'forum' ) ?>">
             <div class="wpforo-forum">
                 <div class="wpforo-forum-icon">
 					<div style="border: 2px solid <?php echo esc_attr( $forum['color'] ) ?>; border-radius: 50%; width: 44px; height: 44px; display: flex; justify-content: center; align-items: center;">
@@ -64,8 +64,8 @@ $cover_styles = wpforo_get_forum_cover_styles( $cat );
                     <h3 class="wpforo-forum-title"><a href="<?php echo esc_url( (string) $forum_url ) ?>"><?php echo esc_html( $forum['title'] ); ?></a> <?php wpforo_viewing( $forum ); ?></h3>
                     <div class="wpforo-forum-description"><?php echo wp_kses_post( $forum['description'] ); ?></div>
 					<div style="padding: 5px 0 0 0; font-size: 12px; color: #555;">
-						<?php wpforo_phrase( 'Topics:' ); ?> <?php echo wpforo_print_number( $counts['topics'] ) ?> &nbsp; / &nbsp; 	
-						<?php wpforo_phrase( 'Posts:' ); ?> <?php echo wpforo_print_number( $counts['posts'] ) ?>
+						<?php wpforo_phrase( 'Topics:' ); ?> <?php echo esc_html( wpforo_print_number( $counts['topics'] ) ) ?> &nbsp; / &nbsp; 	
+						<?php wpforo_phrase( 'Posts:' ); ?> <?php echo esc_html( wpforo_print_number( $counts['posts'] ) ) ?>
 					</div>
 					<?php if( $has_sub_forums ) : ?>
                         <div class="wpforo-subforum">
@@ -124,7 +124,7 @@ $cover_styles = wpforo_get_forum_cover_styles( $cat );
 											<div style="font-size:12px;"><?php wpforo_phrase( 'Replies:' ) ?> <?php echo (intval($topic['posts']) - 1) ?></div>
                                         </div>
 										<div class="wpforo-last-topic-avatar">
-											<?php echo wpforo_user_avatar( $member, 30 ) ?>
+											<?php echo wpforo_user_avatar( $member, 30 ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Avatar <img> markup returned by WPF()->member->get_avatar(). ?>
                                         </div>
                                         <div class="wpforo-last-topic-user" title="<?php echo esc_attr( $member['display_name'] ) ?>">
 											<?php wpforo_member_link( $member, 'by', 12 ); ?><br>

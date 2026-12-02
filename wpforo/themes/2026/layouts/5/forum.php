@@ -14,10 +14,10 @@ $cover_styles = wpforo_get_forum_cover_styles( $cat );
 
 <div class="wpfl-5 wpforo-section">
     <!-- wpforo-category -->
-    <div class="wpforo-category" <?php echo $cover_styles['cover'] ?>>
-        <div class="wpforo-cat-panel" <?php echo $cover_styles['blur'] ?>>
-            <div class="cat-title" title="<?php echo esc_attr( strip_tags( $cat['description'] ) ); ?>">
-                <span class="cat-name" <?php echo $cover_styles['title'] ?>><?php echo esc_html( $cat['title'] ); ?></span>
+    <div class="wpforo-category" <?php echo $cover_styles['cover'] // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Inline style attribute built in wpforo_get_forum_cover_styles(), URL passed through esc_attr(). ?>>
+        <div class="wpforo-cat-panel" <?php echo $cover_styles['blur'] // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Inline style attribute built in wpforo_get_forum_cover_styles(), URL passed through esc_attr(). ?>>
+            <div class="cat-title" title="<?php echo esc_attr( wp_strip_all_tags( $cat['description'] ) ); ?>">
+                <span class="cat-name" <?php echo $cover_styles['title'] ?>><?php echo esc_html( $cat['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Inline style attribute built in wpforo_get_forum_cover_styles(), URL passed through esc_attr(). ?></span>
             </div>
             <?php if( WPF()->current_object['template'] === 'forum' ) wpforo_template_add_topic_button( $cat['forumid'] ); ?>
         </div>
@@ -96,13 +96,13 @@ $cover_styles = wpforo_get_forum_cover_styles( $cat );
                                         <rect x="6" y="13" width="12" height="2"/>
                                     </g>
                                 </svg>
-                                <span class="stat-value"><?php echo wpforo_print_number( $counts['topics'] ); ?></span>
+                                <span class="stat-value"><?php echo esc_html( wpforo_print_number( $counts['topics'] ) ); ?></span>
                             </div>
                             <div class="stat-item">
                                 <svg style="fill: #fff;  height: 18px; margin-right: 7px; margin-top: 4px; transform: rotate(180deg);" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                                     <path d="M23,24a1,1,0,0,1-1-1,6.006,6.006,0,0,0-6-6H10.17v1.586A2,2,0,0,1,6.756,20L.877,14.121a3,3,0,0,1,0-4.242L6.756,4A2,2,0,0,1,10.17,5.414V7H15a9.01,9.01,0,0,1,9,9v7A1,1,0,0,1,23,24ZM8.17,5.414,2.291,11.293a1,1,0,0,0,0,1.414L8.17,18.586V16a1,1,0,0,1,1-1H16a7.984,7.984,0,0,1,6,2.714V16a7.008,7.008,0,0,0-7-7H9.17a1,1,0,0,1-1-1Z"/>
                                 </svg>
-                                <span class="stat-value"><?php echo wpforo_print_number( $counts['posts'] ); ?></span>
+                                <span class="stat-value"><?php echo esc_html( wpforo_print_number( $counts['posts'] ) ); ?></span>
                             </div>
                         </div>
 
@@ -110,7 +110,7 @@ $cover_styles = wpforo_get_forum_cover_styles( $cat );
                             <div class="forum-users-overlay">
                                 <?php foreach( $recent_users as $user ): ?>
                                     <div class="user-avatar-mini">
-                                        <?php echo wpforo_user_avatar( $user, 32 ); ?>
+                                        <?php echo wpforo_user_avatar( $user, 32 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Avatar <img> markup returned by WPF()->member->get_avatar(). ?>
                                     </div>
                                 <?php endforeach; ?>
                             </div>
@@ -143,7 +143,7 @@ $cover_styles = wpforo_get_forum_cover_styles( $cat );
                                     if( ! WPF()->perm->forum_can( 'vf', $sub_forum['forumid'] ) ) continue;
                                     $subforum_links[] = '<a href="' . esc_url( (string) wpforo_forum( $sub_forum['forumid'], 'url' ) ) . '" style="border-bottom: 1px solid ' . esc_attr( $sub_forum['color'] ) . ';">' . esc_html( $sub_forum['title'] ) . '</a>';
                                 endforeach;
-                                echo implode( ' · ', $subforum_links );
+                                echo wp_kses_post( implode( ' · ', $subforum_links ) );
                                 ?>
                             </div>
                         <?php endif; ?>

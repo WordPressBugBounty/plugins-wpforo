@@ -3,6 +3,8 @@
  * Submodule Loader and Initializer — gVectors News Module
  */
 
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 use gVectors\News\NewsModule;
 use wpforo\modules\news\NewsConfig;
 
@@ -28,5 +30,6 @@ if( class_exists( NewsModule::class ) && class_exists( NewsConfig::class ) ) {
     );
 } else {
     // Logs a message to your server's debug.log if the files are missing
+    // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Not debug output: reports an incomplete installation (the news files are missing) to the server log.
     error_log( 'wpForo News Error: The admin/pages/news submodule files are missing. Please clone the project recursively using: git clone --recurse-submodules <repository_url>' );
 }

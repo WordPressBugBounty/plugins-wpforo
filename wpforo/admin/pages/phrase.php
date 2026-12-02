@@ -3,16 +3,16 @@
 if( ! defined( 'ABSPATH' ) ) exit;
 if( ! WPF()->usergroup->can( 'mp' ) ) exit;
 
-$wpfaction = wpfval( $_GET, 'wpfaction' );
+$wpfaction = wpfval( $_GET, 'wpfaction' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameters that select what this admin screen displays.
 ?>
 
 <div id="wpf-admin-wrap" class="wrap" style="margin-top: 0">
     <?php wpforo_screen_option() ?>
     <div id="icon-users" class="icon32"><br></div>
     <h2 style="padding:30px 0 0 0; line-height: 20px; margin-bottom:15px;">
-        <?php _e( 'Front-end Phrases', 'wpforo' ); ?> &nbsp;
-        <a class="add-new-h2" href="<?php echo admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'phrases' ) . '&wpfaction=phrase_add_form' ) ?>">
-            <?php _e( 'Add New', 'wpforo' ) ?>
+        <?php esc_html_e( 'Front-end Phrases', 'wpforo' ); ?> &nbsp;
+        <a class="add-new-h2" href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'phrases' ) . '&wpfaction=phrase_add_form' ) ) ?>">
+            <?php esc_html_e( 'Add New', 'wpforo' ) ?>
         </a>
     </h2>
     <?php WPF()->notice->show() ?>
@@ -23,7 +23,7 @@ $wpfaction = wpfval( $_GET, 'wpfaction' );
             <input type="hidden" name="wpfaction" value="phrase_add">
             <table class="form-table">
                 <tr>
-                    <td><?php _e( 'Language', 'wpforo' ) ?></td>
+                    <td><?php esc_html_e( 'Language', 'wpforo' ) ?></td>
                     <td>
                         <select name="phrase[langid]">
                             <?php WPF()->phrase->show_lang_list(); ?>
@@ -31,7 +31,7 @@ $wpfaction = wpfval( $_GET, 'wpfaction' );
                     </td>
                 </tr>
                 <tr>
-                    <td><?php _e( 'Package', 'wpforo' ) ?></td>
+                    <td><?php esc_html_e( 'Package', 'wpforo' ) ?></td>
                     <td>
                         <select name="phrase[package]">
                             <?php
@@ -51,7 +51,7 @@ $wpfaction = wpfval( $_GET, 'wpfaction' );
                 </tr>
                 <tr class="form-field form-required">
                     <td>
-                        <label for="phrase_key"> <?php _e( 'Original', 'wpforo' ) ?></label>
+                        <label for="phrase_key"> <?php esc_html_e( 'Original', 'wpforo' ) ?></label>
                     </td>
                     <td>
                         <textarea name="phrase[key]" id="phrase_key" required style="min-height: 30px; height: 30px; width: 100%;"></textarea>
@@ -59,7 +59,7 @@ $wpfaction = wpfval( $_GET, 'wpfaction' );
                 </tr>
                 <tr>
                     <td>
-                        <label for="phrase_value"> <?php _e( 'Translation', 'wpforo' ) ?></label>
+                        <label for="phrase_value"> <?php esc_html_e( 'Translation', 'wpforo' ) ?></label>
                     </td>
                     <td>
                         <textarea name="phrase[value]" id="phrase_value" required style="min-height: 30px; height: 30px; width: 100%;"></textarea>
@@ -67,14 +67,14 @@ $wpfaction = wpfval( $_GET, 'wpfaction' );
                 </tr>
                 <tr>
                     <td colspan="2" style="text-align: right">
-                        <input type="submit" id="createusersub" class="button button-primary" style="padding: 0 30px;" value="<?php _e( 'Save', 'wpforo' ) ?>">
+                        <input type="submit" id="createusersub" class="button button-primary" style="padding: 0 30px;" value="<?php esc_html_e( 'Save', 'wpforo' ) ?>">
                     </td>
                 </tr>
             </table>
         </form>
         <?php
     } elseif( $wpfaction === 'phrase_edit_form' ) {
-        if( wpfval( $_GET, 'phraseid' ) ) {
+        if( wpfval( $_GET, 'phraseid' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameters that select what this admin screen displays.
             check_admin_referer( 'wpforo-phrase-edit-' . wpfval( $_GET, 'phraseid' ) );
         } else {
             check_admin_referer( 'bulk-phrases' );
@@ -89,14 +89,14 @@ $wpfaction = wpfval( $_GET, 'wpfaction' );
                     <tr class="form-field form-required">
                         <th scope="row">
                             <?php $phrase = WPF()->phrase->get_phrase( $phraseid ); ?>
-                            <label for="phrase-<?php echo $phrase['phraseid']; ?>">
+                            <label for="phrase-<?php echo esc_attr( $phrase['phraseid'] ); ?>">
                                 <?php echo esc_html( $phrase['phrase_key'] ); ?>
                             </label>
                         </th>
                         <td>
 								<textarea
                                         name="phrases[<?php echo intval( $phraseid ) ?>]"
-                                        id="phrase-<?php echo $phrase['phraseid']; ?>"
+                                        id="phrase-<?php echo esc_attr( $phrase['phraseid'] ); ?>"
                                         required
                                         style="width:80%; min-height:30px; height:30px;"
                                 ><?php wpfo( $phrase['phrase_value'], true, 'esc_textarea' ); ?></textarea>
@@ -105,7 +105,7 @@ $wpfaction = wpfval( $_GET, 'wpfaction' );
                 <?php endforeach; ?>
                 <tr>
                     <td colspan="2" style="text-align: right;">
-                        <input type="submit" id="createusersub" class="button button-primary" style="padding: 0 30px" value="<?php _e( 'Update', 'wpforo' ) ?>">
+                        <input type="submit" id="createusersub" class="button button-primary" style="padding: 0 30px" value="<?php esc_html_e( 'Update', 'wpforo' ) ?>">
                     </td>
                 </tr>
             </table>
@@ -120,7 +120,7 @@ $wpfaction = wpfval( $_GET, 'wpfaction' );
                 <tbody>
                 <tr class="form-field form-required">
                     <td>
-                        <b><label><?php _e( 'Language XML file', 'wpforo' ) ?>:</label></b>
+                        <b><label><?php esc_html_e( 'Language XML file', 'wpforo' ) ?>:</label></b>
                     </td>
                     <td>
                         <input type="file" name="add_lang[xml]" accept="text/xml">
@@ -129,17 +129,17 @@ $wpfaction = wpfval( $_GET, 'wpfaction' );
                 </tbody>
             </table>
             <div class="wpforo_settings_foot">
-                <input type="submit" class="button button-primary" value="<?php _e( 'Add New Language', 'wpforo' ); ?>">
+                <input type="submit" class="button button-primary" value="<?php esc_html_e( 'Add New Language', 'wpforo' ); ?>">
             </div>
         </form>
         <?php
     } else {
         ?>
         <form method="get">
-            <input type="hidden" name="page" value="<?php echo wpforo_prefix_slug( 'phrases' ) ?>">
+            <input type="hidden" name="page" value="<?php echo esc_attr( wpforo_prefix_slug( 'phrases' ) ) ?>">
             <?php WPF()->phrase->list_table->languages_dropdown() ?>
             <?php WPF()->phrase->list_table->packages_dropdown() ?>
-            <input type="submit" value="<?php _e( 'Filter', 'wpforo' ) ?>" class="button button-large">
+            <input type="submit" value="<?php esc_html_e( 'Filter', 'wpforo' ) ?>" class="button button-large">
 
             <?php WPF()->phrase->list_table->search_box( 'Search Phrases', 'wpf-phrase-search' ) ?>
         </form>
@@ -148,7 +148,7 @@ $wpfaction = wpfval( $_GET, 'wpfaction' );
         <!-- Forms are NOT created automatically, so you need to wrap the table in one to use features like bulk actions -->
         <form id="wpf-dashboard-phrase-page" method="GET">
             <!-- For plugins, we also need to ensure that the form posts back to our current page -->
-            <input type="hidden" name="page" value="<?php echo wpforo_prefix_slug( 'phrases' ) ?>">
+            <input type="hidden" name="page" value="<?php echo esc_attr( wpforo_prefix_slug( 'phrases' ) ) ?>">
             <input type="hidden" name="wpfaction" value="phrase_edit_form">
 
             <!-- Now we can render the completed list table -->
@@ -164,10 +164,10 @@ $wpfaction = wpfval( $_GET, 'wpfaction' );
             <table>
                 <tr>
                     <td style="padding-bottom: 10px;">
-                        <label for="langid" style="font-weight: bold;"><?php _e( 'Manage Phrases using XML File', 'wpforo' ); ?> <a
-                                    href="https://wpforo.com/docs/wpforo-v3/wpforo-settings/general-settings/#xml-language" title="<?php _e( 'Read the documentation', 'wpforo' ) ?>" target="_blank"><i
+                        <label for="langid" style="font-weight: bold;"><?php esc_html_e( 'Manage Phrases using XML File', 'wpforo' ); ?> <a
+                                    href="https://wpforo.com/docs/wpforo-v3/wpforo-settings/general-settings/#xml-language" title="<?php esc_html_e( 'Read the documentation', 'wpforo' ) ?>" target="_blank"><i
                                         class="far fa-question-circle"></i></a></label>
-                        <p class="wpf-info"><?php _e(
+                        <p class="wpf-info"><?php esc_html_e(
                                     'This option is only related to XML language files. You should upload a translation XML file to have a new language option in this drop-down. If you are using PO/MO translation files you should change WordPress Language in Dashboard > Settings admin page to load according translation for wpForo.',
                                     'wpforo'
                             ); ?></p>
@@ -178,12 +178,12 @@ $wpfaction = wpfval( $_GET, 'wpfaction' );
                         <select id="langid" name="langid" style="float:left;">
                             <?php WPF()->phrase->show_lang_list() ?>
                         </select>
-                        <input type="submit" class="button button-primary" value="<?php _e( 'Change', 'wpforo' ) ?>">
+                        <input type="submit" class="button button-primary" value="<?php esc_html_e( 'Change', 'wpforo' ) ?>">
                     </td>
                 </tr>
                 <tr>
                     <td style="padding-top: 10px;">
-                        <a href="<?php echo admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'phrases' ) . '&wpfaction=add_new_xml_translation_form' ) ?>" class="add-new-h2"><?php _e(
+                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'phrases' ) . '&wpfaction=add_new_xml_translation_form' ) ) ?>" class="add-new-h2"><?php esc_html_e(
                                     'Add New',
                                     'wpforo'
                             ); ?></a>

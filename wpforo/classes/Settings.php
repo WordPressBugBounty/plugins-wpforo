@@ -4312,9 +4312,9 @@ class Settings extends stdClass {
 		if( ! $info = wpfval( $this->info->core, $group ) ) return;
 		printf(
 			'<div class="wpf-opt-row"><div class="wpf-opt-intro">%1$s %2$s</div>%3$s</div>',
-			wpfval( $info, 'icon' ),
-			wpfval( $info, 'description' ),
-			$this->get_doc_link( $info )
+			wpfval( $info, 'icon' ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static inline SVG icon defined in code.
+			wp_kses_post( wpfval( $info, 'description' ) ),
+			$this->get_doc_link( $info ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
 		);
 	}
 	
@@ -4362,7 +4362,7 @@ class Settings extends stdClass {
 	}
 	
 	public function form_field( $group, $name, $value = null ) {
-		echo $this->__form_field( $group, $name, $value );
+		echo $this->__form_field( $group, $name, $value ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
 	}
 	
 	private function radio( $group, $name, $value ) {
@@ -4518,9 +4518,9 @@ class Settings extends stdClass {
 			
 			$type = 'number';
 			if( ! wpfkey( $info, 'info' ) ) {
-				$info['info'] = __( 'Min Allowed Size is ' ) . $min . $after . '<br/>' . __( 'Max Allowed Size is ' ) . $max . $after . '<br/>' . __(
-						'Server "upload_max_filesize" is '
-					) . $this->_SERVER['upload_max_filesize_human'] . '<br/>' . __( 'Server "post_max_size" is ' ) . $this->_SERVER['post_max_size_human'];
+				$info['info'] = __( 'Min Allowed Size is ', 'wpforo' ) . $min . $after . '<br/>' . __( 'Max Allowed Size is ', 'wpforo' ) . $max . $after . '<br/>' . __(
+						'Server "upload_max_filesize" is ', 'wpforo'
+					) . $this->_SERVER['upload_max_filesize_human'] . '<br/>' . __( 'Server "post_max_size" is ', 'wpforo' ) . $this->_SERVER['post_max_size_human'];
 			}
 		} elseif( $type === 'minute' ) {
 			$type  = 'number';
@@ -4741,51 +4741,51 @@ class Settings extends stdClass {
             <table id="wpf-rating-table" class="wpforo_settings_table" style="margin-top: 5px;">
                 <tbody>
                 <tr>
-                    <th style="width:10%;"><?php _e( 'Rating Level', 'wpforo' ); ?></th>
-                    <th style="width:15%;"><?php _e( 'Min Number of Points', 'wpforo' ); ?></th>
-                    <th style="width:20%;"><?php _e( 'Member Title', 'wpforo' ); ?></th>
-                    <th style="text-align:center;width:10%;"><?php _e( 'Short Badge', 'wpforo' ); ?></th>
-                    <th style="text-align:center;width:15%;"><?php _e( 'Full Badge', 'wpforo' ); ?></th>
-                    <th style="text-align:center;width:10%;"><?php _e( 'Rating Color', 'wpforo' ); ?></th>
-                    <th style="width:20%;"><?php _e( 'Rating Icon', 'wpforo' ); ?> | <a
+                    <th style="width:10%;"><?php esc_html_e( 'Rating Level', 'wpforo' ); ?></th>
+                    <th style="width:15%;"><?php esc_html_e( 'Min Number of Points', 'wpforo' ); ?></th>
+                    <th style="width:20%;"><?php esc_html_e( 'Member Title', 'wpforo' ); ?></th>
+                    <th style="text-align:center;width:10%;"><?php esc_html_e( 'Short Badge', 'wpforo' ); ?></th>
+                    <th style="text-align:center;width:15%;"><?php esc_html_e( 'Full Badge', 'wpforo' ); ?></th>
+                    <th style="text-align:center;width:10%;"><?php esc_html_e( 'Rating Color', 'wpforo' ); ?></th>
+                    <th style="width:20%;"><?php esc_html_e( 'Rating Icon', 'wpforo' ); ?> | <a
                                 href="https://fontawesome.com/icons?d=gallery&p=2&m=free" target="_blank"
-                                style="text-decoration:none;"><?php _e( 'More', 'wpforo' ); ?>&raquo;</a></th>
+                                style="text-decoration:none;"><?php esc_html_e( 'More', 'wpforo' ); ?>&raquo;</a></th>
                 </tr>
 				<?php $levels = WPF()->member->levels(); ?>
 				<?php foreach( $levels as $level ): ?>
                     <tr>
-                        <td><h4><?php _e( 'Level', 'wpforo' ); ?><?php echo esc_html( $level ) ?></h4></td>
+                        <td><h4><?php esc_html_e( 'Level', 'wpforo' ); ?><?php echo esc_html( $level ) ?></h4></td>
                         <td><label>
-                                <input type="number" value="<?php echo WPF()->member->rating( $level, 'points' ) ?>"
-                                       name="<?php echo $group ?>[levels][<?php echo esc_attr( $level ) ?>][points]"
-                                       placeholder="<?php _e( 'Number of Posts', 'wpforo' ); ?>">
+                                <input type="number" value="<?php echo esc_attr( WPF()->member->rating( $level, 'points' ) ) ?>"
+                                       name="<?php echo esc_attr( $group ) ?>[levels][<?php echo esc_attr( $level ) ?>][points]"
+                                       placeholder="<?php esc_html_e( 'Number of Posts', 'wpforo' ); ?>">
                             </label></td>
                         <td style="text-align:center;"><label>
                                 <input type="text"
-                                       value="<?php echo WPF()->member->rating( $level, 'title' ) ?>"
-                                       name="<?php echo $group ?>[levels][<?php echo esc_attr( $level ) ?>][title]"
-                                       placeholder="<?php _e( 'Custom Title', 'wpforo' ); ?>">
+                                       value="<?php echo esc_attr( WPF()->member->rating( $level, 'title' ) ) ?>"
+                                       name="<?php echo esc_attr( $group ) ?>[levels][<?php echo esc_attr( $level ) ?>][title]"
+                                       placeholder="<?php esc_html_e( 'Custom Title', 'wpforo' ); ?>">
                             </label></td>
                         <td style="text-align:center;">
                             <div class="wpf-badge-short wpf-badge-level-<?php echo esc_attr( $level ) ?>"
-                                 style="background-color:<?php echo WPF()->member->rating( $level, 'color' ) ?>;"><?php echo WPF()->member->rating_badge( $level ); ?></div>
+                                 style="background-color:<?php echo esc_attr( WPF()->member->rating( $level, 'color' ) ) ?>;"><?php echo WPF()->member->rating_badge( $level ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called wpForo method. ?></div>
                         </td>
                         <td style="text-align:center;">
                             <div class="wpf-badge-full wpf-badge-level-<?php echo esc_attr( $level ) ?>"
-                                 style="color:<?php echo WPF()->member->rating( $level, 'color' ) ?>;"><?php echo WPF()->member->rating_badge( $level, 'full' ); ?></div>
+                                 style="color:<?php echo esc_attr( WPF()->member->rating( $level, 'color' ) ) ?>;"><?php echo WPF()->member->rating_badge( $level, 'full' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called wpForo method. ?></div>
                         </td>
                         <td style="text-align:center;"><label>
                                 <input type="color"
-                                       value="<?php echo WPF()->member->rating( $level, 'color' ) ?>"
-                                       name="<?php echo $group ?>[levels][<?php echo esc_attr( $level ) ?>][color]"
-                                       placeholder="<?php _e( 'Color', 'wpforo' ); ?>">
+                                       value="<?php echo esc_attr( WPF()->member->rating( $level, 'color' ) ) ?>"
+                                       name="<?php echo esc_attr( $group ) ?>[levels][<?php echo esc_attr( $level ) ?>][color]"
+                                       placeholder="<?php esc_html_e( 'Color', 'wpforo' ); ?>">
                             </label></td>
                         <td>
                             <div>
                                 <label>
-                                    <input type="text" value="<?php echo WPF()->member->rating( $level, 'icon' ) ?>"
-                                           name="<?php echo $group ?>[levels][<?php echo esc_attr( $level ) ?>][icon]"
-                                           placeholder="<?php _e( 'Badge Icon', 'wpforo' ); ?>">
+                                    <input type="text" value="<?php echo esc_attr( WPF()->member->rating( $level, 'icon' ) ) ?>"
+                                           name="<?php echo esc_attr( $group ) ?>[levels][<?php echo esc_attr( $level ) ?>][icon]"
+                                           placeholder="<?php esc_html_e( 'Badge Icon', 'wpforo' ); ?>">
                                 </label>
                             </div>
                         </td>
@@ -5671,9 +5671,9 @@ class Settings extends stdClass {
 			$json = wp_json_encode( $settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
 			
 			header( 'Content-Type: application/json' );
-			header( 'Content-Disposition: attachment; filename="wpforo-settings-' . date( 'Y-m-d_H-i-s' ) . '.json"' );
+			header( 'Content-Disposition: attachment; filename="wpforo-settings-' . gmdate( 'Y-m-d_H-i-s' ) . '.json"' );
 			header( 'Content-Length: ' . strlen( $json ) );
-			echo $json;
+			echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON download built with wp_json_encode().
 			exit();
 		}
 	}

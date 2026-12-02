@@ -1078,6 +1078,10 @@ $wpf(document).ready(function ($) {
 		if (urls.length) {
 			var label = '';
 			var html = '';
+			// The decoded URL is printed inside value="", so it is escaped for an attribute.
+			var esc_attr = function (str) {
+				return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+			};
 			urls.forEach(function (url, i) {
 				label = (urls.length === 2 && i === 1) ? wpforo_phrase('Short') : wpforo_phrase('Full');
 				html += '<div class="wpforo-copy-url-wrap">' +
@@ -1089,7 +1093,7 @@ $wpf(document).ready(function ($) {
 						'</label>' +
 						'</div>' +
 						'<div class="wpforo-copy-input-body">' +
-						'<input dir="ltr" readonly class="wpforo-copy-url" type="text" value="' + url + '">' +
+						'<input dir="ltr" readonly class="wpforo-copy-url" type="text" value="' + esc_attr(url) + '">' +
 						'</div>' +
 						'</div>' +
 						'<div class="wpforo-copied-txt"><span>' + wpforo_phrase('Copied') + '</span></div>' +

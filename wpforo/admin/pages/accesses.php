@@ -8,11 +8,11 @@ $nocan     = [
 	'read_only' => [ 'et', 'dt', 'dot', 'er', 'dr', 'dor', 'l', 's', 'at', 'cot', 'p', 'op', 'vp', 'au', 'sv', 'mt', 'ccp', 'r' ],
 	'standard'  => [ 'et', 'dt', 'er', 'dr', 'at', 'cot', 'p', 'vp', 'au', 'sv', 'mt' ],
 ];
-$wpfaction = wpfval( $_GET, 'wpfaction' );
+$wpfaction = wpfval( $_GET, 'wpfaction' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameters that select what this admin screen displays.
 ?>
 
 <div id="wpf-admin-wrap" class="wrap" style="margin-top: 0">
-    <h2 style="padding: 30px 0 0 0; line-height: 20px; margin-bottom: 15px;"><?php _e( 'Forum Accesses', 'wpforo' ); ?></h2>
+    <h2 style="padding: 30px 0 0 0; line-height: 20px; margin-bottom: 15px;"><?php esc_html_e( 'Forum Accesses', 'wpforo' ); ?></h2>
 	<?php WPF()->notice->show() ?>
     <!-- Option start -->
     <div class="wpf-opt-row">
@@ -25,8 +25,8 @@ $wpfaction = wpfval( $_GET, 'wpfaction' );
 
 	<?php if( ! $wpfaction ): ?>
         <h2 style="margin-top:20px; margin-bottom:20px;">
-            <a href="<?php echo admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'accesses' ) . '&wpfaction=wpforo_access_save_form' ) ?>" class="add-new-h2">
-				<?php _e( 'Add New Forum Access', 'wpforo' ); ?>
+            <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'accesses' ) . '&wpfaction=wpforo_access_save_form' ) ) ?>" class="add-new-h2">
+				<?php esc_html_e( 'Add New Forum Access', 'wpforo' ); ?>
             </a>
         </h2>
         <table id="wpf-access-table" class="wp-list-table widefat fixed posts" style="border: 1px solid #ddd;">
@@ -35,44 +35,44 @@ $wpfaction = wpfval( $_GET, 'wpfaction' );
                 <tr id="post-2" class="post-1 type-post status-publish format-standard hentry category-uncategorized alternate iedit author-self">
                     <td class="post-title page-title column-title" style="border-bottom:1px dotted #CCCCCC; padding-left:20px;">
                         <strong class="row-title">
-                            <a href="<?php echo admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'accesses' ) . '&wpfaction=wpforo_access_save_form&accessid=' . intval( $access['accessid'] ) ) ?>" title="<?php echo esc_attr( $access['title'] ) ?>">
-								<?php _e( $access['title'], 'wpforo' ) ?>
+                            <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'accesses' ) . '&wpfaction=wpforo_access_save_form&accessid=' . intval( $access['accessid'] ) ) ) ?>" title="<?php echo esc_attr( $access['title'] ) ?>">
+								<?php esc_html_e( $access['title'], 'wpforo' ) ?>
                             </a>
                         </strong>
                         <p class="wpf-info">
 							<?php if( $access['access'] === 'read_only' ) {
-								_e( 'This access is usually used for ', 'wpforo' );
+								esc_html_e( 'This access is usually used for ', 'wpforo' );
 								echo '<span style="color:#F45B00"><b>';
-								_e( 'Guests', 'wpforo' );
+								esc_html_e( 'Guests', 'wpforo' );
 								echo '</b></span> ';
-								_e( 'usergroup', 'wpforo' );
+								esc_html_e( 'usergroup', 'wpforo' );
 							} ?>
 							<?php if( $access['access'] === 'standard' ) {
-								_e( 'This access is usually used for ', 'wpforo' );
+								esc_html_e( 'This access is usually used for ', 'wpforo' );
 								echo '<span style="color:#F45B00"><b>';
-								_e( 'Registered', 'wpforo' );
+								esc_html_e( 'Registered', 'wpforo' );
 								echo '</b></span> ';
-								_e( 'usergroup', 'wpforo' );
+								esc_html_e( 'usergroup', 'wpforo' );
 							} ?>
 							<?php if( $access['access'] === 'full' ) {
-								_e( 'This access is usually used for ', 'wpforo' );
+								esc_html_e( 'This access is usually used for ', 'wpforo' );
 								echo '<span style="color:#F45B00"><b>';
-								_e( 'Admin', 'wpforo' );
+								esc_html_e( 'Admin', 'wpforo' );
 								echo '</b></span> ';
-								_e( 'usergroup', 'wpforo' );
+								esc_html_e( 'usergroup', 'wpforo' );
 							} ?>
                         </p>
                         <div class="row-actions">
 							<span class="edit">
-                                <a href="<?php echo admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'accesses' ) . '&wpfaction=wpforo_access_save_form&accessid=' . intval( $access['accessid'] ) ) ?>">
-                                    <?php _e( 'edit', 'wpforo' ); ?>
+                                <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'accesses' ) . '&wpfaction=wpforo_access_save_form&accessid=' . intval( $access['accessid'] ) ) ) ?>">
+                                    <?php esc_html_e( 'edit', 'wpforo' ); ?>
                                 </a>
                             </span>
 							<?php if( $access['accessid'] > 5 ): ?>
                                 <span class="trash"> |
-                                    <a class="submitdelete" href="<?php echo wp_nonce_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'accesses' ) . '&wpfaction=access_delete&accessid=' . intval( $access['accessid'] ) ), 'wpforo-access-delete-' . intval( $access['accessid'] ) ) ?>"
-                                       onclick="return confirm('<?php _e( 'Are you sure you want to remove this access set? Usergroups which attached to this access will lost all forum permissions.' ) ?>')">
-                                        <?php _e( 'delete', 'wpforo' ) ?>
+                                    <a class="submitdelete" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'accesses' ) . '&wpfaction=access_delete&accessid=' . intval( $access['accessid'] ) ), 'wpforo-access-delete-' . intval( $access['accessid'] ) ) ) ?>"
+                                       onclick="return confirm('<?php echo esc_js( __( 'Are you sure you want to remove this access set? Usergroups which attached to this access will lost all forum permissions.', 'wpforo' ) ) ?>')">
+                                        <?php esc_html_e( 'delete', 'wpforo' ) ?>
                                     </a>
                                 </span>
 							<?php endif; ?>
@@ -83,7 +83,7 @@ $wpfaction = wpfval( $_GET, 'wpfaction' );
             </tbody>
         </table>
 	<?php elseif( $wpfaction === 'wpforo_access_save_form' ) :
-		$access = WPF()->perm->get_access( (int) wpfval( $_GET, 'accessid' ) );
+		$access = WPF()->perm->get_access( (int) wpfval( $_GET, 'accessid' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameters that select what this admin screen displays.
 		$disabled_cans = (array) wpfval( $nocan, $access['access'] ); ?>
         <div class="form-wrap">
             <div class="form-wrap">
@@ -101,7 +101,7 @@ $wpfaction = wpfval( $_GET, 'wpfaction' );
 					?>
                     <input type="hidden" name="access[accessid]" value="<?php echo esc_attr( $access['accessid'] ) ?>">
                     <input type="hidden" name="access[access]" value="<?php echo esc_attr( $access['access'] ) ?>">
-                    <label for="access-name" class="wpf-label-big"><?php _e( 'Access name', 'wpforo' ); ?></label>
+                    <label for="access-name" class="wpf-label-big"><?php esc_html_e( 'Access name', 'wpforo' ); ?></label>
                     <input id="access-name" name="access[title]" type="text" value="<?php echo esc_attr( $access['title'] ) ?>" size="40" required style="background:#FDFDFD; width:30%; min-width:320px;">
                     <p>&nbsp;</p>
 					<?php $n = 0;

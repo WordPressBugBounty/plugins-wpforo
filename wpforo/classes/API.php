@@ -146,7 +146,8 @@ class API {
 				add_action( 'wpforo_top_hook', [ $this, 'tw_wjs' ], 11 );
 			}
 			if( apply_filters( 'wpforo_api_vk_load_js', true ) && wpforo_setting( 'social', 'sb', 'vk' ) ) {
-				add_action( 'wpforo_top_hook', [ $this, 'vk_js' ], 13 );
+				add_action( 'wp_enqueue_scripts', [ $this, 'vk_js' ] );
+				add_filter( 'script_loader_tag', [ $this, 'vk_js_tag' ], 10, 2 );
 			}
 		}
 		
@@ -321,10 +322,10 @@ class API {
 		$n_url  = strlen( (string) $url );
 		$n_text = 280 - $n_url;
 		$text   = $text ?: wpfval( WPF()->current_object, 'og_text' );
-		$text   = urlencode( wpforo_text( strip_shortcodes( strip_tags( (string) $text ) ), $n_text, false ) );
+		$text   = urlencode( wpforo_text( strip_shortcodes( wp_strip_all_tags( (string) $text ) ), $n_text, false ) );
 		if( $type == 'custom' ) { ?>
             <a class="wpforo-share-button wpf-tw"
-               href="https://twitter.com/intent/tweet?text=<?php echo $text ?>&url=<?php echo urlencode( (string) $url ) ?>"
+               href="https://twitter.com/intent/tweet?text=<?php echo esc_attr( $text ) ?>&url=<?php echo urlencode( (string) $url ) ?>"
                title="<?php wpforo_phrase( 'Tweet this post' ); ?>" rel="nofollow">
 				<?php if( wpforo_setting( 'social', 'sb_icon' ) === 'figure' ): ?>
                     <i class="fa-brands fa-x-twitter" aria-hidden="true"></i>
@@ -344,7 +345,7 @@ class API {
 						); ?></a>
 				<?php elseif( wpforo_setting( 'social', 'sb_type' ) === 'button' ): ?>
                     <a class="wpf-sb-button wpf-tw"
-                       href="https://twitter.com/intent/tweet?text=<?php echo $text ?>&url=<?php echo urlencode(
+                       href="https://twitter.com/intent/tweet?text=<?php echo esc_attr( $text ) ?>&url=<?php echo urlencode(
 						   (string) $url
 					   ) ?>" rel="nofollow">
                         <i class="fa-brands fa-x-twitter" aria-hidden="true"></i> <span><?php wpforo_phrase(
@@ -353,7 +354,7 @@ class API {
                     </a>
 				<?php else: ?>
                     <a class="wpf-sb-button wpf-sb-icon wpf-tw"
-                       href="https://twitter.com/intent/tweet?text=<?php echo $text ?>&url=<?php echo urlencode(
+                       href="https://twitter.com/intent/tweet?text=<?php echo esc_attr( $text ) ?>&url=<?php echo urlencode(
 						   (string) $url
 					   ) ?>" rel="nofollow">
                         <i class="fa-brands fa-x-twitter" aria-hidden="true"></i>
@@ -365,9 +366,24 @@ class API {
 	}
 	
 	public function vk_js() {
-		?>
-        <script type="text/javascript" src="https://vk.com/js/api/share.js?95" charset="windows-1251"></script>
-		<?php
+		// Loaded in the head, not the footer: the share buttons call VK.Share from inline script while the page is parsed.
+		wp_enqueue_script( 'wpforo-vk-share', 'https://vk.com/js/api/share.js', [], '95', false );
+	}
+
+	/**
+	 * The VK share script is served in windows-1251, so its tag has to say so.
+	 *
+	 * @param string $tag    The script tag
+	 * @param string $handle The script handle
+	 *
+	 * @return string
+	 */
+	public function vk_js_tag( $tag, $handle ) {
+		if( 'wpforo-vk-share' === $handle && false === strpos( $tag, ' charset=' ) ) {
+			$tag = str_replace( ' src=', ' charset="windows-1251" src=', $tag );
+		}
+
+		return $tag;
 	}
 	
 	public function wapp_share_button( $url = '', $type = 'custom', $text = '' ) {
@@ -375,9 +391,9 @@ class API {
 		$url    = $url ?: WPF()->current_url;
 		$domain = wp_is_mobile() ? 'https://api.whatsapp.com' : 'https://web.whatsapp.com';
 		$text   = $text ?: ( wpfval( WPF()->current_object, 'og_text' ) ? WPF()->current_object['og_text'] : WPF()->board->get_current( 'settings' )['title'] );
-		$text   = urlencode( wpforo_text( strip_shortcodes( strip_tags( (string) $text ) ), 100, false ) ) . ' URL: ' . urlencode( (string) $url );
+		$text   = urlencode( wpforo_text( strip_shortcodes( wp_strip_all_tags( (string) $text ) ), 100, false ) ) . ' URL: ' . urlencode( (string) $url );
 		if( $type === 'custom' ) { ?>
-            <a class="wpforo-share-button wpf-wapp" href="<?php echo $domain ?>/send?text=<?php echo $text ?>"
+            <a class="wpforo-share-button wpf-wapp" href="<?php echo esc_url( $domain ) ?>/send?text=<?php echo esc_attr( $text ) ?>"
                title="<?php wpforo_phrase( 'Share to WhatsApp' ); ?>" target="_blank"
                data-action="share/whatsapp/share" rel="nofollow">
                 <i class="fab fa-whatsapp" aria-hidden="true"></i>
@@ -388,13 +404,13 @@ class API {
 				<?php if( wpforo_setting( 'social', 'sb_type' ) === 'button_count' ): ?>
                     <!-- WhatsApp is not available -->
 				<?php elseif( wpforo_setting( 'social', 'sb_type' ) === 'button' ): ?>
-                    <a class="wpf-sb-button wpf-wapp" href="<?php echo $domain ?>/send?text=<?php echo $text ?>"
+                    <a class="wpf-sb-button wpf-wapp" href="<?php echo esc_url( $domain ) ?>/send?text=<?php echo esc_attr( $text ) ?>"
                        target="_blank" data-action="share/whatsapp/share" rel="nofollow">
                         <i class="fab fa-whatsapp" aria-hidden="true"></i> <span><?php wpforo_phrase( 'Share' ) ?></span>
                     </a>
 				<?php else: ?>
                     <a class="wpf-sb-button wpf-sb-icon wpf-wapp"
-                       href="<?php echo $domain ?>/send?text=<?php echo $text ?>" target="_blank"
+                       href="<?php echo esc_url( $domain ) ?>/send?text=<?php echo esc_attr( $text ) ?>" target="_blank"
                        data-action="share/whatsapp/share" rel="nofollow">
                         <i class="fab fa-whatsapp" aria-hidden="true"></i>
                     </a>
@@ -411,12 +427,12 @@ class API {
 		$text  = $text ?: ( wpfval( WPF()->current_object, 'og_text' ) ? WPF()->current_object['og_text'] : WPF()->board->get_current(
 			'settings'
 		)['title'] );
-		$text  = urlencode( wpforo_text( strip_shortcodes( strip_tags( (string) $text ) ), 500, false ) );
+		$text  = urlencode( wpforo_text( strip_shortcodes( wp_strip_all_tags( (string) $text ) ), 500, false ) );
 		if( $type == 'custom' ) { ?>
             <a class="wpforo-share-button wpf-lin"
                href="https://www.linkedin.com/shareArticle?mini=true&url=<?php echo urlencode(
 				   (string) $url
-			   ) ?>&title=<?php echo urlencode( $title ) ?>&summary=<?php echo $text ?>"
+			   ) ?>&title=<?php echo urlencode( $title ) ?>&summary=<?php echo esc_attr( $text ) ?>"
                title="<?php wpforo_phrase( 'Share to LinkedIn' ); ?>" target="_blank" rel="nofollow">
                 <i class="fab fa-linkedin-in" aria-hidden="true"></i>
             </a>
@@ -429,7 +445,7 @@ class API {
                     <a class="wpf-sb-button wpf-lin"
                        href="https://www.linkedin.com/shareArticle?mini=true&url=<?php echo urlencode(
 						   (string) $url
-					   ) ?>&title=<?php echo urlencode( $title ) ?>&summary=<?php echo $text ?>" target="_blank" rel="nofollow">
+					   ) ?>&title=<?php echo urlencode( $title ) ?>&summary=<?php echo esc_attr( $text ) ?>" target="_blank" rel="nofollow">
                         <i class="fab fa-linkedin-in" aria-hidden="true"></i> <span><?php wpforo_phrase(
 								'Share'
 							) ?></span>
@@ -438,7 +454,7 @@ class API {
                     <a class="wpf-sb-button wpf-sb-icon wpf-lin"
                        href="https://www.linkedin.com/shareArticle?mini=true&url=<?php echo urlencode(
 						   (string) $url
-					   ) ?>&title=<?php echo urlencode( $title ) ?>&summary=<?php echo $text ?>" target="_blank" rel="nofollow">
+					   ) ?>&title=<?php echo urlencode( $title ) ?>&summary=<?php echo esc_attr( $text ) ?>" target="_blank" rel="nofollow">
                         <i class="fab fa-linkedin-in" aria-hidden="true"></i>
                     </a>
 				<?php endif; ?>
@@ -451,10 +467,10 @@ class API {
 		if( ! wpforo_setting( 'social', 'sb', 'vk' ) ) return;
 		$url  = $url ?: WPF()->current_url;
 		$text = $text ?: wpfval( WPF()->current_object, 'og_text' );
-		$text = urlencode( wpforo_text( strip_shortcodes( strip_tags( (string) $text ) ), 500, false ) );
+		$text = urlencode( wpforo_text( strip_shortcodes( wp_strip_all_tags( (string) $text ) ), 500, false ) );
 		if( $type === 'custom' ) { ?>
             <a class="wpforo-share-button wpf-vk" onclick="return VK.Share.click(0, this);"
-               href="https://vk.com/share.php?url=<?php echo urlencode( (string) $url ) ?>&description=<?php echo $text ?>"
+               href="https://vk.com/share.php?url=<?php echo urlencode( (string) $url ) ?>&description=<?php echo esc_attr( $text ) ?>"
                title="<?php wpforo_phrase( 'Share to VK' ); ?>" target="_blank" rel="nofollow">
                 <i class="fab fa-vk" aria-hidden="true"></i>
             </a>
@@ -470,14 +486,14 @@ class API {
                     <a class="wpf-sb-button wpf-vk" onclick="return VK.Share.click(0, this);"
                        href="https://vk.com/share.php?url=<?php echo urlencode(
 						   (string) $url
-					   ) ?>&description=<?php echo $text ?>" target="_blank" rel="nofollow">
+					   ) ?>&description=<?php echo esc_attr( $text ) ?>" target="_blank" rel="nofollow">
                         <i class="fab fa-vk" aria-hidden="true"></i> <span><?php wpforo_phrase( 'Share' ) ?></span>
                     </a>
 				<?php else: ?>
                     <a class="wpf-sb-button wpf-sb-icon wpf-vk" onclick="return VK.Share.click(0, this);"
                        href="https://vk.com/share.php?url=<?php echo urlencode(
 						   (string) $url
-					   ) ?>&description=<?php echo $text ?>" target="_blank" rel="nofollow">
+					   ) ?>&description=<?php echo esc_attr( $text ) ?>" target="_blank" rel="nofollow">
                         <i class="fab fa-vk" aria-hidden="true"></i>
                     </a>
 				<?php endif; ?>
@@ -516,7 +532,10 @@ class API {
 		if( $version === 'v3' ) {
 			wp_register_script(
 				'wpforo_recaptcha',
-				'https://www.google.com/recaptcha/api.js?render=' . $site_key
+				'https://www.google.com/recaptcha/api.js?render=' . $site_key,
+				[],
+				WPFORO_VERSION,
+				false
 			);
 			wp_add_inline_script(
 				'wpforo_recaptcha',
@@ -575,7 +594,10 @@ class API {
 			// reCAPTCHA v2 Invisible
 			wp_register_script(
 				'wpforo_recaptcha',
-				'https://www.google.com/recaptcha/api.js?onload=wpForoReCallback&render=explicit'
+				'https://www.google.com/recaptcha/api.js?onload=wpForoReCallback&render=explicit',
+				[],
+				WPFORO_VERSION,
+				false
 			);
 			wp_add_inline_script(
 				'wpforo_recaptcha',
@@ -634,7 +656,10 @@ class API {
 			// reCAPTCHA v2 Checkbox (default)
 			wp_register_script(
 				'wpforo_recaptcha',
-				'https://www.google.com/recaptcha/api.js?onload=wpForoReCallback&render=explicit'
+				'https://www.google.com/recaptcha/api.js?onload=wpForoReCallback&render=explicit',
+				[],
+				WPFORO_VERSION,
+				false
 			);
 			wp_add_inline_script(
 				'wpforo_recaptcha',
@@ -676,7 +701,7 @@ class API {
 			return;
 		}
 
-		wp_register_style( 'wpforo-rc-style', false );
+		wp_register_style( 'wpforo-rc-style', false, [], WPFORO_VERSION );
 		wp_enqueue_style( 'wpforo-rc-style' );
 		$custom_css = ".wpforo_recaptcha_widget{ -webkit-transform:scale(0.9); transform:scale(0.9); -webkit-transform-origin:left 0; transform-origin:left 0; }";
 		wp_add_inline_style( 'wpforo-rc-style', $custom_css );
@@ -709,6 +734,7 @@ class API {
 	}
 	
 	public function _rc_check() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- reCAPTCHA response check; the form's own nonce is verified by its handler or by WordPress core.
 		if( isset( $_POST['g-recaptcha-response'] ) && ! empty( $_POST['g-recaptcha-response'] ) ) {
 			$secret_key = wpforo_setting( 'recaptcha', 'secret_key' );
 			$version    = wpforo_setting( 'recaptcha', 'version' );
@@ -719,7 +745,7 @@ class API {
 				[
 					'body' => [
 						'secret'   => $secret_key,
-						'response' => sanitize_text_field( $_POST['g-recaptcha-response'] ),
+						'response' => sanitize_text_field( wp_unslash( $_POST['g-recaptcha-response'] ) ),
 						'remoteip' => WPF()->current_user_ip,
 					],
 				]
@@ -770,6 +796,7 @@ class API {
 		} else {
 			return wpforo_phrase( 'Google reCAPTCHA data are not submitted', false );
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 	
 	public function rc_check() {
@@ -777,6 +804,7 @@ class API {
 	}
 	
 	public function rc_verify() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- reCAPTCHA response check; the form's own nonce is verified by its handler or by WordPress core.
 		if( ! wpforo_setting( 'recaptcha', 'post_editor' ) || ! wpforo_setting( 'recaptcha', 'topic_editor' ) ) {
 			if( ! wpforo_setting( 'recaptcha', 'post_editor' ) && in_array(
 					wpfval( $_POST, 'wpfaction' ),
@@ -800,9 +828,11 @@ class API {
 			wp_safe_redirect( wpforo_get_request_uri() );
 			exit();
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 	
 	public function rc_verify_wp_login( $user ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- reCAPTCHA response check; the form's own nonce is verified by its handler or by WordPress core.
 		if( ! isset( $_POST['log'] ) && ! isset( $_POST['pwd'] ) ) return $user;
 		if( ! wpforo_setting( 'recaptcha', 'login_form' ) || ! wpforo_setting( 'recaptcha', 'wpf_login_form' ) ) {
 			if( ! wpfval( $_POST, 'wpforologin' ) && ! wpforo_setting( 'recaptcha', 'login_form' ) ) {
@@ -821,9 +851,11 @@ class API {
 		}
 		
 		return $user;
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 	
 	public function rc_verify_wp_register( $errors = '' ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- reCAPTCHA response check; the form's own nonce is verified by its handler or by WordPress core.
 		if( ! is_wp_error( $errors ) ) $errors = new WP_Error();
 		if( ! wpforo_setting( 'recaptcha', 'reg_form' ) || ! wpforo_setting( 'recaptcha', 'wpf_reg_form' ) ) {
 			if( ! wpfval( $_POST, 'wpfreg' ) && ! wpforo_setting( 'recaptcha', 'reg_form' ) ) {
@@ -838,9 +870,11 @@ class API {
 		}
 		
 		return $errors;
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 	
 	public function rc_verify_wp_lostpassword( $errors = '' ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- reCAPTCHA response check; the form's own nonce is verified by its handler or by WordPress core.
 		if( ! is_wp_error( $errors ) ) $errors = new WP_Error();
 		if( ! wpforo_setting( 'recaptcha', 'lostpass_form' ) || ! wpforo_setting( 'recaptcha', 'wpf_lostpass_form' ) ) {
 			if( ! wpfval( $_POST, 'wpfororp' ) && ! wpforo_setting( 'recaptcha', 'lostpass_form' ) ) {
@@ -855,8 +889,9 @@ class API {
 				//$errors->add('wpforo-recaptcha-error', $result);
 				//return $errors;
 			} else {
-				wp_die( $result, 'reCAPTCHA ERROR', [ 'back_link' => true ] );
+				wp_die( wp_kses_post( $result ), 'reCAPTCHA ERROR', [ 'back_link' => true ] );
 			}
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 }

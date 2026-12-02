@@ -34,7 +34,7 @@ $max_rating_levels  = (int) apply_filters('wpforo_max_rating_levels', 10);
                 <div class="wpf-statbox wpfbg-9">
                     <div class="wpf-statbox-body">
                         <div class="wpf-statbox-icon wpfcl-5"><i class="fas fa-file-alt"></i></div>
-                        <div class="wpf-statbox-value"><?php echo $stat_topics ?></div>
+                        <div class="wpf-statbox-value"><?php echo esc_html( $stat_topics ) ?></div>
                         <div class="wpf-statbox-title"><?php wpforo_phrase( 'Topics' ) ?></div>
                     </div>
                 </div>
@@ -83,21 +83,21 @@ $max_rating_levels  = (int) apply_filters('wpforo_max_rating_levels', 10);
                 <div class="wpf-statbox wpfbg-9">
                     <div class="wpf-statbox-body">
                         <div class="wpf-statbox-icon wpfcl-5"><i class="fas fa-star"></i></div>
-                        <div class="wpf-statbox-value"><?php echo $rating_level ?>/<?php echo $max_rating_levels ?></div>
+                        <div class="wpf-statbox-value"><?php echo esc_html( $rating_level ) ?>/<?php echo esc_html( $max_rating_levels ) ?></div>
                         <div class="wpf-statbox-title"><?php wpforo_phrase( 'Rating' ) ?></div>
                     </div>
                 </div>
                 <div class="wpf-statbox wpfbg-9">
                     <div class="wpf-statbox-body">
                         <div class="wpf-statbox-icon wpfcl-5"><i class="fas fa-pen-square"></i></div>
-                        <div class="wpf-statbox-value"><?php echo WPF()->member->blog_posts( WPF()->current_object['userid'] ) ?></div>
+                        <div class="wpf-statbox-value"><?php echo esc_html( WPF()->member->blog_posts( WPF()->current_object['userid'] ) ) ?></div>
                         <div class="wpf-statbox-title"><?php wpforo_phrase( 'Blog Posts' ) ?></div>
                     </div>
                 </div>
                 <div class="wpf-statbox wpfbg-9">
                     <div class="wpf-statbox-body">
                         <div class="wpf-statbox-icon wpfcl-5"><i class="fas fa-comments"></i></div>
-                        <div class="wpf-statbox-value"><?php echo WPF()->member->blog_comments( WPF()->current_object['userid'], wpfval( WPF()->current_object['user'], 'user_email' ) ) ?></div>
+                        <div class="wpf-statbox-value"><?php echo esc_html( WPF()->member->blog_comments( WPF()->current_object['userid'], wpfval( WPF()->current_object['user'], 'user_email' ) ) ) ?></div>
                         <div class="wpf-statbox-title"><?php wpforo_phrase( 'Blog Comments' ) ?></div>
                     </div>
                 </div>

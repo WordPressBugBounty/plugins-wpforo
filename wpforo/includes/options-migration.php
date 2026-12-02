@@ -1,4 +1,5 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) exit;
 
 function _wpforo_emails_old_shortcodes_to_new( $txt ){
 	return str_replace(
@@ -124,8 +125,8 @@ function _wpforo_migrate_old_options_to_new() {
 	],                                    false );
 	$_tools_antispam = wpforo_get_option( 'wpforo_tools_antispam', [
 		'spam_filter'                   => 1,
-		'spam_filter_level_topic'       => mt_rand( 30, 60 ),
-		'spam_filter_level_post'        => mt_rand( 30, 60 ),
+		'spam_filter_level_topic'       => wp_rand( 30, 60 ),
+		'spam_filter_level_post'        => wp_rand( 30, 60 ),
 		'spam_user_ban'                 => 0,
 		'new_user_max_posts'            => 3,
 		'unapprove_post_if_user_is_new' => 0,
@@ -632,8 +633,8 @@ function _wpforo_migrate_old_widgets_to_new(){
 
 		### -------
 		global $wpdb;
-		$sql = "SELECT * FROM `" . $wpdb->options . "` WHERE `option_name` LIKE '%wpforo_widget_%'";
-		if( $options = $wpdb->get_results( $sql, ARRAY_A ) ){
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- One-time upgrade step: the old widget options can only be found by a name pattern, for which the options API has no function.
+		if( $options = $wpdb->get_results( "SELECT * FROM `" . $wpdb->options . "` WHERE `option_name` LIKE '%wpforo_widget_%'", ARRAY_A ) ){
 			foreach ( $options as $option ){
 				$v = unserialize( $option['option_value'] );
 				if( wpfval($v, '_multiwidget') && count( $v ) > 1 ){

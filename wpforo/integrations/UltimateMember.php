@@ -116,7 +116,7 @@ class UltimateMember {
 
 	function um_user_topics( $args ) {
 		$user_id = um_user( 'ID' );
-		if( isset( $_GET['wpfpaged'] ) && intval( $_GET['wpfpaged'] ) ) $paged = intval( $_GET['wpfpaged'] );
+		if( isset( $_GET['wpfpaged'] ) && intval( $_GET['wpfpaged'] ) ) $paged = intval( $_GET['wpfpaged'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 		$paged      = ( isset( $paged ) && $paged ) ? $paged : 1;
 		$args       = [
 			'offset'        => ( $paged - 1 ) * WPF()->current_object['items_per_page'],
@@ -145,7 +145,7 @@ class UltimateMember {
 									$topic_title = $topic['title'];
 									if( ! $topic_url ) $topic_url = '#';
 									if( ! $topic_title ) $topic_title = wpforo_phrase( 'Topic link' );
-									?><a href="<?php echo esc_url( (string) $topic_url ) ?>" class="wpf-item-title"><?php echo $topic_title ?></a><?php
+									?><a href="<?php echo esc_url( (string) $topic_url ) ?>" class="wpf-item-title"><?php echo esc_html( $topic_title ) ?></a><?php
 								}
 								if( wpfval( $topic, 'forumid' ) ) {
 									$forum       = wpforo_forum( $topic['forumid'] );
@@ -153,7 +153,7 @@ class UltimateMember {
 									$forum_title = $forum['title'];
 									if( ! $forum_url ) $forum_url = '#';
 									if( ! $forum_title ) $forum_url = wpforo_phrase( 'Forum link' );
-									?><p style="font-style: italic"><span><?php echo wpforo_phrase( 'in forum', false ) ?></span> <a href="<?php echo esc_url( (string) $forum_url ) ?>"><?php echo $forum_title ?></a></p><?php
+									?><p style="font-style: italic"><span><?php echo esc_html( wpforo_phrase( 'in forum', false ) ) ?></span> <a href="<?php echo esc_url( (string) $forum_url ) ?>"><?php echo esc_html( $forum_title ) ?></a></p><?php
 								}
 								?>
                             </td>
@@ -161,12 +161,12 @@ class UltimateMember {
 								<?php $members = WPF()->topic->members( $topic['topicid'], 3 ); ?>
 								<?php if( ! empty( $members ) ): foreach( $members as $member ): ?>
 									<?php if( ! empty( $member ) ): ?>
-                                        <a href="<?php echo um_user_profile_url( $member['userid'] ) ?>" title="<?php echo esc_attr( um_get_display_name( $member['userid'] ) ); ?>"><?php echo wpforo_user_avatar( $member, 30 ) ?></a>
+                                        <a href="<?php echo esc_url( um_user_profile_url( $member['userid'] ) ) ?>" title="<?php echo esc_attr( um_get_display_name( $member['userid'] ) ); ?>"><?php echo wpforo_user_avatar( $member, 30 ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Avatar <img> markup returned by WPF()->member->get_avatar(). ?></a>
 									<?php endif; ?>
 								<?php endforeach; endif; ?>
                             </td>
                             <td class="wpf-activity-posts">
-								<?php echo $activity['posts']; ?><?php wpforo_phrase( 'posts' ); ?>
+								<?php echo esc_html( $activity['posts'] ); ?><?php wpforo_phrase( 'posts' ); ?>
                             </td>
                             <td class="wpf-activity-date"><?php wpforo_date( $topic['created'] ); ?></td>
                         </tr>
@@ -182,7 +182,7 @@ class UltimateMember {
 
 	function um_user_replies( $args ) {
 		$user_id = um_user( 'ID' );
-		if( isset( $_GET['wpfpaged'] ) && intval( $_GET['wpfpaged'] ) ) $paged = intval( $_GET['wpfpaged'] );
+		if( isset( $_GET['wpfpaged'] ) && intval( $_GET['wpfpaged'] ) ) $paged = intval( $_GET['wpfpaged'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 		$paged      = ( isset( $paged ) && $paged ) ? $paged : 1;
 		$args       = [
 			'offset'        => ( $paged - 1 ) * WPF()->current_object['items_per_page'],
@@ -211,14 +211,14 @@ class UltimateMember {
 									$post_title = $post['title'];
 									if( ! $post_url ) $post_url = '#';
 									if( ! $post_title ) $post_title = wpforo_phrase( 'Post link' );
-									?><a href="<?php echo esc_url( (string) $post_url ) ?>" class="wpf-item-title"><?php echo $post_title ?></a><?php
+									?><a href="<?php echo esc_url( (string) $post_url ) ?>" class="wpf-item-title"><?php echo esc_html( $post_title ) ?></a><?php
 								}
 								?>
 								<?php if( wpfval( $post, 'body' ) ): ?>
                                     <p class="wpf-post-excerpt" style="font-style: italic">
 										<?php
 										$body = wpforo_content_filter( $post['body'], $post );
-										$body = preg_replace( '#\[attach][^\[\]]*\[/attach]#i', '', strip_shortcodes( strip_tags( $body ) ) );
+										$body = preg_replace( '#\[attach][^\[\]]*\[/attach]#i', '', strip_shortcodes( wp_strip_all_tags( $body ) ) );
 										wpforo_text( $body, 200 );
 										?>
                                     </p>
@@ -232,7 +232,7 @@ class UltimateMember {
 									$forum_title = $forum['title'];
 									if( ! $forum_url ) $forum_url = '#';
 									if( ! $forum_title ) $forum_url = wpforo_phrase( 'Forum link' );
-									?><p style="font-style: italic"><span><?php echo wpforo_phrase( 'in forum', false ) ?></span> <a href="<?php echo esc_url( (string) $forum_url ) ?>"><?php echo $forum_title ?></a></p><?php
+									?><p style="font-style: italic"><span><?php echo esc_html( wpforo_phrase( 'in forum', false ) ) ?></span> <a href="<?php echo esc_url( (string) $forum_url ) ?>"><?php echo esc_html( $forum_title ) ?></a></p><?php
 								}
 								?>
                             </td>
@@ -249,7 +249,7 @@ class UltimateMember {
 
 	function um_user_favorites( $args ) {
 		$user_id = um_user( 'ID' );
-		if( isset( $_GET['wpfpaged'] ) && intval( $_GET['wpfpaged'] ) ) $paged = intval( $_GET['wpfpaged'] );
+		if( isset( $_GET['wpfpaged'] ) && intval( $_GET['wpfpaged'] ) ) $paged = intval( $_GET['wpfpaged'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 		$paged      = ( isset( $paged ) && $paged ) ? $paged : 1;
 		$args       = [
 			'userid'    => $user_id,
@@ -277,14 +277,14 @@ class UltimateMember {
 									$post_title = $post['title'];
 									if( ! $post_url ) $post_url = '#';
 									if( ! $post_title ) $post_title = wpforo_phrase( 'Post link' );
-									?><a href="<?php echo esc_url( (string) $post_url ) ?>" class="wpf-item-title"><?php echo $post_title ?></a><?php
+									?><a href="<?php echo esc_url( (string) $post_url ) ?>" class="wpf-item-title"><?php echo esc_html( $post_title ) ?></a><?php
 								}
 								?>
 								<?php if( wpfval( $post, 'body' ) ): ?>
                                     <p class="wpf-post-excerpt" style="font-style: italic">
 										<?php
 										$body = wpforo_content_filter( $post['body'], $post );
-										$body = preg_replace( '#\[attach\][^\[\]]*\[\/attach\]#is', '', strip_shortcodes( strip_tags( $body ) ) );
+										$body = preg_replace( '#\[attach\][^\[\]]*\[\/attach\]#is', '', strip_shortcodes( wp_strip_all_tags( $body ) ) );
 										wpforo_text( $body, 200 );
 										?>
                                     </p>
@@ -298,7 +298,7 @@ class UltimateMember {
 									$forum_title = $forum['title'];
 									if( ! $forum_url ) $forum_url = '#';
 									if( ! $forum_title ) $forum_url = wpforo_phrase( 'Forum link' );
-									?><p style="font-style: italic"><span><?php echo wpforo_phrase( 'in forum', false ) ?></span> <a href="<?php echo esc_url( (string) $forum_url ) ?>"><?php echo $forum_title ?></a></p><?php
+									?><p style="font-style: italic"><span><?php echo esc_html( wpforo_phrase( 'in forum', false ) ) ?></span> <a href="<?php echo esc_url( (string) $forum_url ) ?>"><?php echo esc_html( $forum_title ) ?></a></p><?php
 								}
 								?>
                             </td>
@@ -316,7 +316,7 @@ class UltimateMember {
 	function um_user_subscriptions( $args ) {
         if( ! WPF()->sbscrb ) return;
 		$user_id = um_user( 'ID' );
-		if( isset( $_GET['wpfpaged'] ) && intval( $_GET['wpfpaged'] ) ) $paged = intval( $_GET['wpfpaged'] );
+		if( isset( $_GET['wpfpaged'] ) && intval( $_GET['wpfpaged'] ) ) $paged = intval( $_GET['wpfpaged'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 		$paged      = ( isset( $paged ) && $paged ) ? $paged : 1;
 		$args       = [
 			'offset'    => ( $paged - 1 ) * WPF()->current_object['items_per_page'],

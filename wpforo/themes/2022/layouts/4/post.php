@@ -19,16 +19,16 @@ if( ! defined( 'ABSPATH' ) ) exit;
         $wpf_is_anon = function_exists( 'wpforo_is_anonymous_mask_member' ) ? wpforo_is_anonymous_mask_member( $member ) : false;
         $replies = WPF()->post->get_thread_tree( $post );
         $reply_count = ( wpfval( $replies, 'count' ) ) ? $replies['count'] : 0; ?>
-        <div id="post-<?php echo wpforo_bigintval( $post['postid'] ) ?>" data-postid="<?php echo wpforo_bigintval( $post['postid'] ) ?>"
-             data-userid="<?php echo wpforo_bigintval( $member['userid'] ) ?>"
+        <div id="post-<?php echo esc_attr( wpforo_bigintval( $post['postid'] ) ) ?>" data-postid="<?php echo esc_attr( wpforo_bigintval( $post['postid'] ) ) ?>"
+             data-userid="<?php echo esc_attr( wpforo_bigintval( $member['userid'] ) ) ?>"
              data-mention="<?php echo esc_attr( ( wpforo_setting( 'profiles', 'mention_nicknames' ) ? $member['user_nicename'] : '' ) ) ?>"
              data-isowner="<?php echo esc_attr( (int) (bool) wpforo_is_owner( $member['userid'] ) ) ?>"
-             class="post-wrap reply-wrap wpfn-<?php echo( $key + 1 ); ?><?php if( $post['is_first_post'] ) echo ' wpfp-first' ?>">
+             class="post-wrap reply-wrap wpfn-<?php echo( esc_attr( $key + 1 ) ); ?><?php if( $post['is_first_post'] ) echo ' wpfp-first' ?>">
             <?php wpforo_share_toggle( $post['url'], $post['body'] ); ?>
             <div class="wpforo-post wpf-parent-post wpfcl-1">
                 <div class="wpf-left">
                     <?php if( WPF()->usergroup->can( 'va' ) && wpforo_setting( 'profiles', 'avatars' ) ): ?>
-                        <div class="wpf-author-avatar"><?php echo wpforo_user_avatar( $member, 80 ) ?></div>
+                        <div class="wpf-author-avatar"><?php echo wpforo_user_avatar( $member, 80 ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Avatar <img> markup returned by WPF()->member->get_avatar(). ?></div>
                     <?php endif ?>
                     <div class="wpf-author-data">
                         <?php if( (int) wpfval( $member, 'userid' ) ) : ?>
@@ -119,9 +119,9 @@ if( ! defined( 'ABSPATH' ) ) exit;
                 <script type="text/javascript">jQuery(document).ready(function ($) { if ($('#wpf-ttgg-<?php echo intval( $post['postid'] ) ?>').length) { $('#wpf-replies-sep').hide(); } });</script>
                 <div id="wpf-replies-sep" class="wpf-replies-sep">
                     <div class="wpf-replies-title"><?php $replies_count = '<span class="wpf-replies-count">' . ( $topic['posts'] - 1 ) . '</span>' ?>
-                        <i class="far fa-comment"></i> <?php ( (int) $topic['posts'] > 2 ) ? printf( wpforo_phrase( '%s Replies', false ), $replies_count ) : printf(
-                                wpforo_phrase( '%s Reply', false ),
-                                $replies_count
+                        <i class="far fa-comment"></i> <?php ( (int) $topic['posts'] > 2 ) ? printf( esc_html( wpforo_phrase( '%s Replies', false ) ), wp_kses_post( $replies_count ) ) : printf(
+                                esc_html( wpforo_phrase( '%s Reply', false ) ),
+                                wp_kses_post( $replies_count )
                         ); ?>
                     </div>
                 </div>
@@ -131,9 +131,9 @@ if( ! defined( 'ABSPATH' ) ) exit;
                 <div class="wpf-post-replies-bar" id="wpf-ttgg-<?php echo intval( $post['postid'] ); ?>">
                     <div class="wpf-post-replies-info">
                         <i class="far fa-comments"></i>
-                        <span class="wpf-post-replies-title"><?php ( (int) $reply_count > 1 ) ? printf( wpforo_phrase( '%s Replies', false ), wpforo_print_number( $reply_count ) ) : printf(
-                                    wpforo_phrase( '%s Reply', false ),
-                                    wpforo_print_number( $reply_count )
+                        <span class="wpf-post-replies-title"><?php ( (int) $reply_count > 1 ) ? printf( esc_html( wpforo_phrase( '%s Replies', false ) ), esc_html( wpforo_print_number( $reply_count ) ) ) : printf(
+                                    esc_html( wpforo_phrase( '%s Reply', false ) ),
+                                    esc_html( wpforo_print_number( $reply_count ) )
                             ); ?></span>
                     </div>
                     <div class="wpf-prsep"></div>

@@ -41,19 +41,19 @@ $posts  = WPF()->current_object['posts'];
                             <a href="<?php echo esc_url( WPF()->post->get_url( $post['postid'] ) ) ?>" title="<?php wpforo_phrase( 'View entire post' ) ?>"><?php echo esc_html( $post['title'] ) ?> &nbsp;<i class="fas fa-chevron-right" style="font-size:11px;"></i></a>
                         </td>
 						<?php if( ! $is_tag ): ?>
-                            <td class="wpf-spost-result wpfcl-5"><?php echo( isset( $post['matches'] ) ? ceil( $post['matches'] ) : '' ) ?> <?php wpforo_phrase( 'relevance' ) ?></td>
+                            <td class="wpf-spost-result wpfcl-5"><?php echo( isset( $post['matches'] ) ? esc_html( ceil( $post['matches'] ) ) : '' ) ?> <?php wpforo_phrase( 'relevance' ) ?></td>
 						<?php endif; ?>
                         <td class="wpf-spost-date"><?php wpforo_date( $post['created'] ); ?></td>
                         <td class="wpf-spost-user"><?php wpforo_user_dname( wpforo_member( $post ), true ) ?></td>
 						<?php if( ! $is_tag ): ?>
-                            <td class="wpf-spost-forum"><?php echo wpforo_forum( $post['forumid'], 'title' ) ?></td>
+                            <td class="wpf-spost-forum"><?php echo esc_html( wpforo_forum( $post['forumid'], 'title' ) ) ?></td>
 						<?php endif; ?>
                     </tr>
 					<?php if( ! $is_tag ): ?>
                     <tr class="wpf-ptr">
                         <td class="wpf-spost-icon">&nbsp;</td>
                         <td colspan="5" class="wpf-stext">
-							<?php echo wpforo_sanitize_search_body( $post['body'], $args['needle'], $post ); ?>
+							<?php echo wpforo_sanitize_search_body( $post['body'], $args['needle'], $post ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Search excerpt built in wpforo_sanitize_search_body(), which strips tags before adding highlight markup. ?>
                         </td>
                     </tr>
 				<?php else: ?>

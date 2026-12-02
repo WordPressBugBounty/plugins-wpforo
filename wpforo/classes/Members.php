@@ -144,7 +144,7 @@ class Members {
     }
 
     public function init_list_table() {
-        if( wpfval( $_GET, 'page' ) === wpforo_prefix_slug( 'members' ) ) {
+        if( wpfval( $_GET, 'page' ) === wpforo_prefix_slug( 'members' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
             $this->list_table = new MembersListTable();
             $this->list_table->prepare_items();
         }
@@ -159,8 +159,8 @@ class Members {
         $reaction_types               = array_map( '__return_zero', array_flip( Reactions::get_type_list() ) );
         $member                       = array_merge( $this->default->member, (array) $member );
         $member['userid']             = wpforo_bigintval( $member['userid'] );
-        $member['first_name']         = trim( strip_tags( (string) $member['first_name'] ) );
-        $member['last_name']          = trim( strip_tags( (string) $member['last_name'] ) );
+        $member['first_name']         = trim( wp_strip_all_tags( (string) $member['first_name'] ) );
+        $member['last_name']          = trim( wp_strip_all_tags( (string) $member['last_name'] ) );
         $member['groupid']            = intval( $member['groupid'] );
         $member['secondary_groupids'] = array_map(
                 'intval',
@@ -218,7 +218,7 @@ class Members {
         $member['is_email_confirmed'] = (bool) (int) $member['is_email_confirmed'];
         $member['is_mention_muted']   = (bool) (int) $member['is_mention_muted'];
 
-        $member['title']       = trim( strip_tags( (string) $member['title'] ) );
+        $member['title']       = trim( wp_strip_all_tags( (string) $member['title'] ) );
         $member['profile_url'] = $this->get_profile_url( $member );
         $member['dname']       = wpforo_user_dname( $member );
 
@@ -409,9 +409,7 @@ class Members {
         }
 
         //Check file uploading custom fields and merge to $user array
-        $file_data   = isset( $_FILES['data']['name'] ) && $_FILES['data']['name'] && is_array(
-                $_FILES['data']['name']
-        ) ? array_filter( $_FILES['data']['name'] ) : [];
+        $file_data   = ! empty( $_FILES['data']['name'] ) && is_array( $_FILES['data']['name'] ) ? array_filter( array_map( 'sanitize_file_name', $_FILES['data']['name'] ) ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Called from the nonce-verified registration and profile handlers; reads the files uploaded with that request.
         $file_fields = WPF()->form->prepare_file_args( $file_data, $userid );
         if( wpfval( $file_fields, 'fields' ) ) {
             $user = array_merge( $file_fields['fields'], $user );
@@ -422,7 +420,7 @@ class Members {
         $result      = WPF()->form->validate( $user, $form_fields );
         if( wpfval( $result, 'error' ) ) {
             if( wpforo_is_admin() && wpfval( $result['error'], 0 ) ) {
-                wp_die( $result['error'][0] );
+                wp_die( wp_kses_post( $result['error'][0] ) );
             } else {
                 WPF()->notice->add( $result['error'], 'error' );
 
@@ -469,7 +467,7 @@ class Members {
             $illegal_user_logins  = array_map( 'strtolower', (array) apply_filters( 'illegal_user_logins', [] ) );
 
             if( $sanitized_user_login == '' ) {
-                $errors->add( 'empty_username', __( '<strong>ERROR</strong>: Please enter a username.' ) );
+                $errors->add( 'empty_username', __( '<strong>ERROR</strong>: Please enter a username.', 'wpforo' ) );
                 WPF()->notice->add( 'Username is missed.', 'error' );
 
                 return false;
@@ -477,7 +475,7 @@ class Members {
                 $errors->add(
                         'invalid_username',
                         __(
-                                '<strong>ERROR</strong>: This username is invalid because it uses illegal characters. Please enter a valid username.'
+                                '<strong>ERROR</strong>: This username is invalid because it uses illegal characters. Please enter a valid username.', 'wpforo'
                         )
                 );
                 WPF()->notice->add( 'Illegal character in username.', 'error' );
@@ -497,7 +495,7 @@ class Members {
                 $errors->add(
                         'username_exists',
                         __(
-                                '<strong>ERROR</strong>: This username is already registered. Please choose another one.'
+                                '<strong>ERROR</strong>: This username is already registered. Please choose another one.', 'wpforo'
                         )
                 );
                 WPF()->notice->add( 'Username exists. Please insert another.', 'error' );
@@ -506,7 +504,7 @@ class Members {
             } elseif( in_array( strtolower( $sanitized_user_login ), $illegal_user_logins ) ) {
                 $errors->add(
                         'invalid_username',
-                        __( '<strong>ERROR</strong>: Sorry, that username is not allowed.' )
+                        __( '<strong>ERROR</strong>: Sorry, that username is not allowed.', 'wpforo' )
                 );
                 WPF()->notice->add(
                         'ERROR: invalid_username. Sorry, that username is not allowed. Please insert another.',
@@ -515,12 +513,12 @@ class Members {
 
                 return false;
             } elseif( $user_email == '' ) {
-                $errors->add( 'empty_email', __( '<strong>ERROR</strong>: Please type your email address.' ) );
+                $errors->add( 'empty_email', __( '<strong>ERROR</strong>: Please type your email address.', 'wpforo' ) );
                 WPF()->notice->add( 'Insert your Email address.', 'error' );
 
                 return false;
             } elseif( ! is_email( $user_email ) ) {
-                $errors->add( 'invalid_email', __( '<strong>ERROR</strong>: The email address isn&#8217;t correct.' ) );
+                $errors->add( 'invalid_email', __( '<strong>ERROR</strong>: The email address isn&#8217;t correct.', 'wpforo' ) );
                 WPF()->notice->add( 'Invalid Email address', 'error' );
 
                 return false;
@@ -528,7 +526,7 @@ class Members {
                 $errors->add(
                         'email_exists',
                         __(
-                                '<strong>ERROR</strong>: This email is already registered, please choose another one.'
+                                '<strong>ERROR</strong>: This email is already registered, please choose another one.', 'wpforo'
                         )
                 );
                 WPF()->notice->add( 'Email address exists. Please insert another.', 'error' );
@@ -738,9 +736,8 @@ class Members {
             }
 
             //Check file uploading custom fields and merge to $user array
-            $file_data   = isset( $_FILES['data']['name'] ) && $_FILES['data']['name'] && is_array(
-                    $_FILES['data']['name']
-            ) ? array_filter( $_FILES['data']['name'], function( $key ) {
+            $file_data   = ! empty( $_FILES['data']['name'] ) && is_array( $_FILES['data']['name'] ) ? array_filter( array_map( 'sanitize_file_name', $_FILES['data']['name'] ), function( $key ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Called from the nonce-verified registration and profile handlers; reads the files uploaded with that request.
+                // phpcs:disable WordPress.Security.NonceVerification.Missing -- Called from the nonce-verified registration and profile handlers; reads the files uploaded with that request.
                 if( trim( (string) $key ) && ( $field = $this->get_field( $key ) ) ) {
                     if( wpfval( $field, 'type' ) === 'file' ) {
                         $mime_type          = wpfval( $_FILES, 'data', 'type', $key );
@@ -772,6 +769,7 @@ class Members {
                 }
 
                 return false;
+                // phpcs:enable WordPress.Security.NonceVerification.Missing
             },                ARRAY_FILTER_USE_KEY ) : [];
             $file_fields = WPF()->form->prepare_file_args( $file_data, $userid );
             if( wpfval( $file_fields, 'fields' ) ) {
@@ -807,7 +805,7 @@ class Members {
             $result = WPF()->form->validate( $user, $form_fields );
             if( wpfval( $result, 'error' ) ) {
                 if( is_admin() && wpfval( $result['error'], 0 ) ) {
-                    wp_die( $result['error'][0] );
+                    wp_die( wp_kses_post( $result['error'][0] ) );
                 } else {
                     WPF()->notice->add( $result['error'], 'error' );
 
@@ -1220,9 +1218,10 @@ class Members {
     }
 
     public function upload_avatar( $userid = 0 ) {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- Called from the nonce-verified registration and profile handlers; reads the files uploaded with that request.
         $userid = intval( $userid );
 
-        $_FILES['avatar'] = wpforo_check_for_svg( $_FILES['avatar'] );
+        $_FILES['avatar'] = wpforo_check_for_svg( $_FILES['avatar'] ?? null ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Upload array is checked by wpforo_check_for_svg(); its fields are sanitised individually below.
 
         if( wpfval( WPF()->current_object, 'template' ) ) {
             $template = WPF()->current_object['template'];
@@ -1233,11 +1232,11 @@ class Members {
 
         if( ! $user = $this->get_member( $userid ) ) return false;
         $user_nicename = urldecode( (string) $user['user_nicename'] );
-        if( isset( $_FILES['avatar'] ) && ! empty( $_FILES['avatar'] ) && isset( $_FILES['avatar']['name'] ) && $_FILES['avatar']['name'] ) {
+        if( ! empty( $_FILES['avatar']['name'] ) ) {
             $name     = sanitize_file_name( $_FILES['avatar']['name'] );      //myimg.png
-            $tmp_name = sanitize_text_field( $_FILES['avatar']['tmp_name'] ); //D:\wamp\tmp\php986B.tmp
-            $error    = sanitize_text_field( $_FILES['avatar']['error'] );    //0
-            $size     = intval( $_FILES['avatar']['size'] );                  //6112
+            $tmp_name = sanitize_text_field( $_FILES['avatar']['tmp_name'] ?? '' ); //D:\wamp\tmp\php986B.tmp
+            $error    = sanitize_text_field( $_FILES['avatar']['error'] ?? '' );    //0
+            $size     = intval( $_FILES['avatar']['size'] ?? 0 );                  //6112
 
             $upload_max_filesize = apply_filters( 'wpforo_avatar_upload_max_filesize', 2 * 1048576 );
             if( $size > $upload_max_filesize ) {
@@ -1282,14 +1281,14 @@ class Members {
             $avatar_path_orig  = $avatar_dir . DIRECTORY_SEPARATOR . $avatar_fname_orig;
 
             if( is_dir( $avatar_dir ) ) {
-                if( move_uploaded_file( $tmp_name, $avatar_path ) ) {
+                if( wpforo_handle_upload( $tmp_name, $avatar_path ) ) {
                     $image = wp_get_image_editor( $avatar_path );
                     if( ! is_wp_error( $image ) ) {
                         $image->resize( 150, 150, true );
                         $saved = $image->save( $avatar_path );
                         if( ! is_wp_error( $saved ) && $avatar_fname != $avatar_fname_orig ) {
                             if( defined( PHP_OS ) && strtoupper( substr( PHP_OS, 0, 3 ) ) !== 'WIN' ) {
-                                unlink(
+                                wp_delete_file(
                                         $avatar_path_orig
                                 );
                             }
@@ -1310,19 +1309,22 @@ class Members {
         }
 
         return false;
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     public function upload_files( $file_fields ) {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- Called from the nonce-verified registration and profile handlers; reads the files uploaded with that request.
         if( ! empty( $file_fields ) ) {
             foreach( $file_fields as $field_name => $file_path ) {
-                if( wpfval( $_FILES, 'data', 'tmp_name', $field_name ) && ! move_uploaded_file(
-                                $_FILES['data']['tmp_name'][ $field_name ],
+                if( wpfval( $_FILES, 'data', 'tmp_name', $field_name ) && ! wpforo_handle_upload(
+                                $_FILES['data']['tmp_name'][ $field_name ] ?? '', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Server-generated temporary upload path.
                                 $file_path
                         ) ) {
                     WPF()->notice->add( 'Sorry, there was an error uploading attached file', 'error' );
                 }
             }
         }
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     public function get_custom_field( $userid, $field_name ) {
@@ -1421,6 +1423,7 @@ class Members {
     }
 
     public function synchronize_user( $userid, $roles_usergroups = [] ) {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- Runs on WordPress user hooks, after core or the registration handler has verified the nonce.
         $groupid = false;
         if( ! $userid || ! ( $user = get_userdata( $userid ) ) ) return false;
         $user->roles = (array) $user->roles;
@@ -1454,7 +1457,7 @@ class Members {
                         'role_synch'
                 ) ) ? intval( $_POST['wpforo_usergroup'] ) : $groupid;
         $insert_timezone = ( isset( $_POST['wpforo_usertimezone'] ) ) ? sanitize_text_field(
-                $_POST['wpforo_usertimezone']
+                wp_unslash( $_POST['wpforo_usertimezone'] )
         ) : '';
         $about           = get_user_meta( $userid, 'description', true );
         $return          = $this->add_profile( [
@@ -1485,6 +1488,7 @@ class Members {
         }
 
         return $return;
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     public function synchronize_users( $limit = null ) {
@@ -1583,6 +1587,7 @@ class Members {
     public function get_members( $args = [], &$items_count = 0 ) {
         $default = [
                 'include'     => [],                                  // array( 2, 10, 25 )
+                // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- 'exclude' is an argument of wpForo's own query builder (IDs to leave out of a custom-table query), not a WP_Query or get_posts() parameter.
                 'exclude'     => [],                                  // array( 2, 10, 25 )
                 'status'      => [ 'active', 'inactive', 'banned' ],  // 'active', 'blocked', 'trashed', 'spamer'
                 'groupid'     => null,                                     // groupid
@@ -2384,6 +2389,7 @@ class Members {
                   AND p.post_type = 'post'
                   AND p.post_status = 'publish'";
 
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery -- The query is assembled above from fixed SQL fragments with placeholders; the values are bound here. get_comments() cannot count comments matched by user ID or e-mail in one query, and the profile shows the current number.
         return (int) $wpdb->get_var( $wpdb->prepare( $sql, $params ) );
     }
 
@@ -2407,10 +2413,10 @@ class Members {
         <?php else: ?>
             <?php if( 1 == count( $userids ) ) : ?>
                 <fieldset>
-                <legend><?php _e( 'What should be done with wpForo content owned by this user?', 'wpforo' ); ?></legend>
+                <legend><?php esc_html_e( 'What should be done with wpForo content owned by this user?', 'wpforo' ); ?></legend>
             <?php else : ?>
                 <fieldset>
-                <legend><?php _e(
+                <legend><?php esc_html_e(
                             'What should be done with wpForo content owned by these users?',
                             'wpforo'
                     ); ?></legend>
@@ -2418,12 +2424,13 @@ class Members {
             <ul style="list-style:none;">
                 <li><label><input type="radio" id="wpforo_delete_option0" name="wpforo_user_delete_option"
                                   value="delete">
-                        <?php _e( 'Delete all wpForo content.', 'wpforo' ); ?></label></li>
+                        <?php esc_html_e( 'Delete all wpForo content.', 'wpforo' ); ?></label></li>
                 <li><input type="radio" id="wpforo_delete_option1" name="wpforo_user_delete_option" value="reassign">
-                    <label for="wpforo_delete_option1"><?php _e( 'Attribute all content to:' ) ?></label>
+                    <label for="wpforo_delete_option1"><?php esc_html_e( 'Attribute all content to:', 'wpforo' ) ?></label>
                     <?php
                     wp_dropdown_users( [
                                                'name'    => 'wpforo_reassign_userid',
+                                               // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- wp_dropdown_users() argument: the accounts being deleted must not be offered as the account to reassign their content to.
                                                'exclude' => $userids,
                                                'show'    => 'display_name_with_login',
                                        ] );
@@ -2531,7 +2538,7 @@ class Members {
         if( ! wpfval( $args, 'name' ) ) $args['name'] = wpforo_phrase( 'Anonymous', false );
         if( ! wpfval( $args, 'email' ) ) $args['email'] = 'anonymous@example.com';
 
-        $args['name']            = strip_tags( (string) $args['name'] );
+        $args['name']            = wp_strip_all_tags( (string) $args['name'] );
         $args['email']           = sanitize_email( $args['email'] );
         $args['user_registered'] = current_time( 'mysql', 1 );
         $args['posts']           = 0;
@@ -3719,7 +3726,7 @@ class Members {
         if( ! wpforo_setting( 'legal', 'cookies' ) ) return;
         if( isset( $args['name'] ) && isset( $args['email'] ) ) {
             $comment_cookie_lifetime = apply_filters( 'comment_cookie_lifetime', 30000000 );
-            $secure                  = ( 'https' === parse_url( home_url(), PHP_URL_SCHEME ) );
+            $secure                  = ( 'https' === wp_parse_url( home_url(), PHP_URL_SCHEME ) );
             setcookie(
                     'comment_author_' . COOKIEHASH,
                     $args['name'],

@@ -42,7 +42,7 @@ class Actions {
 		if( wpfkey( $_POST, 'reset' ) ) {
 			wpforo_delete_option( 'subscriptions' );
 		} else {
-			$subscriptions                                         = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['subscriptions'] ), WPF()->settings->_subscriptions );
+			$subscriptions                                         = wpforo_array_args_cast_and_merge( wp_unslash( $_POST['subscriptions'] ?? [] ), WPF()->settings->_subscriptions ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Admin-only settings array; values are type-cast against the settings schema and sanitised per field where needed before saving.
 			$subscriptions['confirmation_email_subject']           = sanitize_text_field( $subscriptions['confirmation_email_subject'] );
 			$subscriptions['confirmation_email_message']           = wpforo_kses( $subscriptions['confirmation_email_message'], 'email' );
 			$subscriptions['new_topic_notification_email_subject'] = sanitize_text_field( $subscriptions['new_topic_notification_email_subject'] );
@@ -91,21 +91,23 @@ class Actions {
 	 * subscribe_manager form submit action
 	 */
 	public function manager() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_form().
 		$userid = (int) wpfval( $_POST, 'wpforo', 'userid' );
 		wpforo_verify_form( 'wpforo_verify_form_' . $userid );
 
 		WPF()->change_board( (int) wpfval( $_POST, 'wpforo', 'boardid' ) );
 
-		$data = ( ! empty( $_POST['wpforo']['forums'] ) ? array_map( 'sanitize_title', $_POST['wpforo']['forums'] ) : [] );
-		$all  = ( ! empty( $_POST['wpforo']['check_all'] ) ? sanitize_title( $_POST['wpforo']['check_all'] ) : '' );
+		$data = ( ! empty( $_POST['wpforo']['forums'] ) ? array_map( 'sanitize_title', wp_unslash( $_POST['wpforo']['forums'] ) ) : [] );
+		$all  = ( ! empty( $_POST['wpforo']['check_all'] ) ? sanitize_title( wp_unslash( $_POST['wpforo']['check_all'] ) ) : '' );
 
 		WPF()->sbscrb->reset( $data, $all, $userid );
 		wp_safe_redirect( wpforo_get_request_uri() );
 		exit();
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 
 	function topic_auto_subscribe( $item ) {
-		if( ! isset( $_POST['wpforo_topic_subs'] ) || ! $_POST['wpforo_topic_subs'] ) return false;
+		if( empty( $_POST['wpforo_topic_subs'] ) ) return false; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Runs after a topic or post was saved by a nonce-verified handler.
 
 		if( isset( $item['forumid'] ) && $item['forumid'] ) {
 			if( isset( $item['private'] ) && $item['private'] && ! wpforo_is_owner( $item['userid'] ) ) {
@@ -318,6 +320,7 @@ class Actions {
 	############### -- AJAX ACTIONS -- ###############
 
 	public function subscribe() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 		wpforo_verify_nonce( 'wpforo_subscribe_ajax' );
 		$return = 0;
 		$resp   = [ 'notice' => WPF()->notice->get_notices() ];
@@ -381,7 +384,7 @@ class Actions {
 					sprintf( '<strong>%1$s</strong>', sanitize_text_field( $item_title ) ),
 					sprintf( '<br><br><a target="_blank" href="%1$s"> %2$s </a>', esc_url( (string) $confirmlink ), wpforo_phrase( 'Confirm my subscription', false ) ),
 				];
-				$subject     = stripslashes( strip_tags( str_replace( $from_tags, $to_words, (string) $subject ) ) );
+				$subject     = stripslashes( wp_strip_all_tags( str_replace( $from_tags, $to_words, (string) $subject ) ) );
 				$message     = stripslashes( str_replace( $from_tags, $to_words, (string) $message ) );
 				$message     = wpforo_kses( $message, 'email' );
 
@@ -412,13 +415,15 @@ class Actions {
 		} else {
 			wp_send_json_error( $resp );
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 
 	public function unsubscribe() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 		wpforo_verify_nonce( 'wpforo_unsubscribe' );
 		$r = false;
 
-		$boardid = wpfkey( $_POST, 'boardid' ) ? (int) $_POST['boardid'] : WPF()->board->get_current( 'boardid' );
+		$boardid = wpfkey( $_POST, 'boardid' ) ? intval( $_POST['boardid'] ?? 0 ) : WPF()->board->get_current( 'boardid' );
 		WPF()->change_board( $boardid );
 
 		if( $key = sanitize_text_field( wpfval( $_POST, 'key' ) ) ) $r = WPF()->sbscrb->delete( $key );
@@ -429,5 +434,6 @@ class Actions {
 		}else{
 			wp_send_json_error( $data );
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 }

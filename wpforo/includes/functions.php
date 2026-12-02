@@ -544,7 +544,7 @@ function wpforo_verify_nonce( $action = 'wpforo_verify_form', $mode = 'ajax', $q
 		if( ! wpfval( $_SERVER, 'HTTP_REFERER' ) ) {
 			exit( 'Error 2252 | Please contact the forum administrator.' );
 		}
-		if( wpforo_is_url_external( $_SERVER['HTTP_REFERER'] ) ) {
+		if( wpforo_is_url_external( sanitize_text_field( wp_unslash( $_SERVER['HTTP_REFERER'] ?? '' ) ) ) ) {
 			exit( 'Error 2253 | Please contact the forum administrator.' );
 		}
 	}
@@ -755,16 +755,16 @@ function wpforo_dir_size( $directory ) {
 function wpforo_make_hidden_fields_from_url( $url = '', $echo = true ) {
 	if( ! $url ) $url = wpforo_get_request_uri();
 	$return = '';
-	if( $url_query = parse_url( $url, PHP_URL_QUERY ) ) {
+	if( $url_query = wp_parse_url( $url, PHP_URL_QUERY ) ) {
 		parse_str( $url_query, $url_query_arr );
 		if( ! empty( $url_query_arr ) ) {
 			foreach( $url_query_arr as $key => $value ) {
-				$return .= '<input type="hidden" name="' . $key . '" value="' . $value . '">';
+				$return .= '<input type="hidden" name="' . esc_attr( $key ) . '" value="' . esc_attr( $value ) . '">';
 			}
 		}
 	}
 	if( ! $echo ) return $return;
-	echo $return;
+	echo $return; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hidden inputs built above with esc_attr().
 }
 
 /**
@@ -782,7 +782,7 @@ function wpforo_parse_args( $args, $default = [] ) {
 		$defined = $args;
 	} elseif( preg_match( '|^[\d,\s]+$|', (string) $args ) ) {
 		$defined = explode( ',', trim( (string) $args ) );
-	} elseif( is_integer( $args ) || is_float( $args ) ) {
+	} elseif( is_int( $args ) || is_float( $args ) ) {
 		$defined[0] = $args;
 	} elseif( is_serialized( $args ) ) {
 		// SECURITY: refuse to instantiate any class — only scalars and arrays
@@ -831,7 +831,7 @@ if( ! function_exists( 'is_serialized' ) ) {
 
 function wpforo_get_request_uri( $with_port = false, $get_referer_when_ajax = true ) {
 	if( $get_referer_when_ajax && wpforo_is_ajax() ) {
-		if( $referer = wpfval( $_REQUEST, 'referer' ) ) {
+		if( $referer = wpfval( $_REQUEST, 'referer' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 			$referer = preg_replace( '#\#[^/?&]*$#iu', '', (string) $referer );
 
 			return esc_url_raw( $referer );
@@ -878,7 +878,7 @@ function wpforo_phrase( $key, $echo = true, $format = 'first-upper' ) {
 	// For English locale, we can safely cache (no domain/backtrace issues)
 	if ( 'en_US' === $locale && isset( $cache[ $cache_key ] ) ) {
 		if ( $echo ) {
-			echo $cache[ $cache_key ];
+			echo $cache[ $cache_key ]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Phrase text; wpforo_phrase() prints phrases as stored so they may carry markup.
 		}
 		return $cache[ $cache_key ];
 	}
@@ -889,6 +889,7 @@ function wpforo_phrase( $key, $echo = true, $format = 'first-upper' ) {
 
 	if( 'en_US' !== $locale ) {
 		$native      = $phrase;
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_wp_debug_backtrace_summary -- Not debug output: the call stack tells which add-on asked for the phrase, so the matching text domain is used.
 		$backtrace   = wp_debug_backtrace_summary();
 		$mopo_domain = 'wpforo';
 		if( strpos( (string) $backtrace, '\plugins\wpforo-private-messages\\' ) !== false || strpos( (string) $backtrace, '/plugins/wpforo-private-messages/' ) !== false ) $mopo_domain = 'wpforo_pm';
@@ -937,7 +938,7 @@ function wpforo_phrase( $key, $echo = true, $format = 'first-upper' ) {
 		$cache[ $cache_key ] = $phrase;
 	}
 
-	if( $echo ) echo $phrase;
+	if( $echo ) echo $phrase; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Phrase text; wpforo_phrase() prints phrases as stored so they may carry markup.
 
 	return $phrase;
 }
@@ -947,13 +948,14 @@ function wpforo_screen_option() { ?>
         <div id="screen-options-wrap" class="hidden" tabindex="-1" aria-label="Screen Options Tab" style="display: none; ">
             <form id="adv-settings" action="" method="POST">
                 <input type="hidden" name="wpfaction" value="dashboard_options_save">
-                <h5><?php _e( 'Show on screen', 'wpforo' ) ?></h5>
+				<?php wp_nonce_field( 'wpforo-dashboard-options-save', '_wpforo_screen_options_nonce', false ); ?>
+                <h5><?php esc_html_e( 'Show on screen', 'wpforo' ) ?></h5>
 
                 <div class="screen-options">
                     <input type="number" step="1" min="1" max="999" class="screen-per-page" name="wpforo_dashboard_count_per_page" id="edit_post_per_page" maxlength="3"
-                           value="<?php echo wpforo_get_option( 'count_per_page', 10 ) ?>">
-                    <label for="edit_post_per_page"><?php _e( 'Items', 'wpforo' ) ?></label>
-                    <input type="submit" id="screen-options-apply" class="button" value="<?php _e( 'Apply', 'wpforo' ) ?>">
+                           value="<?php echo esc_attr( wpforo_get_option( 'count_per_page', 10 ) ) ?>">
+                    <label for="edit_post_per_page"><?php esc_html_e( 'Items', 'wpforo' ) ?></label>
+                    <input type="submit" id="screen-options-apply" class="button" value="<?php esc_html_e( 'Apply', 'wpforo' ) ?>">
                 </div>
             </form>
         </div>
@@ -962,7 +964,7 @@ function wpforo_screen_option() { ?>
     <div id="screen-meta-links">
         <div id="screen-options-link-wrap" class="hide-if-no-js screen-meta-toggle" style="">
             <a href="#screen-options-wrap" id="show-settings-link" class="show-settings screen-meta-active" aria-controls="screen-options-wrap" aria-expanded="true">
-				<?php _e( 'Screen Options', 'wpforo' ) ?>
+				<?php esc_html_e( 'Screen Options', 'wpforo' ) ?>
             </a>
         </div>
     </div>
@@ -971,16 +973,41 @@ function wpforo_screen_option() { ?>
 }
 
 function wpforo_strip_shortcodes( $text, $only_wpforo_shortcodes = false ) {
-	$text = (string) apply_filters( 'wpforo_strip_shortcodes', (string) $text, $only_wpforo_shortcodes );
+	// The patterns below, and the ones added through the filter, remove "[name]...[/name]" spans and run on finished
+	// HTML. A bracket inside a tag (an attribute value) must not start or end such a span: removing from there cuts the
+	// tag open and turns the following text into attributes. Brackets inside tags are hidden while the patterns run.
+	$hidden = wpforo_hide_brackets_in_tags( (string) $text );
+	$text   = (string) apply_filters( 'wpforo_strip_shortcodes', $hidden['text'], $only_wpforo_shortcodes );
 	$text = preg_replace( '#\[attach[^\[\]]*][^\[\]]*\[/attach]#iu', '', $text );
 	$text = preg_replace( '#\[spoiler[^\[\]]*][^\[\]]*\[/spoiler]#iu', '', $text );
 	$text = preg_replace( '#\[quote[^\[\]]*][^\[\]]*\[/quote]#iu', '', $text );
 	$text = preg_replace( '#\[wpfgiphy[^\[\]]+?]#iu', '', $text );
 	$text = preg_replace( '#\[wpftenor[^\[\]]+?]#iu', '', $text );
 	//	$text = preg_replace('#(?:{\w+})?:[^/.\s]+:#iu',                     '', $text);
+	$text = strtr( (string) $text, $hidden['restore'] );
 	if( ! $only_wpforo_shortcodes ) $text = strip_shortcodes( $text );
 
 	return $text;
+}
+
+/**
+ * Replaces "[" and "]" inside HTML tags and comments with placeholders, so that bracket patterns can match text only.
+ *
+ * @param string $text
+ *
+ * @return array 'text' => the text with placeholders, 'restore' => placeholder => bracket map for strtr()
+ */
+function wpforo_hide_brackets_in_tags( $text ) {
+	$key     = substr( md5( uniqid( '', true ) ), 0, 12 );
+	$restore = [ '{wpf-lb-' . $key . '}' => '[', '{wpf-rb-' . $key . '}' => ']' ];
+	if( strpos( $text, '<' ) === false || strpbrk( $text, '[]' ) === false ) return [ 'text' => $text, 'restore' => $restore ];
+
+	$parts = wp_html_split( $text );
+	foreach( $parts as $i => $part ) {
+		if( isset( $part[0] ) && $part[0] === '<' ) $parts[ $i ] = strtr( $part, array_flip( $restore ) );
+	}
+
+	return [ 'text' => implode( '', $parts ), 'restore' => $restore ];
 }
 
 function wpforo_strip_quotes( $text ) {
@@ -1000,7 +1027,7 @@ function wpforo_text( $text, $length = 0, $echo = true, $strip_tags = true, $str
 
 	if( $strip_quotes ) $text = wpforo_strip_quotes( $text );
 	if( $strip_urls ) $text = wpforo_strip_urls( $text );
-	if( $strip_tags ) $text = strip_tags( (string) $text );
+	if( $strip_tags ) $text = wp_strip_all_tags( (string) $text );
 	if( $strip_shortcodes ) $text = wpforo_strip_shortcodes( $text );
 
 	$text = apply_filters( 'wpforo_text', $text, $length, $echo, $strip_tags, $strip_urls, $strip_shortcodes, $strip_quotes );
@@ -1019,7 +1046,7 @@ function wpforo_text( $text, $length = 0, $echo = true, $strip_tags = true, $str
 		$text = trim( substr( (string) $text, 0, $length ) . ( strlen( (string) $text ) > $length ? '...' : '' ) );
 	}
 
-	if( $echo ) echo $text;
+	if( $echo ) echo $text; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wpforo_text() prints its own result; tag stripping is controlled by its arguments.
 
 	return $text;
 }
@@ -1029,13 +1056,15 @@ function wpforo_admin_options_tabs( $tabs, $current = 'general', $subtab = false
 		$class_attr = $subtab ? 'vert_tab' : '';
 		echo '<h2 class="nav-tab-wrapper ' . esc_attr( $class_attr ) . '">';
 		foreach( $tabs as $tab => $name ) {
-			$class   = ( $tab === $current || ( $subtab && $tab === $sub_current ) ) ? ' nav-tab-active' : '';
-			$sub     = $subtab ? '&subtab=' . esc_attr( $tab ) : '';
-			$class   = esc_attr( $class );
-			$current = esc_attr( $current );
-			$tab     = esc_attr( $tab );
-			$sub     = esc_attr( $sub );
-			echo "<a class='nav-tab $class $class_attr' href='?page=" . (string) wpfval( $_GET, 'page' ) . "&tab=" . ( $subtab ? $current : $tab ) . "$sub'>$name</a>";
+			$class = ( $tab === $current || ( $subtab && $tab === $sub_current ) ) ? ' nav-tab-active' : '';
+			$sub   = $subtab ? '&subtab=' . $tab : '';
+			printf(
+				"<a class='nav-tab %1\$s %2\$s' href='%3\$s'>%4\$s</a>",
+				esc_attr( $class ),
+				esc_attr( $class_attr ),
+				esc_url( '?page=' . (string) wpfval( $_GET, 'page' ) . '&tab=' . ( $subtab ? $current : $tab ) . $sub ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
+				wp_kses_post( $name )
+			);
 		}
 		echo '</h2>';
 	}
@@ -1046,14 +1075,15 @@ function wpforo_admin_tools_tabs( $tabs, $current = 'antispam', $subtab = false,
 		$class_attr = $subtab ? 'vert_tab' : '';
 		echo '<h2 class="nav-tab-wrapper ' . esc_attr( $class_attr ) . '">';
 		foreach( $tabs as $tab => $name ) {
-			$class   = ( $tab == $current || ( $subtab && $tab == $sub_current ) ) ? ' nav-tab-active' : '';
-			$sub     = $subtab ? '&subtab=' . esc_attr( $tab ) : '';
-			$class   = esc_attr( $class );
-			$current = esc_attr( $current );
-			$tab     = esc_attr( $tab );
-			$sub     = esc_attr( $sub );
-			$name    = esc_html( $name );
-			echo "<a class='nav-tab$class $class_attr' href='?page=" . wpforo_prefix_slug( 'tools' ) . "&tab=" . ( $subtab ? $current : $tab ) . "$sub' style='float:left'>$name</a>";
+			$class = ( $tab == $current || ( $subtab && $tab == $sub_current ) ) ? ' nav-tab-active' : '';
+			$sub   = $subtab ? '&subtab=' . $tab : '';
+			printf(
+				"<a class='nav-tab%1\$s %2\$s' href='%3\$s' style='float:left'>%4\$s</a>",
+				esc_attr( $class ),
+				esc_attr( $class_attr ),
+				esc_url( '?page=' . wpforo_prefix_slug( 'tools' ) . '&tab=' . ( $subtab ? $current : $tab ) . $sub ),
+				esc_html( $name )
+			);
 		}
 		echo '</h2>';
 	}
@@ -1106,9 +1136,9 @@ function wpforo_nofollow( $match ) {
 	$ret = $match[0];
 	if( apply_filters( 'wpforo_external_link_nofollow', true ) ) {
 		$dofollow          = wpforo_setting( 'seo', 'dofollow' );
-		$request_uri_parse = parse_url( wpforo_get_request_uri() );
+		$request_uri_parse = wp_parse_url( wpforo_get_request_uri() );
 		$main_host         = preg_replace( '#^.*?([^.]+?\.[^.]+?)$#isu', '$1', (string) $request_uri_parse['host'] );
-		$link_url          = parse_url( $match[1] );
+		$link_url          = wp_parse_url( $match[1] );
 		if( strpos( (string) $match[1], $main_host ) === false && ! ( ! empty( $dofollow ) && ! empty( $link_url['host'] ) && in_array( $link_url['host'], $dofollow ) ) ) {
 			$ret = preg_replace_callback(
 				'#\srel=[\'\"]([^\'\"]*?)[\'\"]#iu',
@@ -1188,7 +1218,7 @@ function wpforo_setcookie( $key, $args = [], $implode = false ) {
 	if( ! isset( $value ) ) $value = '';
 	if( $key ) {
 		$secure                  = is_ssl();
-		$secure_logged_in_cookie = $secure && 'https' === parse_url( get_option( 'home' ), PHP_URL_SCHEME );
+		$secure_logged_in_cookie = $secure && 'https' === wp_parse_url( get_option( 'home' ), PHP_URL_SCHEME );
 		if( COOKIEPATH != SITECOOKIEPATH ) {
 			@setcookie( $key, $value, time() + 7776000, SITECOOKIEPATH, COOKIE_DOMAIN, $secure_logged_in_cookie, true );
 		} else {
@@ -1251,7 +1281,7 @@ function wpfo( $option = '', $echo = true, $esc = 'esc_attr' ) {
 	}
 
 	if( $echo ) {
-		echo $option;
+		echo $option; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Value already escaped above according to the requested escaping function.
 	} else {
 		return $option;
 	}
@@ -1261,7 +1291,7 @@ function wpfo( $option = '', $echo = true, $esc = 'esc_attr' ) {
 function wpfo_check( $option = '', $value = '', $type = 'checked', $echo = true ) {
 	$option = ( isset( $option ) && isset( $value ) && $option == $value ) ? $type : '';
 	if( $echo ) {
-		echo $option;
+		echo $option; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Prints the fixed attribute keyword passed in $type.
 	} else {
 		return $option;
 	}
@@ -1525,7 +1555,7 @@ function wpforo_date( $date, $format = 'ago', $echo = true, $wp_date_format = tr
 	$d = _wpforo_date( $date, $format, $timezone );
 	$d = apply_filters( 'wpforo_date', $d, $date, $format, $timezone );
 
-	if( $echo ) echo $d;
+	if( $echo ) echo esc_html( $d );
 
 	return $d;
 }
@@ -1545,6 +1575,7 @@ if( ! function_exists( 'wpforo_date_raw' ) ) {
 }
 
 function wpforo_write_file( string $new_file, $content ): array {
+	// phpcs:disable WordPress.WP.AlternativeFunctions -- Writes wpForo cache and generated asset files during normal page requests, where WP_Filesystem can be unavailable without FTP credentials; the plain file functions are used on purpose.
 	$return   = [ 'error' => '', 'file' => '' ];
 	$new_file = wpforo_fix_dir_sep( $new_file );
 	$dir      = dirname( $new_file );
@@ -1554,7 +1585,7 @@ function wpforo_write_file( string $new_file, $content ): array {
 		if( is_resource( $ifp ) ) {
 			@fclose( $ifp );
 		}
-		$return = [ 'error' => sprintf( __( 'Could not write file %s' ), $new_file ) ];
+		$return = [ 'error' => sprintf( /* translators: %s: new file */ __( 'Could not write file %s', 'wpforo' ), $new_file ) ];
 	} else {
 		@fwrite( $ifp, $content );
 		fclose( $ifp );
@@ -1568,26 +1599,14 @@ function wpforo_write_file( string $new_file, $content ): array {
 		$return['file'] = $new_file;
 	}
 
+	// phpcs:enable WordPress.WP.AlternativeFunctions
 	return $return;
 }
 
 function wpforo_get_file_content( $file ) {
 	if( is_file( $file ) ) {
-		$fp = @fopen( $file, 'r' );
-		if( ! $fp ) {
-			if( is_resource( $fp ) ) {
-				@fclose( $fp );
-			}
-		} else {
-			$size = @filesize( $file );
-			if( $size > 0 ) {
-				$file_data = fread( $fp, $size );
-				fclose( $fp );
-
-				return $file_data;
-			}
-			@fclose( $fp );
-		}
+		$file_data = @file_get_contents( $file );
+		if( $file_data !== false && $file_data !== '' ) return $file_data;
 	}
 
 	return false;
@@ -1632,10 +1651,11 @@ function _wpforo_remove_directory( $directory ) {
 		if( is_dir( $item ) ) {
 			_wpforo_remove_directory( $item );
 		} else {
-			unlink( $item );
+			wp_delete_file( $item );
 		}
 	}
 
+	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Removes a wpForo folder after its files were deleted with wp_delete_file(); WP_Filesystem can be unavailable here without FTP credentials.
 	return rmdir( $directory );
 }
 
@@ -1734,7 +1754,7 @@ function wpforo_print_number( $n, $echo = false ) {
 	$number = ( $number ) ? $number : number_format( $n );
 
 	if( $echo ) {
-		echo $number;
+		echo esc_html( $number );
 	} else {
 		return $number;
 	}
@@ -1798,6 +1818,15 @@ function wpforo_file_upload_error( $code ): string {
 //More info https://core.trac.wordpress.org/browser/tags/4.5.2/src/wp-includes/kses.php#L624
 function wpforo_kses( $string = '', $key = 'post' ) {
 	if( ! $string || ! $key ) return $string;
+
+	// Several callers pass form data that is still slashed and strip the slashes afterwards. wp_kses() has to see
+	// the real markup: a tag with a slashed attribute quote (href=\"...\") was read loosely before WordPress 7.2,
+	// while 7.2 takes the backslash and the quote as part of the value and saves broken links and images. Such
+	// input is filtered without its slashes and gets them back, so the callers keep working as they are.
+	if( is_string( $string ) && preg_match( '#<[a-z][^<>]*=\s*\\\\+["\']#i', $string ) ) {
+		return wp_slash( wpforo_kses( wp_unslash( $string ), $key ) );
+	}
+
 	if( $key === 'email' ) {
 		if( ! preg_match( '#<p[^<>]*?>#iu', (string) $string ) ) $string = wpautop( $string );
 		$allowed_html = [
@@ -2292,7 +2321,30 @@ function wpforo_kses( $string = '', $key = 'post' ) {
 		$allowed_html = apply_filters( 'wpforo_kses_allowed_html', $allowed_html );
 	}
 
-	return wp_kses( $string, $allowed_html );
+	return wpforo_strip_share_url_attributes( wp_kses( $string, $allowed_html ) );
+}
+
+/**
+ * Removes the data attributes that open the "Share Urls" dialog from user content.
+ *
+ * frontend.js opens that dialog for any element carrying them, so only the "Post link" buttons wpForo renders itself
+ * should have them. The attributes are removed with the HTML tag processor, which works on whole tags and attributes.
+ * On WordPress versions without it (before 6.2) the content is returned unchanged and frontend.js escapes the values.
+ *
+ * @param string $html Content already filtered by wp_kses().
+ *
+ * @return string
+ */
+function wpforo_strip_share_url_attributes( $html ) {
+	if( ! is_string( $html ) || stripos( $html, 'data-copy-wpf-' ) === false || ! class_exists( 'WP_HTML_Tag_Processor' ) ) return $html;
+
+	$processor = new WP_HTML_Tag_Processor( $html );
+	while( $processor->next_tag() ) {
+		$processor->remove_attribute( 'data-copy-wpf-furl' );
+		$processor->remove_attribute( 'data-copy-wpf-shurl' );
+	}
+
+	return $processor->get_updated_html();
 }
 
 function wpforo_deep_merge( $default, $current = [] ) {
@@ -2522,6 +2574,114 @@ function wpforo_fixSerializedArray_R( &$broken ) {
 	return $data;
 }
 
+/**
+ * Moves a file that arrived with the current request to its place, using wp_handle_upload().
+ *
+ * wpForo checks the file before it calls this (type, size, permissions) and decides where the file goes and what it
+ * is called, so the form, type and size tests of WordPress are switched off and the generated name is kept as it is.
+ * Like move_uploaded_file(), it only moves genuine HTTP uploads and replaces an existing file of the same name.
+ *
+ * @param string $tmp_name    The temporary file name from $_FILES
+ * @param string $destination Full path of the file to create
+ *
+ * @return bool
+ */
+function wpforo_handle_upload( $tmp_name, $destination ) {
+	$tmp_name    = (string) $tmp_name;
+	$destination = wpforo_fix_dir_sep( (string) $destination );
+	if( ! $tmp_name || ! $destination ) return false;
+
+	if( ! function_exists( 'wp_handle_upload' ) ) require_once ABSPATH . 'wp-admin/includes/file.php';
+
+	$dir      = dirname( $destination );
+	$filename = wp_basename( $destination );
+	$recorded = wpforo_uploaded_file_info( $tmp_name );
+	$file     = [
+		'name'     => $filename,
+		'type'     => $recorded['type'],
+		'tmp_name' => $tmp_name,
+		'error'    => UPLOAD_ERR_OK,
+		'size'     => $recorded['size'],
+	];
+
+	// Send the file to the folder wpForo chose instead of the year/month folder of the media library
+	$upload_dir = function( $uploads ) use ( $dir ) {
+		$path = wp_normalize_path( $dir );
+		$base = wp_normalize_path( untrailingslashit( (string) $uploads['basedir'] ) );
+		if( 0 === strpos( $path . '/', $base . '/' ) ) {
+			$uploads['subdir'] = substr( $path, strlen( $base ) );
+			$uploads['url']    = $uploads['baseurl'] . $uploads['subdir'];
+		} else {
+			$content            = wp_normalize_path( untrailingslashit( WP_CONTENT_DIR ) );
+			$uploads['subdir']  = '';
+			$uploads['basedir'] = $dir;
+			$uploads['baseurl'] = ( 0 === strpos( $path . '/', $content . '/' ) ) ? content_url( substr( $path, strlen( $content ) ) ) : '';
+			$uploads['url']     = $uploads['baseurl'];
+		}
+		$uploads['path'] = $dir;
+
+		return $uploads;
+	};
+	// Keep the file name wpForo generated; a file with that name is replaced
+	$keep_name = function() use ( $filename ) {
+		return $filename;
+	};
+
+	add_filter( 'upload_dir', $upload_dir, PHP_INT_MAX );
+	add_filter( 'wp_unique_filename', $keep_name, PHP_INT_MAX );
+	try {
+		$result = wp_handle_upload(
+			$file,
+			[
+				'test_form'                => false,
+				'test_type'                => false,
+				'test_size'                => false,
+				'unique_filename_callback' => $keep_name,
+			]
+		);
+	} finally {
+		// the two filters must not outlive this upload, even when a hooked callback throws
+		remove_filter( 'wp_unique_filename', $keep_name, PHP_INT_MAX );
+		remove_filter( 'upload_dir', $upload_dir, PHP_INT_MAX );
+	}
+
+	return is_array( $result ) && empty( $result['error'] ) && file_exists( $destination );
+}
+
+/**
+ * The size and type PHP recorded in $_FILES for a temporary upload.
+ * The temporary file itself is not touched: it can be outside open_basedir. File fields can be nested, as in data[field].
+ *
+ * @param string $tmp_name The temporary file name from $_FILES
+ *
+ * @return array [ 'size' => int, 'type' => string ]
+ */
+function wpforo_uploaded_file_info( $tmp_name ) {
+	$tmp_name = (string) $tmp_name;
+	$find     = function( $tmp, $size, $type ) use ( &$find, $tmp_name ) {
+		if( ! is_array( $tmp ) ) {
+			if( '' === $tmp_name || (string) $tmp !== $tmp_name ) return null;
+
+			return [ 'size' => is_scalar( $size ) ? (int) $size : 0, 'type' => is_scalar( $type ) ? sanitize_mime_type( (string) $type ) : '' ];
+		}
+		foreach( $tmp as $key => $value ) {
+			$found = $find( $value, is_array( $size ) ? ( $size[ $key ] ?? 0 ) : 0, is_array( $type ) ? ( $type[ $key ] ?? '' ) : '' );
+			if( $found ) return $found;
+		}
+
+		return null;
+	};
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only reads what PHP recorded for one upload; the form handlers that move the file verify the nonce.
+	foreach( $_FILES as $field ) {
+		if( ! is_array( $field ) ) continue;
+		$found = $find( $field['tmp_name'] ?? '', $field['size'] ?? 0, $field['type'] ?? '' );
+		if( $found ) return $found;
+	}
+
+	return [ 'size' => 0, 'type' => '' ];
+}
+
 function wpforo_insert_to_media_library( $attach_path, $title = '' ) {
 	if( wpforo_setting( 'posting', 'attachs_to_medialib' ) ) {
 		if( ! $attach_path ) return 0;
@@ -2563,7 +2723,7 @@ function wpforo_clean_cache( $template = 'all', $id = 0, $item = [] ) {
 	if( is_null( WPF()->board ) ) return;
 	do_action( 'wpforo_clean_cache_start', $id, $template );
 
-	if( ! $pageid = WPF()->board->get_current( 'pageid' ) ) $pageid = wpforo_wp_url_to_postid( $_SERVER['REQUEST_URI'] );
+	if( ! $pageid = WPF()->board->get_current( 'pageid' ) ) $pageid = wpforo_wp_url_to_postid( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ) );
 	if( $pageid ) clean_post_cache( $pageid );
 
 	do_action( 'wpforo_clean_cache', $id, $template );
@@ -2605,7 +2765,7 @@ function wpforo_is_users_same( $user1, $user2 = null ) {
 }
 
 function wpforo_dashboard_is_owner() {
-	return ( preg_match( '#/profile\.php$#iu', $_SERVER['REQUEST_URI'] ) || ( preg_match( '#/user-edit\.php#iu', $_SERVER['REQUEST_URI'] ) && (int) wpfval( $_GET, 'user_id' ) === WPF(
+	return ( preg_match( '#/profile\.php$#iu', sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ) ) || ( preg_match( '#/user-edit\.php#iu', sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ) ) && (int) wpfval( $_GET, 'user_id' ) === WPF( // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 			)->current_userid ) );
 }
 
@@ -2620,7 +2780,7 @@ function wpforo_user_dname( $user, $echo = false ) {
 	$user_nicename = trim( (string) wpfval( $user, 'user_nicename' ) );
 	$dname         = esc_html( $display_name ) ?: ( esc_html( urldecode( $user_nicename ) ) ?: wpforo_phrase( 'Anonymous', false ) );
 	$dname         = apply_filters( 'wpforo_user_display_name', $dname, $user );
-	if( $echo ) echo $dname;
+	if( $echo ) echo $dname; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Display name escaped above; the filter may add markup.
 
 	return $dname;
 }
@@ -2855,7 +3015,7 @@ function wpforo_add_guest_ownership( $postid ) {
 	$cookie_value = base64_encode( $data ) . '.' . $signature;
 
 	$expire = time() + ( 30 * DAY_IN_SECONDS );
-	$secure = is_ssl() && 'https' === parse_url( get_option( 'home' ), PHP_URL_SCHEME );
+	$secure = is_ssl() && 'https' === wp_parse_url( get_option( 'home' ), PHP_URL_SCHEME );
 	$path   = ( COOKIEPATH != SITECOOKIEPATH ) ? SITECOOKIEPATH : COOKIEPATH;
 
 	// Suppressed: output may already have started on some themes/hooks, and a
@@ -2873,7 +3033,7 @@ function wpforo_add_guest_ownership( $postid ) {
  * @return array List of post IDs
  */
 function wpforo_get_guest_owned_posts() {
-	$cookie = isset( $_COOKIE['wpforo_guest_ownership'] ) ? $_COOKIE['wpforo_guest_ownership'] : '';
+	$cookie = isset( $_COOKIE['wpforo_guest_ownership'] ) ? wp_unslash( $_COOKIE['wpforo_guest_ownership'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Opaque signed token; verified against its signature below.
 
 	// The cookie is fully attacker-controlled: it can arrive as an array
 	// (wpforo_guest_ownership[]=x), which would fatal on strpos() in PHP 8.
@@ -2990,9 +3150,9 @@ function wpforo_decode( $data ) {
 /**
  * Build a REGEXP literal for searching inside a wp_json_encode() stored column.
  *
- * The haystack (profiles.fields, postmeta.metavalue) is written with wp_json_encode(),
- * which escapes forward slashes ("S/4HANA" is stored as S\/4HANA) and non-ASCII
- * characters (Ľ), so the needle must be encoded the same way or it can never match.
+ * The haystack (profiles.fields, postmeta.metavalue) is stored as JSON, so the needle
+ * must be JSON-encoded too. Forward slashes ("S/4HANA" vs S\/4HANA) and non-ASCII
+ * characters ("á" vs á) can be stored escaped or raw, so both forms are matched.
  * Callers must still wrap the result in esc_sql() before putting it in a query.
  *
  * @param string $value Raw needle.
@@ -3005,13 +3165,36 @@ function wpforo_json_regexp_needle( $value ): string {
 	// esc_sql() cannot reliably escape invalid UTF-8 on a utf8mb4 connection and
 	// wp_json_encode() returns false for it, so strip it before encoding.
 	$clean = wp_check_invalid_utf8( $value, true );
-	$json  = ( ! is_string( $clean ) || $clean === '' ) ? false : wp_json_encode( $clean );
+	$json  = ( ! is_string( $clean ) || $clean === '' ) ? false : wp_json_encode(
+		$clean,
+		JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+	);
 
 	// Never return an empty needle for a non-empty search term: in a substring
 	// pattern that would match every row. \u0000 cannot occur in stored field data.
-	if( ! is_string( $json ) || strlen( $json ) < 2 ) return ( $value === '' ) ? '' : preg_quote( '\u0000' );
+	$nomatch = preg_quote( '\u0000' );
+	if( ! is_string( $json ) || strlen( $json ) < 2 ) return ( $value === '' ) ? '' : $nomatch;
 
-	return preg_quote( substr( $json, 1, -1 ) );
+	$chars = preg_split( '//u', substr( $json, 1, -1 ), -1, PREG_SPLIT_NO_EMPTY );
+	if( ! $chars ) return $nomatch;
+
+	// The haystack is not written consistently: current writers store non-ASCII
+	// characters raw (JSON_UNESCAPED_UNICODE) while older rows hold them as \uXXXX,
+	// and "/" is stored either as \/ or as a bare / depending on the writer.
+	// Match every stored form.
+	$needle = '';
+	foreach( $chars as $char ) {
+		if( $char === '/' ) {
+			$needle .= '\\\\?/';
+		} elseif( strlen( $char ) > 1 ) {
+			$escaped = substr( (string) json_encode( $char ), 1, -1 );
+			$needle  .= '(' . $char . '|' . preg_quote( $escaped ) . ')';
+		} else {
+			$needle .= preg_quote( $char );
+		}
+	}
+
+	return $needle;
 }
 
 function wpforo_trim( $data ) {
@@ -3207,10 +3390,9 @@ function wpforo_user_is( $userid, $role ) {
 }
 
 function wpforo_random_colors() {
-	mt_srand( (int) ( microtime( true ) * 1000000 ) );
 	$color = '';
 	while( strlen( (string) $color ) < 6 ) {
-		$color .= sprintf( "%02X", mt_rand( 0, 255 ) );
+		$color .= sprintf( "%02X", wp_rand( 0, 255 ) );
 	}
 
 	return '#' . $color;
@@ -3311,8 +3493,8 @@ function wpforo_fix_url( string $url ): string {
 }
 
 function wpforo_is_domains_equal( $url1, $url2 ) {
-	$domain1 = strtolower( str_replace( 'www.', '', parse_url( $url1, PHP_URL_HOST ) ) );
-	$domain2 = strtolower( str_replace( 'www.', '', parse_url( $url2, PHP_URL_HOST ) ) );
+	$domain1 = strtolower( str_replace( 'www.', '', wp_parse_url( $url1, PHP_URL_HOST ) ) );
+	$domain2 = strtolower( str_replace( 'www.', '', wp_parse_url( $url2, PHP_URL_HOST ) ) );
 
 	return $domain1 === $domain2;
 }
@@ -3389,7 +3571,9 @@ function wpforo_db_data_format( $var ) {
  * @param int $seconds execution time in seconds , by default 0 (unlimited)
  */
 function wpforo_set_max_execution_time( $seconds = 0 ) {
+	// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- Raised only for long maintenance jobs an administrator starts (rebuilding statistics, clearing caches, database updates).
 	if( function_exists( 'set_time_limit' ) ) @set_time_limit( $seconds );
+	// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- Same limit for hosts where set_time_limit() is disabled; applies to the current request only.
 	if( function_exists( 'ini_set' ) ) @ini_set( 'max_execution_time', $seconds );
 }
 
@@ -3448,8 +3632,8 @@ function wpforo_get_callbacks_for_action( $hook = '' ) {
 function _wpforo_wp_url_to_postid( $url ) {
 	if( strpos( (string) $url, admin_url() ) !== false ) return 0;
 
-	$url_host      = str_replace( 'www.', '', (string) parse_url( $url, PHP_URL_HOST ) );
-	$home_url_host = str_replace( 'www.', '', (string) parse_url( home_url(), PHP_URL_HOST ) );
+	$url_host      = str_replace( 'www.', '', (string) wp_parse_url( $url, PHP_URL_HOST ) );
+	$home_url_host = str_replace( 'www.', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
 
 	// Bail early if the URL does not belong to this site.
 	if( $url_host && $url_host !== $home_url_host ) return 0;
@@ -3470,7 +3654,7 @@ function _wpforo_wp_url_to_postid( $url ) {
 		$url       = $url_split[0];
 
 		// Set the correct URL scheme.
-		$scheme = parse_url( home_url(), PHP_URL_SCHEME );
+		$scheme = wp_parse_url( home_url(), PHP_URL_SCHEME );
 		$url    = set_url_scheme( $url, $scheme );
 
 		// Add 'www.' if it is absent and should be there.
@@ -3504,7 +3688,7 @@ function _wpforo_wp_url_to_postid( $url ) {
 			$url = str_replace( home_url(), '', $url );
 		} else {
 			// Chop off /path/to/blog.
-			$home_path = parse_url( home_url( '/' ) );
+			$home_path = wp_parse_url( home_url( '/' ) );
 			$home_path = isset( $home_path['path'] ) ? $home_path['path'] : '';
 			$url       = preg_replace( sprintf( '#^%s#', preg_quote( $home_path ) ), '', trailingslashit( (string) $url ) );
 		}
@@ -3720,7 +3904,7 @@ function wpforo_clean_folder( $directory ) {
 	foreach( $glob as $item ) {
 		if( strpos( (string) $item, 'index.html' ) !== false || strpos( (string) $item, '.htaccess' ) !== false ) continue;
 		if( ! is_dir( $item ) && file_exists( $item ) ) {
-			@unlink( $item );
+			wp_delete_file( $item );
 		}
 	}
 }
@@ -3766,7 +3950,7 @@ function wpforo_get_ajax_url() {
 }
 
 function wpforo_get_query_var_lang() {
-	if( ! $lang = wpfval( $_GET, 'lang' ) ) $lang = get_query_var( 'lang' );
+	if( ! $lang = wpfval( $_GET, 'lang' ) ) $lang = get_query_var( 'lang' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 
 	return $lang;
 }
@@ -3784,7 +3968,7 @@ function is_wpforo_multiboard() {
 }
 
 function wpforo_get_redirect_to() {
-	if( ! ( ( $redirect_to = urldecode( (string) wpfval( $_GET, 'redirect_to' ) ) ) && wpforo_is_url_internal( $redirect_to ) ) ) {
+	if( ! ( ( $redirect_to = urldecode( (string) wpfval( $_GET, 'redirect_to' ) ) ) && wpforo_is_url_internal( $redirect_to ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 		$redirect_to = preg_replace( '#/?\?.*$#isu', '', wpforo_get_request_uri() );
 	}
 
@@ -3858,7 +4042,7 @@ function wpforo_members_url(): string {
 
 function wpforo_redirect_to() {
 	$redirect_url = wpforo_home_url();
-	if( ( $redirect_to = urldecode( (string) wpfval( $_GET, 'redirect_to' ) ) ) && wpforo_is_url_internal( $redirect_to ) && ( ! WPF()->current_userid || ( strpos(
+	if( ( $redirect_to = urldecode( (string) wpfval( $_GET, 'redirect_to' ) ) ) && wpforo_is_url_internal( $redirect_to ) && ( ! WPF()->current_userid || ( strpos( // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 		                                                                                                                                                        $redirect_to,
 		                                                                                                                                                        wpforo_settings_get_slug( 'login' )
 	                                                                                                                                                        ) === false && strpos(
@@ -4029,7 +4213,7 @@ function wpforo_get_site_default_locale() {
 
 function wpforo_sanitize( $action, $variable_name, $filter, $default = '' ) {
 	if( $filter === "FILTER_SANITIZE_STRING" ) {
-		$glob = INPUT_POST === $action ? $_POST : $_GET;
+		$glob = INPUT_POST === $action ? $_POST : $_GET; // phpcs:ignore WordPress.Security.NonceVerification -- Generic accessor that returns a sanitised request value; callers verify the nonce.
 		if( wpfkey( $glob, $variable_name ) ) {
 			return sanitize_text_field( $glob[ $variable_name ] );
 		} else {
@@ -4042,7 +4226,7 @@ function wpforo_sanitize( $action, $variable_name, $filter, $default = '' ) {
 }
 
 function wpforo_length( $str, $filtered = true ) {
-	$str = $filtered ? strip_tags( trim( (string) $str ) ) : $str;
+	$str = $filtered ? wp_strip_all_tags( trim( (string) $str ) ) : $str;
 	if( function_exists( 'mb_substr' ) ) {
 		$length = mb_strlen( (string) $str, get_option( 'blog_charset' ) );
 	} else {
@@ -4218,6 +4402,52 @@ function wpforo_generate_scheme_author_object( $user_id ) {
 }
 
 /**
+ * wp_timezone_string() with a fallback for WordPress versions before 5.3.
+ *
+ * @return string PHP timezone name or a ±HH:MM offset
+ */
+function wpforo_timezone_string() {
+	if( function_exists( 'wp_timezone_string' ) ) return wp_timezone_string();
+
+	$timezone_string = get_option( 'timezone_string' );
+	if( $timezone_string ) return $timezone_string;
+
+	$offset  = (float) get_option( 'gmt_offset' );
+	$hours   = (int) $offset;
+	$minutes = ( $offset - $hours );
+
+	return sprintf( '%s%02d:%02d', ( $offset < 0 ? '-' : '+' ), abs( $hours ), abs( $minutes * 60 ) );
+}
+
+/**
+ * wp_date() with a fallback for WordPress versions before 5.3.
+ *
+ * @param string   $format    PHP date format
+ * @param int|null $timestamp Unix timestamp, defaults to the current time
+ *
+ * @return string|false
+ */
+function wpforo_wp_date( $format, $timestamp = null ) {
+	if( function_exists( 'wp_date' ) ) return wp_date( $format, $timestamp );
+	if( null === $timestamp ) $timestamp = time();
+
+	return date_i18n( $format, (int) $timestamp + (int) ( (float) get_option( 'gmt_offset' ) * HOUR_IN_SECONDS ) );
+}
+
+/**
+ * sanitize_locale_name() with a fallback for WordPress versions before 6.2.1.
+ *
+ * @param string $locale_name
+ *
+ * @return string
+ */
+function wpforo_sanitize_locale_name( $locale_name ) {
+	if( function_exists( 'sanitize_locale_name' ) ) return sanitize_locale_name( $locale_name );
+
+	return preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $locale_name );
+}
+
+/**
  * Get wpForo home URL for a specific language/locale
  *
  * @param string $language Language code (e.g., 'de_DE', 'en_US', 'fr_FR')
@@ -4226,7 +4456,7 @@ function wpforo_generate_scheme_author_object( $user_id ) {
 function wpforo_get_home_url_for_language( $language ) {
     $sql = WPF()->db->prepare(
         "SELECT * FROM " . WPF()->tables->boards . " WHERE status = 1 AND locale = %s LIMIT 1",
-        sanitize_locale_name($language)
+        wpforo_sanitize_locale_name( $language )
     );
     $board = (array) WPF()->db->get_row( $sql, ARRAY_A );
 	if( $board ) $board = WPF()->board->decode( $board );
@@ -4242,12 +4472,12 @@ function wpforo_get_current_language_url( $url = '' ) {
     if( function_exists( 'pll_current_language' ) && $language = pll_current_language( 'locale' ) ) {
         $sql = WPF()->db->prepare(
             "SELECT * FROM " . WPF()->tables->boards . " WHERE status = 1 AND locale = %s LIMIT 1",
-            sanitize_locale_name($language)
+            wpforo_sanitize_locale_name( $language )
         );
         $board = (array) WPF()->db->get_row( $sql, ARRAY_A );
         if( $boardid = wpfval($board, 'boardid') ){
-            $url = ( $url ) ? $url : $_SERVER['REQUEST_URI'];
-            $url = add_query_arg( 'boardid', intval( $boardid ), $_SERVER['REQUEST_URI'] );
+            $url = ( $url ) ? $url : esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) );
+            $url = add_query_arg( 'boardid', intval( $boardid ), esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ) );
         }
     }
     return $url;

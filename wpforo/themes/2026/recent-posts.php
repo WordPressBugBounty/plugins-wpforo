@@ -1,3 +1,4 @@
+<?php if ( ! defined( 'ABSPATH' ) ) exit; ?>
 <div class="wpforo-recent-content wpfr-posts">
 	<?php if( ! empty( WPF()->current_object['posts'] ) ): ?>
         <table style="width: 100%; border: 0; border-spacing: 0; border-collapse: collapse;">
@@ -11,7 +12,7 @@
                 <tr class="wpf-ttr <?php wpforo_unread( $post['topicid'], 'post', true, $post['postid'] ); ?>">
                     <td class="wpf-spost-avatar">
 						<?php if( WPF()->usergroup->can( 'va' ) && wpforo_setting( 'profiles', 'avatars' ) ): ?>
-							<?php echo wpforo_user_avatar( $member, 40 ) ?>
+							<?php echo wpforo_user_avatar( $member, 40 ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Avatar <img> markup returned by WPF()->member->get_avatar(). ?>
 						<?php endif; ?>
                     </td>
                     <td class="wpf-spost-title">
@@ -22,7 +23,7 @@
                             <span class="wpf-spost-forum-label"><?php wpforo_phrase( 'Forum' ) ?></span>
 							<?php $forum_icon = ( isset( $forum['icon'] ) && $forum['icon'] ) ? $forum['icon'] : 'fas fa-comments'; ?>
                             <i class="<?php echo esc_attr( $forum_icon ) ?>" style="color: <?php echo esc_attr( $forum['color'] ) ?>"></i>
-                            <a href="<?php echo $forum['url'] ?>"><?php echo esc_html( $forum['title'] ); ?></a>
+                            <a href="<?php echo esc_url( $forum['url'] ) ?>"><?php echo esc_html( $forum['title'] ); ?></a>
                         </div>
                     </td>
                 </tr>
@@ -32,7 +33,7 @@
                     <td colspan="2" class="wpf-stext">
 						<?php
 						$body = wpforo_content_filter( $post['body'], $post );
-						$body = preg_replace( '#\[attach][^\[\]]*\[/attach]#i', '', strip_tags( $body ) );
+						$body = preg_replace( '#\[attach][^\[\]]*\[/attach]#i', '', wp_strip_all_tags( $body ) );
 						wpforo_text( $body, 200 );
 						?>
                     </td>

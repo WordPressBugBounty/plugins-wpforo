@@ -14,7 +14,7 @@ $user = wpforo_get_current_object_user();
 			<?php $avatar_image_html = wpforo_user_avatar( $user, 150, '', true );
 			$avatar_image_url        = wpforo_avatar_url( $avatar_image_html );
 			$bg                      = ( $avatar_image_url ) ? "background-image:url('" . esc_url( (string) $avatar_image_url ) . "');" : ''; ?>
-            <div class="wpforo-profile-head-bg" style="<?php echo $bg ?>">
+            <div class="wpforo-profile-head-bg" style="<?php echo esc_attr( $bg ) ?>">
                 <div class="wpfx"></div>
             </div>
             <div id="m_" class="wpforo-profile-head">
@@ -24,7 +24,7 @@ $user = wpforo_get_current_object_user();
                         <div class="h-picture">
 							<?php if( WPF()->usergroup->can( 'va' ) && wpforo_setting( 'profiles', 'avatars' ) ): ?>
                                 <div class="wpf-profile-img-wrap">
-									<?php echo $avatar_image_html; ?>
+									<?php echo $avatar_image_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup returned by a wpForo template helper. ?>
                                 </div>
 							<?php endif; ?>
                             <div class="wpf-profile-data-wrap">
@@ -33,7 +33,7 @@ $user = wpforo_get_current_object_user();
 									<?php wpforo_user_dname( $user, true ) ?>
                                     <div class="profile-stat-data-item"><?php wpforo_phrase( 'Group' ) ?>: <?php wpforo_phrase( $user['group_name'] ) ?></div>
 									<?php if( ! empty( $secondary_group_names ) ): ?>
-                                        <div class="profile-stat-data-item"><?php wpforo_phrase( 'Secondary Groups' ) ?>: <?php echo implode( ', ', $secondary_group_names ); ?></div>
+                                        <div class="profile-stat-data-item"><?php wpforo_phrase( 'Secondary Groups' ) ?>: <?php echo esc_html( implode( ', ', $secondary_group_names ) ); ?></div>
 									<?php endif; ?>
 	                                <?php if( WPF()->current_object['user_is_same_current_user'] || WPF()->usergroup->can( 'vmrd' ) ) : ?>
                                         <div class="profile-stat-data-item"><?php wpforo_phrase( 'Joined' ) ?>: <?php wpforo_date( $user['user_registered'], 'date' ) ?></div>
@@ -54,18 +54,18 @@ $user = wpforo_get_current_object_user();
 												<?php $levels = WPF()->member->levels(); ?>
 												<?php for( $a = 1; $a <= $user['rating']['level']; $a ++ ): ?>
                                                     <div class="rating-bar-cell" style="background-color:<?php echo esc_attr( $user['rating']['color'] ); ?>;">
-                                                        <i class="<?php echo WPF()->member->rating( $a, 'icon' ) ?>"></i>
+                                                        <i class="<?php echo esc_attr( WPF()->member->rating( $a, 'icon' ) ) ?>"></i>
                                                     </div>
 												<?php endfor; ?>
 												<?php for( $i = ( $user['rating']['level'] + 1 ); $i <= ( count( $levels ) - 1 ); $i ++ ): ?>
                                                     <div class="wpfbg-7 rating-bar-cell">
-                                                        <i class="<?php echo WPF()->member->rating( $i, 'icon' ) ?>"></i>
+                                                        <i class="<?php echo esc_attr( WPF()->member->rating( $i, 'icon' ) ) ?>"></i>
                                                     </div>
 												<?php endfor; ?>
                                             </div>
                                         </div>
                                         <div class="wpf-profile-badge" title="<?php wpforo_phrase( 'Rating Badge' ) ?>" style="background-color:<?php echo esc_attr( $user['rating']['color'] ); ?>;">
-											<?php echo WPF()->member->rating_badge( $user['rating']['level'] ); ?>
+											<?php echo WPF()->member->rating_badge( $user['rating']['level'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called wpForo method. ?>
                                         </div>
 									<?php endif; ?>
 									<?php do_action( 'wpforo_after_member_badge', $user ); ?>

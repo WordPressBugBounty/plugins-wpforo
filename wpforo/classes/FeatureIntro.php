@@ -239,15 +239,15 @@ class FeatureIntro {
 					<div class="wpf-fi-actions-left">
 						<label class="wpf-fi-opt-out">
 							<input type="checkbox" id="wpf-fi-opt-out" />
-							<?php _e( "Don't show introductions for new features", 'wpforo' ); ?>
+							<?php esc_html_e( "Don't show introductions for new features", 'wpforo' ); ?>
 						</label>
 					</div>
 					<div class="wpf-fi-actions-right">
 						<button type="button" class="wpf-fi-btn wpf-fi-btn-secondary wpf-fi-dismiss">
-							<?php _e( 'Maybe Later', 'wpforo' ); ?>
+							<?php esc_html_e( 'Maybe Later', 'wpforo' ); ?>
 						</button>
 						<a href="<?php echo esc_url( admin_url( 'admin.php?page=wpforo-ai' ) ); ?>" class="wpf-fi-btn wpf-fi-btn-primary wpf-fi-connect">
-							<?php _e( 'Activate AI Features', 'wpforo' ); ?> &rarr;
+							<?php esc_html_e( 'Activate AI Features', 'wpforo' ); ?> &rarr;
 						</a>
 					</div>
 				</div>
@@ -275,7 +275,7 @@ class FeatureIntro {
 			wp_send_json_error( 'Unauthorized', 403 );
 		}
 
-		$version = isset( $_POST['version'] ) ? sanitize_text_field( $_POST['version'] ) : self::CURRENT_INTRO;
+		$version = isset( $_POST['version'] ) ? sanitize_text_field( wp_unslash( $_POST['version'] ) ) : self::CURRENT_INTRO;
 		$opt_out = isset( $_POST['opt_out'] ) && $_POST['opt_out'] === '1';
 
 		// Mark this version as dismissed

@@ -36,7 +36,7 @@ class Actions {
 	
 	public function ajax_post_preview() {
 		wpforo_verify_nonce( 'wpforo_post_preview' );
-		$revision = WPF()->revision->parse_revision( $_POST );
+		$revision = WPF()->revision->parse_revision( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 		ob_start();
 		WPF()->revision->Template->show_preview( $revision );
 		$html = trim( (string) ob_get_clean() );
@@ -48,6 +48,7 @@ class Actions {
 	}
 	
 	public function ajax_save_revision() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 		wpforo_verify_nonce( 'wpforo_save_revision' );
 		$args = [
 			'textareaid' => (string) wpfval( $_POST, 'textareaid' ),
@@ -93,13 +94,14 @@ class Actions {
 		} else {
 			wp_send_json_error( $response );
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 	
 	public function ajax_get_revisions_history() {
 		wpforo_verify_nonce( 'wpforo_get_revisions_history' );
 		$args = [
 			//			'textareaids_include' => (string) wpfval( $_POST, 'textareaid' ),
-			'postids_include' => wpforo_bigintval( wpfval( $_POST, 'postid' ) ),
+			'postids_include' => wpforo_bigintval( wpfval( $_POST, 'postid' ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 			'userids_include' => WPF()->current_userid,
 			'emails_include'  => WPF()->current_user_email,
 			'urls_include'    => WPF()->revision->get_current_url_query_vars_str(),
@@ -124,7 +126,7 @@ class Actions {
 	
 	public function ajax_get_revision() {
 		wpforo_verify_nonce( 'wpforo_get_revision' );
-		if( $revisionid = wpforo_bigintval( wpfval( $_POST, 'revisionid' ) ) ) {
+		if( $revisionid = wpforo_bigintval( wpfval( $_POST, 'revisionid' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 			if( $revision = WPF()->revision->get_revision(
 				[
 					'include'         => $revisionid,
@@ -139,6 +141,7 @@ class Actions {
 	}
 	
 	public function ajax_delete_revision() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 		wpforo_verify_nonce( 'wpforo_delete_revision' );
 		if( $revisionid = wpforo_bigintval( wpfval( $_POST, 'revisionid' ) ) ) {
 			if( WPF()->revision->delete( [ 'revisionid' => $revisionid, 'userid' => WPF()->current_userid, 'email' => WPF()->current_user_email ] ) ) {
@@ -154,6 +157,7 @@ class Actions {
 			}
 		}
 		wp_send_json_error();
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 	
 	public function after_submit() {

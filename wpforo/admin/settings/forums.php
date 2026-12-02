@@ -5,7 +5,7 @@
 <?php WPF()->settings->header( 'forums' ); ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-screenoptions"></span> <?php _e( 'Extended Forum Layout', 'wpforo' ) ?>
+        <span class="dashicons dashicons-screenoptions"></span> <?php esc_html_e( 'Extended Forum Layout', 'wpforo' ) ?>
     </div>
 
 <?php
@@ -15,13 +15,13 @@ WPF()->settings->form_field( 'forums', 'layout_extended_intro_topics_length' );
 ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-screenoptions"></span> <?php _e( 'Simplified Forum Layout', 'wpforo' ) ?>
+        <span class="dashicons dashicons-screenoptions"></span> <?php esc_html_e( 'Simplified Forum Layout', 'wpforo' ) ?>
     </div>
 <?php
 WPF()->settings->form_field( 'forums', 'layout_simplified_add_topic_button' );
 ?>
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-screenoptions"></span> <?php _e( 'Q&A Forum Layout', 'wpforo' ) ?>
+        <span class="dashicons dashicons-screenoptions"></span> <?php esc_html_e( 'Q&A Forum Layout', 'wpforo' ) ?>
     </div>
 
 <?php
@@ -32,7 +32,7 @@ WPF()->settings->form_field( 'forums', 'layout_qa_add_topic_button' );
 ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-screenoptions"></span> <?php _e( 'Threaded Forum Layout', 'wpforo' ) ?>
+        <span class="dashicons dashicons-screenoptions"></span> <?php esc_html_e( 'Threaded Forum Layout', 'wpforo' ) ?>
     </div>
 <?php
 WPF()->settings->form_field( 'forums', 'layout_threaded_intro_topics_toggle' );

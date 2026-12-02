@@ -85,24 +85,24 @@ class RecentPosts extends WP_Widget {
                     if( ! WPF()->post->view_access( $post ) ) continue;
                     $current = $post['topicid'] == wpfval( WPF()->current_object, 'topicid' );
                     if( ! $current ) {
-                        $class = 'class="' . ( $instance['display_only_unread'] ? 'wpf-unread-post' : wpforo_unread( $post['topicid'], 'post', false, $post['postid'] ) ) . '"';
+                        $class = 'class="' . esc_attr( $instance['display_only_unread'] ? 'wpf-unread-post' : wpforo_unread( $post['topicid'], 'post', false, $post['postid'] ) ) . '"';
                     }
                     $member = wpforo_member( $post );
                     ?>
-                    <li <?php echo $class; ?>>
+                    <li <?php echo $class; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Class attribute built above with esc_attr(). ?>>
                         <div class="wpforo-list-item ">
                             <?php if( $print_avatar ): ?>
                                 <div class="wpforo-list-item-left">
-                                    <?php echo wpforo_user_avatar( $member ); ?>
+                                    <?php echo wpforo_user_avatar( $member ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Avatar <img> markup returned by WPF()->member->get_avatar(). ?>
                                 </div>
                             <?php endif; ?>
                             <div class="wpforo-list-item-right" <?php if( ! $print_avatar ): ?> style="width: 100%"<?php endif; ?>>
                                 <p class="posttitle">
                                     <a href="<?php echo esc_url( (string) $post['url'] ) ?>"><?php
                                         if( $t = esc_html( trim( (string) $post['title'] ) ) ) {
-                                            echo $t;
+                                            echo esc_html( $t );
                                         } else {
-                                            echo wpforo_phrase( 'RE', false, 'default' ) . ': ' . esc_html( trim( (string) wpforo_topic( $post['topicid'], 'title' ) ) );
+                                            echo esc_html( wpforo_phrase( 'RE', false, 'default' ) ) . ': ' . esc_html( trim( (string) wpforo_topic( $post['topicid'], 'title' ) ) );
                                         } ?>
                                     </a>
                                     <?php if( ! $current && $instance['display_new_indicator'] ) wpforo_unread_button( $post['topicid'], '', true, $post['postid'] ) ?>
@@ -118,7 +118,7 @@ class RecentPosts extends WP_Widget {
                 }
             } else {
                 $error_message = ( $instance['display_only_unread'] ) ? 'No new posts found' : 'No posts found';
-                echo '<li class="wpf-no-post-found">' . wpforo_phrase( $error_message, false ) . '</li>';
+                echo '<li class="wpf-no-post-found">' . esc_html( wpforo_phrase( $error_message, false ) ) . '</li>';
             }
         } else {
             if( $instance['display_only_unread'] && $is_user_logged_in ) {
@@ -133,23 +133,23 @@ class RecentPosts extends WP_Widget {
                     $member   = wpforo_member( $post );
                     $current  = $post['topicid'] == wpfval( WPF()->current_object, 'topicid' );
                     if( ! $current ) {
-                        $class = 'class="' . ( $instance['display_only_unread'] ? 'wpf-unread-post' : wpforo_unread( $post['topicid'], 'post', false, $post['postid'] ) ) . '"';
+                        $class = 'class="' . esc_attr( $instance['display_only_unread'] ? 'wpf-unread-post' : wpforo_unread( $post['topicid'], 'post', false, $post['postid'] ) ) . '"';
                     }
                     ?>
-                    <li <?php echo $class; ?>>
+                    <li <?php echo $class; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Class attribute built above with esc_attr(). ?>>
                         <div class="wpforo-list-item">
                             <?php if( $print_avatar ): ?>
                                 <div class="wpforo-list-item-left">
-                                    <?php echo wpforo_user_avatar( $member ); ?>
+                                    <?php echo wpforo_user_avatar( $member ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Avatar <img> markup returned by WPF()->member->get_avatar(). ?>
                                 </div>
                             <?php endif; ?>
                             <div class="wpforo-list-item-right" <?php if( ! $print_avatar ): ?> style="width:100%"<?php endif; ?>>
                                 <p class="posttitle">
                                     <a href="<?php echo esc_url( (string) $post_url ) ?>"><?php
                                         if( $t = esc_html( trim( (string) $post['title'] ) ) ) {
-                                            echo $t;
+                                            echo esc_html( $t );
                                         } else {
-                                            echo wpforo_phrase( 'RE', false, 'default' ) . ': ' . esc_html( trim( (string) wpforo_topic( $post['topicid'], 'title' ) ) );
+                                            echo esc_html( wpforo_phrase( 'RE', false, 'default' ) ) . ': ' . esc_html( trim( (string) wpforo_topic( $post['topicid'], 'title' ) ) );
                                         } ?>
                                     </a>
                                     <?php if( ! $current && $instance['display_new_indicator'] ) wpforo_unread_button( $post['topicid'], '', true, $post['postid'] ) ?>
@@ -165,7 +165,7 @@ class RecentPosts extends WP_Widget {
                 }
             } else {
                 $error_message = ( $instance['display_only_unread'] ) ? 'No new posts found' : 'No posts found';
-                echo '<li class="wpf-no-post-found">' . wpforo_phrase( $error_message, false ) . '</li>';
+                echo '<li class="wpf-no-post-found">' . esc_html( wpforo_phrase( $error_message, false ) ) . '</li>';
             }
         }
 
@@ -175,6 +175,7 @@ class RecentPosts extends WP_Widget {
     }
 
     public function load_ajax_widget() {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- Public read-only AJAX loader that renders the widget; nothing is changed.
         $_POST     = wp_unslash( $_POST );
         $instance  = json_decode( (string) wpfval( $_POST, 'instance' ), true );
         $post_args = json_decode( (string) wpfval( $_POST, 'post_args' ), true );
@@ -224,6 +225,7 @@ class RecentPosts extends WP_Widget {
         }
         
         wp_send_json_success( [ 'html' => $this->get_widget( $instance, $post_args ) ] );
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     public function widget( $args, $instance ) {
@@ -268,11 +270,11 @@ class RecentPosts extends WP_Widget {
         }
 
         $json = wp_json_encode( $data );
-        echo $args['before_widget'] . '<div id="wpf-widget-recent-replies" class="wpforo-widget-wrap">';
-        if( ! empty( $instance['title'] ) ) echo $args['before_title'] . apply_filters( 'widget_title', $instance['title'] ) . $args['after_title'];
+        echo $args['before_widget'] . '<div id="wpf-widget-recent-replies" class="wpforo-widget-wrap">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sidebar wrapper markup supplied by the theme.
+        if( ! empty( $instance['title'] ) ) echo $args['before_title'] . wp_kses_post( apply_filters( 'widget_title', $instance['title'] ) ) . $args['after_title']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sidebar wrapper markup supplied by the theme.
         echo '<div class="wpforo-widget-content wpforo-ajax-widget ' . ( ! $onload ? 'wpforo-ajax-widget-onload-false' : '' ) . '" data-json="' . esc_attr(
                         $json
-                ) . '">' . $html . '</div></div>' . $args['after_widget'];
+                ) . '">' . $html . '</div></div>' . $args['after_widget']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Widget HTML built by the widget class.
     }
 
     public function form( $instance ) {
@@ -309,134 +311,134 @@ class RecentPosts extends WP_Widget {
         </style>
         <div class="wpf-wdg-wrapper">
             <p>
-                <label for="<?php echo $this->get_field_id( 'title' ) ?>"><?php _e( 'Title', 'wpforo' ); ?>:</label>
-                <input id="<?php echo $this->get_field_id( 'title' ) ?>" class="widefat"
+                <label for="<?php echo esc_attr( $this->get_field_id( 'title' ) ) ?>"><?php esc_html_e( 'Title', 'wpforo' ); ?>:</label>
+                <input id="<?php echo esc_attr( $this->get_field_id( 'title' ) ) ?>" class="widefat"
                        name="<?php echo esc_attr( $this->get_field_name( 'title' ) ); ?>" type="text"
                        value="<?php echo esc_attr( $title ); ?>">
             </p>
             <p>
-                <label for="<?php echo $this->get_field_id( 'boardid' ) ?>"></label>
-                <select id="<?php echo $this->get_field_id( 'boardid' ) ?>" class="wpf_wdg_boardid" name="<?php echo esc_attr( $this->get_field_name( 'boardid' ) ); ?>">
-                    <?php echo WPF()->board->dropdown( $boardid ) ?>
+                <label for="<?php echo esc_attr( $this->get_field_id( 'boardid' ) ) ?>"></label>
+                <select id="<?php echo esc_attr( $this->get_field_id( 'boardid' ) ) ?>" class="wpf_wdg_boardid" name="<?php echo esc_attr( $this->get_field_name( 'boardid' ) ); ?>">
+                    <?php echo WPF()->board->dropdown( $boardid ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called wpForo method. ?>
                 </select>
             </p>
             <div>
-                <span><?php _e( 'Filter by forums', 'wpforo' ); ?> :</span>
+                <span><?php esc_html_e( 'Filter by forums', 'wpforo' ); ?> :</span>
 
-                <label for="<?php echo $this->get_field_id( 'forumids_filter' ) ?>_1"><?php _e( 'Yes', 'wpforo' ); ?></label>
-                <input id="<?php echo $this->get_field_id( 'forumids_filter' ) ?>_1" value="1" class="wpf_wdg_forumids_filter_1"
+                <label for="<?php echo esc_attr( $this->get_field_id( 'forumids_filter' ) ) ?>_1"><?php esc_html_e( 'Yes', 'wpforo' ); ?></label>
+                <input id="<?php echo esc_attr( $this->get_field_id( 'forumids_filter' ) ) ?>_1" value="1" class="wpf_wdg_forumids_filter_1"
                        name="<?php echo esc_attr( $this->get_field_name( 'forumids_filter' ) ); ?>" <?php checked( $forumids_filter ); ?> type="radio">
 
-                <label for="<?php echo $this->get_field_id( 'forumids_filter' ) ?>_0"><?php _e( 'No', 'wpforo' ); ?></label>
-                <input id="<?php echo $this->get_field_id( 'forumids_filter' ) ?>_0" value="0" class="wpf_wdg_forumids_filter_0"
+                <label for="<?php echo esc_attr( $this->get_field_id( 'forumids_filter' ) ) ?>_0"><?php esc_html_e( 'No', 'wpforo' ); ?></label>
+                <input id="<?php echo esc_attr( $this->get_field_id( 'forumids_filter' ) ) ?>_0" value="0" class="wpf_wdg_forumids_filter_0"
                        name="<?php echo esc_attr( $this->get_field_name( 'forumids_filter' ) ); ?>" <?php checked( $forumids_filter, false ); ?> type="radio">
 
                 <div class="wpf_wdg_forumids_wrap">
-                    <label for="<?php echo $this->get_field_id( 'forumids' ) ?>"></label>
-                    <select id="<?php echo $this->get_field_id( 'forumids' ) ?>" class="wpf_wdg_forumids" name="<?php echo esc_attr( $this->get_field_name( 'forumids' ) ); ?>[]" multiple>
+                    <label for="<?php echo esc_attr( $this->get_field_id( 'forumids' ) ) ?>"></label>
+                    <select id="<?php echo esc_attr( $this->get_field_id( 'forumids' ) ) ?>" class="wpf_wdg_forumids" name="<?php echo esc_attr( $this->get_field_name( 'forumids' ) ); ?>[]" multiple>
                         <?php WPF()->forum->tree( 'select_box', false, $selected ) ?>
                     </select>
                 </div>
             </div>
             <p>
-                <span><?php _e( 'Autofilter by current forum', 'wpforo' ); ?> : </span>
+                <span><?php esc_html_e( 'Autofilter by current forum', 'wpforo' ); ?> : </span>
 
-                <label for="<?php echo $this->get_field_id( 'current_forumid_filter' ) ?>_1"><?php _e( 'Yes', 'wpforo' ); ?></label>
-                <input id="<?php echo $this->get_field_id( 'current_forumid_filter' ) ?>_1" name="<?php echo esc_attr( $this->get_field_name( 'current_forumid_filter' ) ); ?>" value="1" <?php checked(
+                <label for="<?php echo esc_attr( $this->get_field_id( 'current_forumid_filter' ) ) ?>_1"><?php esc_html_e( 'Yes', 'wpforo' ); ?></label>
+                <input id="<?php echo esc_attr( $this->get_field_id( 'current_forumid_filter' ) ) ?>_1" name="<?php echo esc_attr( $this->get_field_name( 'current_forumid_filter' ) ); ?>" value="1" <?php checked(
                         $current_forumid_filter
                 ); ?> type="radio">
 
-                <label for="<?php echo $this->get_field_id( 'current_forumid_filter' ) ?>_0"><?php _e( 'No', 'wpforo' ); ?></label>
-                <input id="<?php echo $this->get_field_id( 'current_forumid_filter' ) ?>_0" name="<?php echo esc_attr( $this->get_field_name( 'current_forumid_filter' ) ); ?>" value="0" <?php checked(
+                <label for="<?php echo esc_attr( $this->get_field_id( 'current_forumid_filter' ) ) ?>_0"><?php esc_html_e( 'No', 'wpforo' ); ?></label>
+                <input id="<?php echo esc_attr( $this->get_field_id( 'current_forumid_filter' ) ) ?>_0" name="<?php echo esc_attr( $this->get_field_name( 'current_forumid_filter' ) ); ?>" value="0" <?php checked(
                         $current_forumid_filter,
                         false
                 ); ?> type="radio">
             </p>
             <p>
-                <label for="<?php echo $this->get_field_id( 'orderby' ) ?>"><?php _e( 'Order by', 'wpforo' ); ?>
+                <label for="<?php echo esc_attr( $this->get_field_id( 'orderby' ) ) ?>"><?php esc_html_e( 'Order by', 'wpforo' ); ?>
                     :</label>
                 <select class="wpf_wdg_orderby" name="<?php echo esc_attr( $this->get_field_name( 'orderby' ) ); ?>"
-                        id="<?php echo $this->get_field_id( 'orderby' ) ?>" <?php echo( $limit_per_topic ? 'disabled' : '' ) ?>>
+                        id="<?php echo esc_attr( $this->get_field_id( 'orderby' ) ) ?>" <?php echo( $limit_per_topic ? 'disabled' : '' ) ?>>
                     <?php foreach( $this->orderby_fields as $orderby_key => $orderby_field ) : ?>
-                        <option value="<?php echo $orderby_key; ?>"<?php echo( $orderby_key == $orderby ? ' selected' : '' ); ?>><?php echo $orderby_field; ?></option>
+                        <option value="<?php echo esc_attr( $orderby_key ); ?>"<?php echo( $orderby_key == $orderby ? ' selected' : '' ); ?>><?php echo esc_html( $orderby_field ); ?></option>
                     <?php endforeach; ?>
                 </select>
                 <label>
                     <select class="wpf_wdg_order"
                             name="<?php echo esc_attr( $this->get_field_name( 'order' ) ); ?>" <?php echo( $limit_per_topic ? 'disabled' : '' ) ?>>
                         <?php foreach( $this->order_fields as $order_key => $order_field ) : ?>
-                            <option value="<?php echo $order_key; ?>"<?php echo( $order_key == $order ? ' selected' : '' ); ?>><?php echo $order_field; ?></option>
+                            <option value="<?php echo esc_attr( $order_key ); ?>"<?php echo( $order_key == $order ? ' selected' : '' ); ?>><?php echo esc_html( $order_field ); ?></option>
                         <?php endforeach; ?>
                     </select>
                 </label>
             </p>
             <p>
-                <label for="<?php echo $this->get_field_id( 'limit_per_topic' ) ?>"><?php _e( 'Limit Per Topic', 'wpforo' ); ?></label>&nbsp;
-                <input id="<?php echo $this->get_field_id( 'limit_per_topic' ) ?>" class="wpf_wdg_limit_per_topic"
+                <label for="<?php echo esc_attr( $this->get_field_id( 'limit_per_topic' ) ) ?>"><?php esc_html_e( 'Limit Per Topic', 'wpforo' ); ?></label>&nbsp;
+                <input id="<?php echo esc_attr( $this->get_field_id( 'limit_per_topic' ) ) ?>" class="wpf_wdg_limit_per_topic"
                        type="number" min="0"
                        name="<?php echo esc_attr( $this->get_field_name( 'limit_per_topic' ) ); ?>"
                        value="<?php echo esc_attr( $limit_per_topic ); ?>">
-                <span style="color: #aaa;"><?php _e( 'set 0 to remove this limit', 'wpforo' ) ?></span>
+                <span style="color: #aaa;"><?php esc_html_e( 'set 0 to remove this limit', 'wpforo' ) ?></span>
             </p>
             <p>
-                <label for="<?php echo $this->get_field_id( 'count' ) ?>"><?php _e( 'Number of Items', 'wpforo' ); ?></label>&nbsp;
-                <input id="<?php echo $this->get_field_id( 'count' ) ?>" type="number" min="1" style="width: 53px;"
+                <label for="<?php echo esc_attr( $this->get_field_id( 'count' ) ) ?>"><?php esc_html_e( 'Number of Items', 'wpforo' ); ?></label>&nbsp;
+                <input id="<?php echo esc_attr( $this->get_field_id( 'count' ) ) ?>" type="number" min="1" style="width: 53px;"
                        name="<?php echo esc_attr( $this->get_field_name( 'count' ) ); ?>"
                        value="<?php echo esc_attr( $count ); ?>">
             </p>
             <p>
-                <label for="<?php echo $this->get_field_id( 'excerpt_length' ) ?>"><?php _e( 'Excerpt Length', 'wpforo' ); ?></label>&nbsp;
-                <input id="<?php echo $this->get_field_id( 'excerpt_length' ) ?>" type="number" min="0" style="display: inline-block; width: 53px;"
+                <label for="<?php echo esc_attr( $this->get_field_id( 'excerpt_length' ) ) ?>"><?php esc_html_e( 'Excerpt Length', 'wpforo' ); ?></label>&nbsp;
+                <input id="<?php echo esc_attr( $this->get_field_id( 'excerpt_length' ) ) ?>" type="number" min="0" style="display: inline-block; width: 53px;"
                        name="<?php echo esc_attr( $this->get_field_name( 'excerpt_length' ) ); ?>" value="<?php echo esc_attr( $excerpt_length ); ?>">
-                <span style="color: #ccc"><?php _e( 'Set 0 to disable autorefresh', 'wpforo' ) ?></span>
+                <span style="color: #ccc"><?php esc_html_e( 'Set 0 to disable autorefresh', 'wpforo' ) ?></span>
             </p>
             <p>
-                <span><?php _e( 'Display with avatars', 'wpforo' ); ?> : </span>
+                <span><?php esc_html_e( 'Display with avatars', 'wpforo' ); ?> : </span>
 
-                <label for="<?php echo $this->get_field_id( 'display_avatar' ) ?>_1"><?php _e( 'Yes', 'wpforo' ); ?></label>
-                <input id="<?php echo $this->get_field_id( 'display_avatar' ) ?>_1" value="1" <?php checked( $display_avatar ); ?> type="radio"
+                <label for="<?php echo esc_attr( $this->get_field_id( 'display_avatar' ) ) ?>_1"><?php esc_html_e( 'Yes', 'wpforo' ); ?></label>
+                <input id="<?php echo esc_attr( $this->get_field_id( 'display_avatar' ) ) ?>_1" value="1" <?php checked( $display_avatar ); ?> type="radio"
                        name="<?php echo esc_attr( $this->get_field_name( 'display_avatar' ) ); ?>">
 
-                <label for="<?php echo $this->get_field_id( 'display_avatar' ) ?>_0"><?php _e( 'No', 'wpforo' ); ?></label>
-                <input id="<?php echo $this->get_field_id( 'display_avatar' ) ?>_0" value="0" <?php checked( $display_avatar, false ); ?> type="radio"
+                <label for="<?php echo esc_attr( $this->get_field_id( 'display_avatar' ) ) ?>_0"><?php esc_html_e( 'No', 'wpforo' ); ?></label>
+                <input id="<?php echo esc_attr( $this->get_field_id( 'display_avatar' ) ) ?>_0" value="0" <?php checked( $display_avatar, false ); ?> type="radio"
                        name="<?php echo esc_attr( $this->get_field_name( 'display_avatar' ) ); ?>">
             </p>
             <p>
-                <span><?php _e( 'Exclude First Posts', 'wpforo' ); ?></span>
-                <label for="<?php echo $this->get_field_id( 'exclude_firstposts' ) ?>_1"><?php _e( 'Yes', 'wpforo' ); ?></label>
-                <input id="<?php echo $this->get_field_id( 'exclude_firstposts' ) ?>_1" value="1" <?php checked( $exclude_firstposts ); ?> type="radio"
+                <span><?php esc_html_e( 'Exclude First Posts', 'wpforo' ); ?></span>
+                <label for="<?php echo esc_attr( $this->get_field_id( 'exclude_firstposts' ) ) ?>_1"><?php esc_html_e( 'Yes', 'wpforo' ); ?></label>
+                <input id="<?php echo esc_attr( $this->get_field_id( 'exclude_firstposts' ) ) ?>_1" value="1" <?php checked( $exclude_firstposts ); ?> type="radio"
                        name="<?php echo esc_attr( $this->get_field_name( 'exclude_firstposts' ) ); ?>">
 
-                <label for="<?php echo $this->get_field_id( 'exclude_firstposts' ) ?>_0"><?php _e( 'No', 'wpforo' ); ?></label>
-                <input id="<?php echo $this->get_field_id( 'exclude_firstposts' ) ?>_0" value="0" <?php checked( $exclude_firstposts, false ); ?> type="radio"
+                <label for="<?php echo esc_attr( $this->get_field_id( 'exclude_firstposts' ) ) ?>_0"><?php esc_html_e( 'No', 'wpforo' ); ?></label>
+                <input id="<?php echo esc_attr( $this->get_field_id( 'exclude_firstposts' ) ) ?>_0" value="0" <?php checked( $exclude_firstposts, false ); ?> type="radio"
                        name="<?php echo esc_attr( $this->get_field_name( 'exclude_firstposts' ) ); ?>">
             </p>
             <p>
-                <span><?php _e( 'Display Only Unread Posts', 'wpforo' ); ?></span>
-                <label for="<?php echo $this->get_field_id( 'display_only_unread' ) ?>_1"><?php _e( 'Yes', 'wpforo' ); ?></label>
-                <input id="<?php echo $this->get_field_id( 'display_only_unread' ) ?>_1" value="1" <?php checked( $display_only_unread ); ?> type="radio"
+                <span><?php esc_html_e( 'Display Only Unread Posts', 'wpforo' ); ?></span>
+                <label for="<?php echo esc_attr( $this->get_field_id( 'display_only_unread' ) ) ?>_1"><?php esc_html_e( 'Yes', 'wpforo' ); ?></label>
+                <input id="<?php echo esc_attr( $this->get_field_id( 'display_only_unread' ) ) ?>_1" value="1" <?php checked( $display_only_unread ); ?> type="radio"
                        name="<?php echo esc_attr( $this->get_field_name( 'display_only_unread' ) ); ?>">
 
-                <label for="<?php echo $this->get_field_id( 'display_only_unread' ) ?>_0"><?php _e( 'No', 'wpforo' ); ?></label>
-                <input id="<?php echo $this->get_field_id( 'display_only_unread' ) ?>_0" value="0" <?php checked( $display_only_unread, false ); ?> type="radio"
+                <label for="<?php echo esc_attr( $this->get_field_id( 'display_only_unread' ) ) ?>_0"><?php esc_html_e( 'No', 'wpforo' ); ?></label>
+                <input id="<?php echo esc_attr( $this->get_field_id( 'display_only_unread' ) ) ?>_0" value="0" <?php checked( $display_only_unread, false ); ?> type="radio"
                        name="<?php echo esc_attr( $this->get_field_name( 'display_only_unread' ) ); ?>">
             </p>
             <p>
-                <span><?php _e( 'Display [new] indicator', 'wpforo' ); ?> : </span>
+                <span><?php esc_html_e( 'Display [new] indicator', 'wpforo' ); ?> : </span>
 
-                <label for="<?php echo $this->get_field_id( 'display_new_indicator' ) ?>_1"><?php _e( 'Yes', 'wpforo' ); ?></label>
-                <input id="<?php echo $this->get_field_id( 'display_new_indicator' ) ?>_1" value="1" <?php checked( $display_new_indicator ); ?> type="radio"
+                <label for="<?php echo esc_attr( $this->get_field_id( 'display_new_indicator' ) ) ?>_1"><?php esc_html_e( 'Yes', 'wpforo' ); ?></label>
+                <input id="<?php echo esc_attr( $this->get_field_id( 'display_new_indicator' ) ) ?>_1" value="1" <?php checked( $display_new_indicator ); ?> type="radio"
                        name="<?php echo esc_attr( $this->get_field_name( 'display_new_indicator' ) ); ?>">
 
-                <label for="<?php echo $this->get_field_id( 'display_new_indicator' ) ?>_0"><?php _e( 'No', 'wpforo' ); ?></label>
-                <input id="<?php echo $this->get_field_id( 'display_new_indicator' ) ?>_0" value="0" <?php checked( $display_new_indicator, false ); ?> type="radio"
+                <label for="<?php echo esc_attr( $this->get_field_id( 'display_new_indicator' ) ) ?>_0"><?php esc_html_e( 'No', 'wpforo' ); ?></label>
+                <input id="<?php echo esc_attr( $this->get_field_id( 'display_new_indicator' ) ) ?>_0" value="0" <?php checked( $display_new_indicator, false ); ?> type="radio"
                        name="<?php echo esc_attr( $this->get_field_name( 'display_new_indicator' ) ); ?>">
             </p>
             <p>
-                <label for="<?php echo $this->get_field_id( 'refresh_interval' ) ?>"><?php _e( 'Auto Refresh Interval Seconds', 'wpforo' ); ?></label>&nbsp;
-                <input id="<?php echo $this->get_field_id( 'refresh_interval' ) ?>" type="number" min="0" style="display: inline-block; width: 53px;"
+                <label for="<?php echo esc_attr( $this->get_field_id( 'refresh_interval' ) ) ?>"><?php esc_html_e( 'Auto Refresh Interval Seconds', 'wpforo' ); ?></label>&nbsp;
+                <input id="<?php echo esc_attr( $this->get_field_id( 'refresh_interval' ) ) ?>" type="number" min="0" style="display: inline-block; width: 53px;"
                        name="<?php echo esc_attr( $this->get_field_name( 'refresh_interval' ) ); ?>" value="<?php echo esc_attr( $refresh_interval ); ?>">
-                <span style="color: #ccc"><?php _e( 'Set 0 to disable autorefresh', 'wpforo' ) ?></span>
+                <span style="color: #ccc"><?php esc_html_e( 'Set 0 to disable autorefresh', 'wpforo' ) ?></span>
             </p>
         </div>
         <?php
@@ -445,7 +447,7 @@ class RecentPosts extends WP_Widget {
     public function update( $new_instance, $old_instance ) {
         $new_instance                       = wpforo_parse_args( $new_instance, $this->default_instance );
         $instance                           = [];
-        $instance['title']                  = strip_tags( (string) $new_instance['title'] );
+        $instance['title']                  = wp_strip_all_tags( (string) $new_instance['title'] );
         $instance['boardid']                = (int) $new_instance['boardid'];
         $instance['forumids_filter']        = (bool) (int) $new_instance['forumids_filter'];
         $instance['forumids']               = array_unique( array_filter( array_map( 'intval', (array) $new_instance['forumids'] ) ) );

@@ -41,7 +41,7 @@ class Topics {
 				$remaining = WPF()->perm->get_flood_ban_remaining();
 				$minutes = ceil( $remaining / 60 );
 				return sprintf(
-					__( 'You have been temporarily blocked for posting too quickly. Please wait %d minute(s) before trying again.', 'wpforo' ),
+					/* translators: %d: minutes */ __( 'You have been temporarily blocked for posting too quickly. Please wait %d minute(s) before trying again.', 'wpforo' ),
 					$minutes
 				);
 			case 'per_minute':
@@ -57,11 +57,12 @@ class Topics {
 	}
 
 	public function edit( $args = [] ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Request fallback for calls without arguments; the callers are nonce-verified action handlers.
 		if( empty( $args ) && empty( $_REQUEST['thread'] ) ) return false;
 		if( ! isset( $args['topicid'] ) && isset( $_GET['id'] ) ) $args['topicid'] = intval( $_GET['id'] );
-		if( empty( $args ) && ! empty( $_REQUEST['thread'] ) ) $args = $_REQUEST['thread'];
+		if( empty( $args ) && ! empty( $_REQUEST['thread'] ) ) $args = $_REQUEST['thread']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Request fallback when called without arguments; each field is unslashed and sanitised below.
 		if( isset( $args['name'] ) ) {
-			$args['name'] = strip_tags( (string) $args['name'] );
+			$args['name'] = wp_strip_all_tags( (string) $args['name'] );
 		}
 		if( isset( $args['email'] ) ) {
 			$args['email'] = sanitize_email( $args['email'] );
@@ -124,8 +125,8 @@ class Topics {
 		if( isset( $type ) ) $type = intval( $type );
 		if( isset( $status ) ) $status = intval( $status );
 		if( isset( $private ) ) $private = intval( $private );
-		if( isset( $name ) ) $name = strip_tags( trim( (string) $name ) );
-		if( isset( $email ) ) $email = strip_tags( trim( (string) $email ) );
+		if( isset( $name ) ) $name = wp_strip_all_tags( trim( (string) $name ) );
+		if( isset( $email ) ) $email = wp_strip_all_tags( trim( (string) $email ) );
 		if( isset( $body ) ) $body = wpforo_kses( trim( (string) $body ) );
 		if( isset( $tags ) ) {
 			if( isset( $topic['forumid'] ) && wpforo_is_module_enabled( 'tags' ) && WPF()->perm->forum_can(
@@ -263,6 +264,7 @@ class Topics {
 		WPF()->notice->add( 'Topic edit error', 'error' );
 		
 		return false;
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	
 	public function get_topic( $args = [], $protect = true ) {
@@ -270,9 +272,10 @@ class Topics {
 	}
 	
 	public function add( $args = [] ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Request fallback for calls without arguments; the callers are nonce-verified action handlers.
 		
 		if( empty( $args ) && empty( $_REQUEST['thread'] ) ) return false;
-		if( empty( $args ) && ! empty( $_REQUEST['thread'] ) ) $args = $_REQUEST['thread'];
+		if( empty( $args ) && ! empty( $_REQUEST['thread'] ) ) $args = $_REQUEST['thread']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Request fallback when called without arguments; each field is unslashed and sanitised below.
 		if( $min = wpforo_setting( 'posting', 'topic_body_min_length' ) ) {
 			if( wpfkey( $args, 'body' ) && (int) $min > wpforo_length( $args['body'] ) ) {
 				WPF()->notice->add( 'The content is too short. It must be at least %1$d characters long.', 'error', $min );
@@ -280,7 +283,7 @@ class Topics {
 				return false;
 			}
 		}
-		$args['name']  = ( isset( $args['name'] ) ? strip_tags( (string) $args['name'] ) : '' );
+		$args['name']  = ( isset( $args['name'] ) ? wp_strip_all_tags( (string) $args['name'] ) : '' );
 		$args['email'] = ( isset( $args['email'] ) ? sanitize_email( $args['email'] ) : '' );
 		
 		if( ! isset( $args['forumid'] ) || ! $args['forumid'] = intval( $args['forumid'] ) ) {
@@ -392,8 +395,8 @@ class Topics {
 		}
 		if( isset( $meta_key ) ) $meta_key = sanitize_text_field( $meta_key );
 		if( isset( $meta_desc ) ) $meta_desc = sanitize_text_field( $meta_desc );
-		if( isset( $name ) ) $name = strip_tags( trim( (string) $name ) );
-		if( isset( $email ) ) $email = strip_tags( trim( (string) $email ) );
+		if( isset( $name ) ) $name = wp_strip_all_tags( trim( (string) $name ) );
+		if( isset( $email ) ) $email = wp_strip_all_tags( trim( (string) $email ) );
 		if( isset( $body ) ) $body = wpforo_kses( trim( (string) $body ) );
 		if( isset( $tags ) ) {
 			if( wpforo_is_module_enabled( 'tags' ) && WPF()->perm->forum_can( 'tag', $forum['forumid'] ) ) {
@@ -430,6 +433,7 @@ class Topics {
 				'last_post'  => 0,
 				'views'      => $views,
 				'posts'      => $posts,
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- 'meta_key' is a column of wpForo's topics table (SEO keywords), not a post meta query.
 				'meta_key'   => $meta_key,
 				'meta_desc'  => $meta_desc,
 				'has_attach' => $has_attach,
@@ -527,6 +531,7 @@ class Topics {
 		WPF()->notice->add( 'Topic add error', 'error' );
 		
 		return false;
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	
 	#################################################################################
@@ -1106,7 +1111,7 @@ class Topics {
 	public function split( $args, $to_target_title = 0 ) {
 		if( ! $args ) return false;
 		
-		$args['name']  = ( isset( $args['name'] ) ? strip_tags( (string) $args['name'] ) : '' );
+		$args['name']  = ( isset( $args['name'] ) ? wp_strip_all_tags( (string) $args['name'] ) : '' );
 		$args['email'] = ( isset( $args['email'] ) ? sanitize_email( $args['email'] ) : '' );
 		
 		if( ! isset( $args['forumid'] ) || ! $args['forumid'] = intval( $args['forumid'] ) ) {
@@ -1115,7 +1120,7 @@ class Topics {
 			return false;
 		}
 		
-		if( ! isset( $args['title'] ) || ! $args['title'] = trim( strip_tags( (string) $args['title'] ) ) ) {
+		if( ! isset( $args['title'] ) || ! $args['title'] = trim( wp_strip_all_tags( (string) $args['title'] ) ) ) {
 			WPF()->notice->add( 'Please insert required fields', 'error' );
 			
 			return false;
@@ -1166,8 +1171,8 @@ class Topics {
 			$type    = ( isset( $type ) && $type ? 1 : 0 );
 			$status  = ( isset( $status ) && $status ? 1 : 0 );
 			$private = ( isset( $private ) && $private ? 1 : 0 );
-			if( isset( $name ) ) $name = strip_tags( trim( (string) $name ) );
-			if( isset( $email ) ) $email = strip_tags( trim( (string) $email ) );
+			if( isset( $name ) ) $name = wp_strip_all_tags( trim( (string) $name ) );
+			if( isset( $email ) ) $email = wp_strip_all_tags( trim( (string) $email ) );
 			$has_attach = ( isset( $has_attach ) && $has_attach ) ? 1 : ( ( strpos(
 				                                                                (string) $body,
 				                                                                '[attach]'
@@ -1318,7 +1323,7 @@ class Topics {
 	 */
 	function delete( $topicid = 0, $delete_cache = true, $check_permissions = true ) {
 		$topicid = intval( $topicid );
-		if( ! $topicid && isset( $_REQUEST['id'] ) ) $topicid = intval( $_REQUEST['id'] );
+		if( ! $topicid && isset( $_REQUEST['id'] ) ) $topicid = intval( $_REQUEST['id'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Request fallback for calls without arguments; the callers are nonce-verified action handlers.
 		
 		if( ! $topic = $this->get_topic( $topicid ) ) return true;
 		
@@ -1649,6 +1654,7 @@ class Topics {
 		
 		$default = [
 			'include'      => [],        // array( 2, 10, 25 )
+			// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- 'exclude' is an argument of wpForo's own query builder (IDs to leave out of a custom-table query), not a WP_Query or get_posts() parameter.
 			'exclude'      => [],        // array( 2, 10, 25 )
 			'forumids'     => [],
 			'forumid'      => null,

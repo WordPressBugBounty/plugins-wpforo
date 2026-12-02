@@ -23,11 +23,11 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 			<div class="wpforo-ai-box-body">
 				<div class="wpforo-ai-status-badge status-warning">
 					<span class="dashicons dashicons-warning"></span>
-					<?php _e( 'Not Connected', 'wpforo' ); ?>
+					<?php esc_html_e( 'Not Connected', 'wpforo' ); ?>
 				</div>
-				<p><?php _e( 'Please connect to wpForo AI API  first in the Overview tab to enable AI Content Indexing.', 'wpforo' ); ?></p>
+				<p><?php esc_html_e( 'Please connect to wpForo AI API  first in the Overview tab to enable AI Content Indexing.', 'wpforo' ); ?></p>
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=wpforo-ai&tab=overview' ) ); ?>" class="button button-primary">
-					<?php _e( 'Go to Overview', 'wpforo' ); ?>
+					<?php esc_html_e( 'Go to Overview', 'wpforo' ); ?>
 				</a>
 			</div>
 		</div>
@@ -37,7 +37,7 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 
 	// Get all boards and determine current board
 	$boards = WPF()->board->get_boards();
-	$current_boardid = isset( $_GET['boardid'] ) ? intval( $_GET['boardid'] ) : 0;
+	$current_boardid = isset( $_GET['boardid'] ) ? intval( $_GET['boardid'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 
 	// Validate boardid exists
 	$valid_boardids = array_column( $boards, 'boardid' );
@@ -63,7 +63,7 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 		?>
 		<div class="wpforo-ai-board-tabs">
 			<div class="wpforo-ai-board-current">
-				<?php echo esc_html__( 'Board:', 'wpforo' ); ?> <strong><?php echo $current_board_title; ?></strong>
+				<?php echo esc_html__( 'Board:', 'wpforo' ); ?> <strong><?php echo esc_html( $current_board_title ); ?></strong>
 			</div>
 			<div class="wpforo-ai-board-tabs-list">
 				<?php foreach ( $boards as $board ) :
@@ -78,7 +78,7 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 					?>
 					<a href="<?php echo esc_url( $tab_url ); ?>" class="wpforo-ai-board-tab <?php echo esc_attr( $active_class ); ?>">
 						<span class="dashicons dashicons-category"></span>
-						<?php echo $board_label; ?>
+						<?php echo esc_html( $board_label ); ?>
 					</a>
 				<?php endforeach; ?>
 			</div>
@@ -125,11 +125,11 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
         <!-- RAG Status Box -->
         <div class="wpforo-ai-box wpforo-ai-rag-status-box">
             <div class="wpforo-ai-box-header">
-                <h2><?php _e( 'Indexing Status', 'wpforo' ); ?></h2>
+                <h2><?php esc_html_e( 'Indexing Status', 'wpforo' ); ?></h2>
                 <div class="wpforo-ai-header-actions">
                     <button type="button" class="button button-small wpforo-ai-refresh-rag-status" data-loading-text="<?php esc_attr_e( 'Refreshing...', 'wpforo' ); ?>">
                         <span class="dashicons dashicons-update"></span>
-                        <?php _e( 'Refresh Status', 'wpforo' ); ?>
+                        <?php esc_html_e( 'Refresh Status', 'wpforo' ); ?>
                     </button>
                 </div>
             </div>
@@ -140,8 +140,8 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
                             <span class="dashicons dashicons-format-chat"></span>
                         </div>
                         <div class="stat-info">
-                            <div class="stat-value" id="rag-total-topics"><?php echo number_format( $total_topics ); ?><?php if ( $pending_topics_count_early > 0 ) : ?> <small class="rag-queued-count">| <?php echo number_format( $pending_topics_count_early ); ?> <?php _e( 'queued...', 'wpforo' ); ?></small><?php endif; ?></div>
-                            <div class="stat-label"><?php _e( 'Total Threads Indexed', 'wpforo' ); ?></div>
+                            <div class="stat-value" id="rag-total-topics"><?php echo number_format( $total_topics ); ?><?php if ( $pending_topics_count_early > 0 ) : ?> <small class="rag-queued-count">| <?php echo number_format( $pending_topics_count_early ); ?> <?php esc_html_e( 'queued...', 'wpforo' ); ?></small><?php endif; ?></div>
+                            <div class="stat-label"><?php esc_html_e( 'Total Threads Indexed', 'wpforo' ); ?></div>
                         </div>
                     </div>
 
@@ -153,13 +153,13 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
                             <div class="stat-value <?php echo $is_processing ? 'status-active' : 'status-idle'; ?>" id="rag-indexing-status">
                                 <?php
                                 if ( $is_processing ) {
-                                    _e( 'Indexing...', 'wpforo' );
+                                    esc_html_e( 'Indexing...', 'wpforo' );
                                 } else {
-                                    _e( 'Idle', 'wpforo' );
+                                    esc_html_e( 'Idle', 'wpforo' );
                                 }
                                 ?>
                             </div>
-                            <div class="stat-label"><?php _e( 'Current Status', 'wpforo' ); ?></div>
+                            <div class="stat-label"><?php esc_html_e( 'Current Status', 'wpforo' ); ?></div>
                         </div>
                     </div>
 
@@ -170,7 +170,7 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
                             </div>
                             <div class="stat-info">
                                 <div class="stat-value"><?php echo esc_html( wpforo_ai_format_date( $last_indexed_at ) ); ?></div>
-                                <div class="stat-label"><?php _e( 'Last Indexed', 'wpforo' ); ?></div>
+                                <div class="stat-label"><?php esc_html_e( 'Last Indexed', 'wpforo' ); ?></div>
                             </div>
                         </div>
                     <?php endif; ?>
@@ -186,23 +186,23 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 		?>
 		<div class="wpforo-ai-box wpforo-ai-storage-settings-box">
 			<div class="wpforo-ai-box-header">
-				<h2><?php _e( 'Storage Settings', 'wpforo' ); ?></h2>
+				<h2><?php esc_html_e( 'Storage Settings', 'wpforo' ); ?></h2>
 			</div>
 			<div class="wpforo-ai-box-body">
 				<div class="wpforo-ai-storage-options">
 					<div class="wpforo-ai-storage-toggle">
 						<label class="wpforo-ai-toggle-label">
-							<span class="wpforo-ai-toggle-text"><?php _e( 'Storage Mode', 'wpforo' ); ?></span>
+							<span class="wpforo-ai-toggle-text"><?php esc_html_e( 'Storage Mode', 'wpforo' ); ?></span>
 							<div class="wpforo-ai-toggle-switch">
 								<input type="radio" name="wpforo_ai_storage_mode" value="local" id="storage-mode-local" <?php checked( $storage_mode, 'local' ); ?>>
 								<label for="storage-mode-local" class="wpforo-ai-storage-option <?php echo $storage_mode === 'local' ? 'active' : ''; ?>">
 									<span class="dashicons dashicons-database"></span>
-									<?php _e( 'Local (WordPress)', 'wpforo' ); ?>
+									<?php esc_html_e( 'Local (WordPress)', 'wpforo' ); ?>
 								</label>
 								<input type="radio" name="wpforo_ai_storage_mode" value="cloud" id="storage-mode-cloud" <?php checked( $storage_mode, 'cloud' ); ?>>
 								<label for="storage-mode-cloud" class="wpforo-ai-storage-option <?php echo $storage_mode === 'cloud' ? 'active' : ''; ?>">
 									<span class="dashicons dashicons-cloud"></span>
-									<?php _e( 'Cloud (gVectors on AWS)', 'wpforo' ); ?>
+									<?php esc_html_e( 'Cloud (gVectors on AWS)', 'wpforo' ); ?>
 								</label>
 							</div>
 						</label>
@@ -218,30 +218,30 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 								<div class="wpforo-ai-storage-stats">
 									<span class="stat-item">
 										<strong id="local-total-embeddings"><?php echo number_format( $local_stats['total_embeddings'] ); ?></strong>
-										<?php _e( 'vectors', 'wpforo' ); ?>
+										<?php esc_html_e( 'vectors', 'wpforo' ); ?>
 									</span>
 									<span class="stat-item">
 										<strong id="local-total-topics"><?php echo number_format( $local_stats['total_topics'] ); ?></strong>
-										<?php _e( 'topics', 'wpforo' ); ?>
+										<?php esc_html_e( 'topics', 'wpforo' ); ?>
 									</span>
 									<span class="stat-item">
-										<strong id="local-storage-size"><?php echo $local_stats['total_embeddings'] > 0 ? $local_stats['storage_size_mb'] : '0'; ?> MB</strong>
-										<?php _e( 'storage', 'wpforo' ); ?>
+										<strong id="local-storage-size"><?php echo $local_stats['total_embeddings'] > 0 ? esc_html( $local_stats['storage_size_mb'] ) : '0'; ?> MB</strong>
+										<?php esc_html_e( 'storage', 'wpforo' ); ?>
 									</span>
 								</div>
 							<?php endif; ?>
 						<?php else : ?>
 							<div class="wpforo-ai-storage-recommendation status-info">
 								<span class="dashicons dashicons-cloud"></span>
-								<span><?php _e( 'Vectors are stored in gVectors AI Services on AWS for optimal performance with large datasets.', 'wpforo' ); ?></span>
+								<span><?php esc_html_e( 'Vectors are stored in gVectors AI Services on AWS for optimal performance with large datasets.', 'wpforo' ); ?></span>
 							</div>
 						<?php endif; ?>
 					</div>
 
 					<p class="description">
-						<?php _e( 'Local storage keeps all data within your WordPress database. Recommended for forums with up to 100,000 posts.', 'wpforo' ); ?>
+						<?php esc_html_e( 'Local storage keeps all data within your WordPress database. Recommended for forums with up to 100,000 posts.', 'wpforo' ); ?>
 						<br>
-						<?php _e( 'Cloud storage (gVectors AI Services on AWS Cloud) provides faster search performance for large forums but requires sharing data with our API.', 'wpforo' ); ?>
+						<?php esc_html_e( 'Cloud storage (gVectors AI Services on AWS Cloud) provides faster search performance for large forums but requires sharing data with our API.', 'wpforo' ); ?>
 					</p>
 				</div>
 			</div>
@@ -251,7 +251,7 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 		<!-- Manual Content Indexing Box -->
 		<div class="wpforo-ai-box wpforo-ai-manual-ingest-box">
 			<div class="wpforo-ai-box-header">
-				<h2><?php _e( 'Forum Content Indexing', 'wpforo' ); ?></h2>
+				<h2><?php esc_html_e( 'Forum Content Indexing', 'wpforo' ); ?></h2>
 				<div class="wpforo-ai-header-actions">
 					<?php
 					// Get auto-indexing option (board-specific)
@@ -270,7 +270,7 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 					?>
 					<label class="wpforo-ai-auto-index-toggle" title="<?php esc_attr_e( 'Include images in indexing (Professional/Business/Enterprise only). Posts with images will consume +1 credit.', 'wpforo' ); ?>">
 						<span class="wpforo-ai-auto-index-label">
-							<?php _e( 'Index Images', 'wpforo' ); ?>
+							<?php esc_html_e( 'Index Images', 'wpforo' ); ?>
 							<?php if ( ! $has_image_plan ) : ?>
 								<span class="wpforo-ai-plan-badge" title="<?php esc_attr_e( 'Requires Professional, Business or Enterprise plan', 'wpforo' ); ?>">[ Professional+ Plan ]</span>
 							<?php endif; ?>
@@ -282,7 +282,7 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 					</label>
 					<label class="wpforo-ai-auto-index-toggle" title="<?php esc_attr_e( 'Include document attachments (PDF, DOCX, etc.) in indexing (Professional+ only). Credit cost: 1 per document page.', 'wpforo' ); ?>">
 						<span class="wpforo-ai-auto-index-label">
-							<?php _e( 'Index Documents', 'wpforo' ); ?>
+							<?php esc_html_e( 'Index Documents', 'wpforo' ); ?>
 							<?php if ( ! $has_document_plan ) : ?>
 								<span class="wpforo-ai-plan-badge" title="<?php esc_attr_e( 'Requires Professional, Business or Enterprise plan', 'wpforo' ); ?>">[ Professional+ Plan ]</span>
 							<?php endif; ?>
@@ -293,7 +293,7 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 						</div>
 					</label>
 					<label class="wpforo-ai-auto-index-toggle" title="<?php esc_attr_e( 'Automatically index new and approved topics', 'wpforo' ); ?>">
-						<span class="wpforo-ai-auto-index-label"><?php _e( 'Automatically index all new approved topics', 'wpforo' ); ?></span>
+						<span class="wpforo-ai-auto-index-label"><?php esc_html_e( 'Automatically index all new approved topics', 'wpforo' ); ?></span>
 						<div class="wpforo-ai-switch">
 							<input type="checkbox" id="wpforo-ai-auto-indexing" name="ai_auto_indexing_enabled" value="1" <?php checked( $auto_indexing_enabled ); ?> data-board-id="<?php echo esc_attr( $current_boardid ); ?>">
 							<span class="wpforo-ai-switch-slider"></span>
@@ -335,33 +335,33 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 						<div class="wpforo-ai-index-all-info">
 							<h3>
 								<span class="dashicons dashicons-database-view"></span>
-								<?php _e( 'Full Content Indexing', 'wpforo' ); ?>
+								<?php esc_html_e( 'Full Content Indexing', 'wpforo' ); ?>
 							</h3>
 							<p class="description">
-								<?php _e( 'Index all forum topics in one click. This will queue all topics for AI features. Only new or modified topics will consume credits - unchanged topics are skipped automatically.', 'wpforo' ); ?>
+								<?php esc_html_e( 'Index all forum topics in one click. This will queue all topics for AI features. Only new or modified topics will consume credits - unchanged topics are skipped automatically.', 'wpforo' ); ?>
 							</p>
 							<p class="description" style="color: #2e7d32;">
-								<?php _e( 'All new topics and replies are automatically indexed. If a topic or post is unapproved, the indexing process will only start when a moderator has approved them.', 'wpforo' ); ?>
+								<?php esc_html_e( 'All new topics and replies are automatically indexed. If a topic or post is unapproved, the indexing process will only start when a moderator has approved them.', 'wpforo' ); ?>
 							</p>
 						</div>
 
 						<div class="wpforo-ai-index-all-stats">
 							<div class="stat-item">
-								<span class="stat-label"><?php _e( 'Total Topics:', 'wpforo' ); ?></span>
+								<span class="stat-label"><?php esc_html_e( 'Total Topics:', 'wpforo' ); ?></span>
 								<strong class="stat-value" id="index-total-topics-count"><?php echo number_format( $total_topics_count ); ?></strong>
 							</div>
 							<div class="stat-item">
-								<span class="stat-label"><?php _e( 'Total Indexed:', 'wpforo' ); ?></span>
+								<span class="stat-label"><?php esc_html_e( 'Total Indexed:', 'wpforo' ); ?></span>
 								<strong class="stat-value stat-indexed" id="index-total-indexed"><?php echo number_format( $total_topics ); ?></strong>
 							</div>
 							<div class="stat-item">
-								<span class="stat-label"><?php _e( 'Remaining to Index:', 'wpforo' ); ?></span>
+								<span class="stat-label"><?php esc_html_e( 'Remaining to Index:', 'wpforo' ); ?></span>
 								<strong class="stat-value" id="index-remaining">
 									<?php echo number_format( $remaining_to_index ); ?>
 								</strong>
 							</div>
 							<div class="stat-item">
-								<span class="stat-label"><?php _e( 'Credits Available:', 'wpforo' ); ?></span>
+								<span class="stat-label"><?php esc_html_e( 'Credits Available:', 'wpforo' ); ?></span>
 								<strong class="stat-value" id="index-credits-available">
 									<?php echo number_format( $credits_remaining ); ?>
 								</strong>
@@ -382,7 +382,7 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 							<p>
 								<?php
 								printf(
-									__( 'Background processing in progress: %s topics are queued for indexing.', 'wpforo' ),
+									/* translators: %s: HTML strong tag */ esc_html__( 'Background processing in progress: %s topics are queued for indexing.', 'wpforo' ),
 									'<strong>' . number_format( $pending_topics_count ) . '</strong>'
 								);
 								?>
@@ -403,17 +403,17 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 								<?php
 								if ( $all_indexed ) {
 									printf(
-										__( 'Re-Index All %s Topics', 'wpforo' ),
+										/* translators: %s: total topics count */ esc_html__( 'Re-Index All %s Topics', 'wpforo' ),
 										number_format( $total_topics_count )
 									);
 								} elseif ( $has_enough_credits ) {
 									printf(
-										__( 'Index Remaining %s Topics', 'wpforo' ),
+										/* translators: %s: remaining to index */ esc_html__( 'Index Remaining %s Topics', 'wpforo' ),
 										number_format( $remaining_to_index )
 									);
 								} else {
 									printf(
-										__( 'Index %s Topics (Using All Credits)', 'wpforo' ),
+										/* translators: %s: can index count */ esc_html__( 'Index %s Topics (Using All Credits)', 'wpforo' ),
 										number_format( $can_index_count )
 									);
 								}
@@ -422,12 +422,12 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 							<!-- Stop button: hidden when indexing is NOT in progress -->
 							<button type="button" class="button button-secondary button-hero wpforo-ai-stop-indexing" style="<?php echo ! $has_pending_jobs ? 'display:none;' : ''; ?>" data-confirm="<?php esc_attr_e( 'This will stop all pending indexing jobs. Continue?', 'wpforo' ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wpforo_ai_stop_indexing' ) ); ?>">
 								<span class="dashicons dashicons-controls-pause"></span>
-								<?php _e( 'Stop Indexing', 'wpforo' ); ?>
+								<?php esc_html_e( 'Stop Indexing', 'wpforo' ); ?>
 							</button>
 						<?php else : ?>
 							<button type="button" class="button button-primary button-hero" disabled>
 								<span class="dashicons dashicons-update"></span>
-								<?php _e( 'Index All Topics', 'wpforo' ); ?>
+								<?php esc_html_e( 'Index All Topics', 'wpforo' ); ?>
 							</button>
 						<?php endif; ?>
 					</div>
@@ -436,7 +436,7 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
                     <!-- Indexing breakdown loaded via AJAX (cached 1 day) -->
                     <div id="wpforo-ai-indexing-breakdown-container"
                          data-loading-text="<?php esc_attr_e( 'Loading...', 'wpforo' ); ?>"
-                         data-excluded-text="<?php esc_attr_e( '%s topics are excluded from indexing', 'wpforo' ); ?>"
+                         data-excluded-text="<?php /* translators: %s: text */ esc_attr_e( '%s topics are excluded from indexing', 'wpforo' ); ?>"
                          data-intro-text="<?php esc_attr_e( 'The following topics are automatically excluded from AI indexing:', 'wpforo' ); ?>"
                          data-private-text="<?php esc_attr_e( 'private topics - these are only visible to their authors', 'wpforo' ); ?>"
                          data-unapproved-text="<?php esc_attr_e( 'unapproved topics - these will be indexed once approved by moderators', 'wpforo' ); ?>"
@@ -445,13 +445,13 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 				</div>
 
 				<div class="wpforo-ai-section-divider">
-					<span><?php _e( 'Or select specific content to index:', 'wpforo' ); ?></span>
+					<span><?php esc_html_e( 'Or select specific content to index:', 'wpforo' ); ?></span>
 				</div>
 
 				<div class="wpforo-ai-ingest-grid">
 					<!-- Forum Selection Column -->
 					<div class="wpforo-ai-ingest-column">
-						<h3><?php _e( 'Index Topics by Forums', 'wpforo' ); ?></h3>
+						<h3><?php esc_html_e( 'Index Topics by Forums', 'wpforo' ); ?></h3>
 
 						<form method="post" action="" class="wpforo-ai-forum-ingest-form">
 							<?php wp_nonce_field( 'wpforo_ai_forum_ingest' ); ?>
@@ -459,18 +459,18 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 
 							<!-- Date Range Filter (optional) -->
 							<div class="form-row wpforo-ai-date-range wpforo-ai-forum-date-range">
-								<label><?php _e( 'Date Range (optional)', 'wpforo' ); ?></label>
+								<label><?php esc_html_e( 'Date Range (optional)', 'wpforo' ); ?></label>
 								<div class="wpforo-ai-date-inputs">
 									<input type="date" id="forum-date-from" name="date_from" class="regular-text" placeholder="<?php esc_attr_e( 'From', 'wpforo' ); ?>">
-									<span class="wpforo-ai-date-separator"><?php _e( 'to', 'wpforo' ); ?></span>
+									<span class="wpforo-ai-date-separator"><?php esc_html_e( 'to', 'wpforo' ); ?></span>
 									<input type="date" id="forum-date-to" name="date_to" class="regular-text" placeholder="<?php esc_attr_e( 'To', 'wpforo' ); ?>">
 								</div>
 							</div>
 
 							<p class="description">
-								<?php _e( 'Select one or more forums to index their topics. Use date range to filter by topic creation date.', 'wpforo' ); ?>
+								<?php esc_html_e( 'Select one or more forums to index their topics. Use date range to filter by topic creation date.', 'wpforo' ); ?>
 								<br>
-								<em><?php _e( 'Up to 10,000 not-yet-indexed topics are queued per click (newest first). Private and unapproved topics are always skipped. Click again after processing completes to continue with the remaining topics.', 'wpforo' ); ?></em>
+								<em><?php esc_html_e( 'Up to 10,000 not-yet-indexed topics are queued per click (newest first). Private and unapproved topics are always skipped. Click again after processing completes to continue with the remaining topics.', 'wpforo' ); ?></em>
 							</p>
 
 							<?php
@@ -560,10 +560,10 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 												data-forum-id="<?php echo esc_attr( $forum_id ); ?>"
 												data-is-category="<?php echo esc_attr( $is_cat ); ?>"
 											>
-											<?php echo $forum_title; ?>
+											<?php echo esc_html( $forum_title ); ?>
 											<?php if ( ! $is_cat || $parent_id > 0 ) : ?>
 												<span class="wpforo-ai-forum-info">
-													(<?php echo number_format_i18n( $topic_count ); ?> topics / <?php echo number_format_i18n( $indexed_count ); ?> indexed)
+													(<?php echo esc_html( number_format_i18n( $topic_count ) ); ?> topics / <?php echo esc_html( number_format_i18n( $indexed_count ) ); ?> indexed)
 												</span>
 											<?php endif; ?>
 										</label>
@@ -574,34 +574,34 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 
 								<div class="wpforo-ai-forum-actions">
 									<button type="button" class="button button-small wpforo-ai-select-all-forums">
-										<?php _e( 'Select All', 'wpforo' ); ?>
+										<?php esc_html_e( 'Select All', 'wpforo' ); ?>
 									</button>
 									<button type="button" class="button button-small wpforo-ai-deselect-all-forums">
-										<?php _e( 'Deselect All', 'wpforo' ); ?>
+										<?php esc_html_e( 'Deselect All', 'wpforo' ); ?>
 									</button>
 								</div>
 
 								<div class="form-actions">
 									<button type="submit" name="wpforo_ai_action" value="clear_forum_index" class="button button-large wpforo-ai-clear-forum-btn" onclick="return confirm('<?php echo esc_js( __( 'This will permanently delete all indexed content from the selected forums. Topics will need to be re-indexed to appear in AI search results. Continue?', 'wpforo' ) ); ?>');">
 										<span class="dashicons dashicons-trash"></span>
-										<?php _e( 'Clear Selected Forum Index', 'wpforo' ); ?>
+										<?php esc_html_e( 'Clear Selected Forum Index', 'wpforo' ); ?>
 									</button>
 									<button type="submit" class="button button-primary button-large" onclick="return confirm('<?php echo esc_js( __( 'This will queue up to 10,000 not-yet-indexed topics from the selected forums for background indexing. Private and unapproved topics are automatically excluded. Continue?', 'wpforo' ) ); ?>');">
 										<span class="dashicons dashicons-upload"></span>
-										<?php _e( 'Index Selected Forums', 'wpforo' ); ?>
+										<?php esc_html_e( 'Index Selected Forums', 'wpforo' ); ?>
 									</button>
 								</div>
 							<?php else : ?>
-								<p class="wpforo-ai-no-forums"><?php _e( 'No forums found.', 'wpforo' ); ?></p>
+								<p class="wpforo-ai-no-forums"><?php esc_html_e( 'No forums found.', 'wpforo' ); ?></p>
 							<?php endif; ?>
 						</form>
 					</div>
 
 					<!-- Custom Indexing Column -->
 					<div class="wpforo-ai-ingest-column wpforo-ai-filtered-index">
-						<h3><?php _e( 'Custom Indexing', 'wpforo' ); ?></h3>
+						<h3><?php esc_html_e( 'Custom Indexing', 'wpforo' ); ?></h3>
 						<p class="description">
-							<?php _e( 'Index topics using custom filters. Combine date range with other filters.', 'wpforo' ); ?>
+							<?php esc_html_e( 'Index topics using custom filters. Combine date range with other filters.', 'wpforo' ); ?>
 						</p>
 
 						<form method="post" action="" class="wpforo-ai-filtered-ingest-form">
@@ -610,36 +610,36 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 
 							<!-- Date Range Filter -->
 							<div class="form-row wpforo-ai-date-range">
-								<label><?php _e( 'Date Range', 'wpforo' ); ?></label>
+								<label><?php esc_html_e( 'Date Range', 'wpforo' ); ?></label>
 								<div class="wpforo-ai-date-inputs">
 									<input type="date" id="filter-date-from" name="date_from" class="regular-text" placeholder="<?php esc_attr_e( 'From', 'wpforo' ); ?>">
-									<span class="wpforo-ai-date-separator"><?php _e( 'to', 'wpforo' ); ?></span>
+									<span class="wpforo-ai-date-separator"><?php esc_html_e( 'to', 'wpforo' ); ?></span>
 									<input type="date" id="filter-date-to" name="date_to" class="regular-text" placeholder="<?php esc_attr_e( 'To', 'wpforo' ); ?>">
 								</div>
 								<p class="description">
-									<?php _e( 'Filter by topic creation date. Can be combined with any other filter.', 'wpforo' ); ?>
+									<?php esc_html_e( 'Filter by topic creation date. Can be combined with any other filter.', 'wpforo' ); ?>
 								</p>
 							</div>
 
 							<!-- Topic Tags Filter -->
 							<div class="form-row">
 								<label for="filter-tags">
-									<?php _e( 'Topic Tags', 'wpforo' ); ?>
+									<?php esc_html_e( 'Topic Tags', 'wpforo' ); ?>
 								</label>
 								<input type="text" id="filter-tags" name="topic_tags" class="regular-text wpforo-ai-tags-input" placeholder="<?php esc_attr_e( 'Start typing to search tags...', 'wpforo' ); ?>" autocomplete="off">
 								<p class="description">
-									<?php _e( 'Type to search and select tags (comma-separated). Cannot be combined with User IDs filter.', 'wpforo' ); ?>
+									<?php esc_html_e( 'Type to search and select tags (comma-separated). Cannot be combined with User IDs filter.', 'wpforo' ); ?>
 								</p>
 							</div>
 
 							<!-- Topic User IDs Filter -->
 							<div class="form-row">
 								<label for="filter-userids">
-									<?php _e( 'Topic Author User IDs', 'wpforo' ); ?>
+									<?php esc_html_e( 'Topic Author User IDs', 'wpforo' ); ?>
 								</label>
 								<input type="text" id="filter-userids" name="user_ids" class="regular-text" placeholder="<?php esc_attr_e( 'e.g., 1, 5, 12', 'wpforo' ); ?>">
 								<p class="description">
-									<?php _e( 'Comma-separated user IDs. Cannot be combined with Tags filter.', 'wpforo' ); ?>
+									<?php esc_html_e( 'Comma-separated user IDs. Cannot be combined with Tags filter.', 'wpforo' ); ?>
 								</p>
 							</div>
 
@@ -648,18 +648,18 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 							<!-- Specific Topics Filter (independent) -->
 							<div class="form-row">
 								<label for="filter-topics">
-									<?php _e( 'Specific Topic IDs or URLs', 'wpforo' ); ?>
+									<?php esc_html_e( 'Specific Topic IDs or URLs', 'wpforo' ); ?>
 								</label>
 								<textarea id="filter-topics" name="topic_inputs" class="large-text" rows="3" placeholder="<?php esc_attr_e( "e.g., 123, 456\nhttps://yourforum.com/topic/sample-topic/", 'wpforo' ); ?>"></textarea>
 								<p class="description">
-									<?php _e( 'Comma or newline separated. This filter works independently - ignores other filters above.', 'wpforo' ); ?>
+									<?php esc_html_e( 'Comma or newline separated. This filter works independently - ignores other filters above.', 'wpforo' ); ?>
 								</p>
 							</div>
 
 							<div class="form-actions">
 								<button type="submit" class="button button-primary button-large">
 									<span class="dashicons dashicons-upload"></span>
-									<?php _e( 'Index Filtered Topics', 'wpforo' ); ?>
+									<?php esc_html_e( 'Index Filtered Topics', 'wpforo' ); ?>
 								</button>
 							</div>
 						</form>
@@ -670,7 +670,7 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 				<div class="wpforo-ai-quick-actions">
 					<button type="button" class="button wpforo-ai-reindex-all" data-confirm="<?php esc_attr_e( 'This will re-index all topics. Continue?', 'wpforo' ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wpforo_ai_reindex_all' ) ); ?>">
 						<span class="dashicons dashicons-update"></span>
-						<?php _e( 'Re-Index All Topics', 'wpforo' ); ?>
+						<?php esc_html_e( 'Re-Index All Topics', 'wpforo' ); ?>
 					</button>
 					<?php
 					// Show Re-Index Topic Images button for Professional+ plans
@@ -679,16 +679,16 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 					?>
 					<button type="button" class="button wpforo-ai-reindex-images" data-confirm="<?php esc_attr_e( 'This will re-index all topics that contain images. Topics without images will not be affected. Continue?', 'wpforo' ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wpforo_ai_reindex_images' ) ); ?>">
 						<span class="dashicons dashicons-format-image"></span>
-						<?php _e( 'Re-Index Topic Images', 'wpforo' ); ?>
+						<?php esc_html_e( 'Re-Index Topic Images', 'wpforo' ); ?>
 					</button>
 					<?php endif; ?>
 					<button type="button" class="button wpforo-ai-cleanup-session" data-scope="forum" data-confirm="<?php esc_attr_e( 'Reset stuck forum indexing session? This clears pending queues, cron jobs and cached state for BOTH local and cloud modes. Already-indexed topics are NOT affected.', 'wpforo' ); ?>" title="<?php esc_attr_e( 'Clears pending indexing queues, WP-Cron jobs, session locks and status caches. Use this if indexing is stuck on "Indexing..." but nothing is progressing. Works for both local and cloud storage modes. Does not delete any indexed data.', 'wpforo' ); ?>">
 						<span class="dashicons dashicons-update-alt"></span>
-						<?php _e( 'Cleanup Indexing Session', 'wpforo' ); ?>
+						<?php esc_html_e( 'Cleanup Indexing Session', 'wpforo' ); ?>
 					</button>
 					<button type="button" class="button button-link-delete wpforo-ai-clear-database" data-confirm="<?php esc_attr_e( 'Are you sure? This will delete ALL indexed data and cannot be undone!', 'wpforo' ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wpforo_ai_clear_database' ) ); ?>">
 						<span class="dashicons dashicons-trash"></span>
-						<?php _e( 'Clear Forum Index', 'wpforo' ); ?>
+						<?php esc_html_e( 'Clear Forum Index', 'wpforo' ); ?>
 					</button>
 				</div>
 			</div>
@@ -697,11 +697,11 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
         <!-- Chunking Configuration Box -->
         <div class="wpforo-ai-box wpforo-ai-chunking-config-box">
             <div class="wpforo-ai-box-header">
-                <h2><?php _e( 'Chunking Configuration', 'wpforo' ); ?></h2>
+                <h2><?php esc_html_e( 'Chunking Configuration', 'wpforo' ); ?></h2>
             </div>
             <div class="wpforo-ai-box-body">
                 <p class="wpforo-ai-description">
-                    <?php _e( 'Configure how forum content is split into chunks for vector indexing. These settings affect search quality and cost.', 'wpforo' ); ?>
+                    <?php esc_html_e( 'Configure how forum content is split into chunks for vector indexing. These settings affect search quality and cost.', 'wpforo' ); ?>
                 </p>
 
                 <form method="post" action="" class="wpforo-ai-chunking-form">
@@ -719,57 +719,57 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
                         <div class="chunking-setting-row">
                             <div class="setting-label">
                                 <label for="wpforo-ai-chunk-size">
-                                    <?php _e( 'Chunk Size (tokens)', 'wpforo' ); ?>
+                                    <?php esc_html_e( 'Chunk Size (tokens)', 'wpforo' ); ?>
                                 </label>
                                 <p class="description">
-                                    <?php _e( 'Number of tokens per chunk. 1 token ≈ 4 characters. Smaller chunks give more precise search results. Larger chunks provide more context but may include less relevant content. Default: 512 (~2000 characters)', 'wpforo' ); ?>
+                                    <?php esc_html_e( 'Number of tokens per chunk. 1 token ≈ 4 characters. Smaller chunks give more precise search results. Larger chunks provide more context but may include less relevant content. Default: 512 (~2000 characters)', 'wpforo' ); ?>
                                 </p>
                             </div>
                             <div class="setting-control">
                                 <input type="number" id="wpforo-ai-chunk-size" name="chunk_size" class="regular-text" value="<?php echo esc_attr( $saved_chunk_size ); ?>" min="100" max="1024">
-                                <span class="input-hint"><?php _e( 'Range: 100-1024 tokens', 'wpforo' ); ?></span>
+                                <span class="input-hint"><?php esc_html_e( 'Range: 100-1024 tokens', 'wpforo' ); ?></span>
                             </div>
                         </div>
 
                         <div class="chunking-setting-row">
                             <div class="setting-label">
                                 <label for="wpforo-ai-overlap-percent">
-                                    <?php _e( 'Overlap Percentage (%)', 'wpforo' ); ?>
+                                    <?php esc_html_e( 'Overlap Percentage (%)', 'wpforo' ); ?>
                                 </label>
                                 <p class="description">
-                                    <?php _e( 'Percentage of overlap between consecutive chunks. Helps maintain context across chunk boundaries. Default: 20%', 'wpforo' ); ?>
+                                    <?php esc_html_e( 'Percentage of overlap between consecutive chunks. Helps maintain context across chunk boundaries. Default: 20%', 'wpforo' ); ?>
                                 </p>
                             </div>
                             <div class="setting-control">
                                 <input type="number" id="wpforo-ai-overlap-percent" name="overlap_percent" class="regular-text" value="<?php echo esc_attr( $saved_overlap_percent ); ?>" min="5" max="50">
-                                <span class="input-hint"><?php _e( 'Range: 5-50%', 'wpforo' ); ?></span>
+                                <span class="input-hint"><?php esc_html_e( 'Range: 5-50%', 'wpforo' ); ?></span>
                             </div>
                         </div>
 
                         <div class="chunking-setting-row">
                             <div class="setting-label">
                                 <label for="wpforo-ai-pagination-size">
-                                    <?php _e( 'Topics Per Batch', 'wpforo' ); ?>
+                                    <?php esc_html_e( 'Topics Per Batch', 'wpforo' ); ?>
                                 </label>
                                 <p class="description">
-                                    <?php _e( 'Number of topics to process per batch during indexing. Lower values are more reliable but slower. Higher values are faster but may timeout on slower servers. Default: 10', 'wpforo' ); ?>
+                                    <?php esc_html_e( 'Number of topics to process per batch during indexing. Lower values are more reliable but slower. Higher values are faster but may timeout on slower servers. Default: 10', 'wpforo' ); ?>
                                 </p>
                             </div>
                             <div class="setting-control">
                                 <input type="number" id="wpforo-ai-pagination-size" name="pagination_size" class="regular-text" value="<?php echo esc_attr( $saved_pagination_size ); ?>" min="1" max="50">
-                                <span class="input-hint"><?php _e( 'Range: 1-50', 'wpforo' ); ?></span>
+                                <span class="input-hint"><?php esc_html_e( 'Range: 1-50', 'wpforo' ); ?></span>
                             </div>
                         </div>
 
                         <div class="chunking-info-notice">
                             <span class="dashicons dashicons-info"></span>
                             <div class="notice-content">
-                                <strong><?php _e( 'How this affects indexing:', 'wpforo' ); ?></strong>
+                                <strong><?php esc_html_e( 'How this affects indexing:', 'wpforo' ); ?></strong>
                                 <ul>
-                                    <li><?php _e( 'Larger chunk size = better context preservation, fewer vectors.', 'wpforo' ); ?></li>
-                                    <li><?php _e( 'Higher overlap = better search quality at chunk boundaries.', 'wpforo' ); ?></li>
-                                    <li><?php _e( 'More topics per step = faster re-indexing but uses more memory. Reduce if you experience memory issues.', 'wpforo' ); ?></li>
-                                    <li><?php _e( 'These settings will be used for all future indexing operations.', 'wpforo' ); ?></li>
+                                    <li><?php esc_html_e( 'Larger chunk size = better context preservation, fewer vectors.', 'wpforo' ); ?></li>
+                                    <li><?php esc_html_e( 'Higher overlap = better search quality at chunk boundaries.', 'wpforo' ); ?></li>
+                                    <li><?php esc_html_e( 'More topics per step = faster re-indexing but uses more memory. Reduce if you experience memory issues.', 'wpforo' ); ?></li>
+                                    <li><?php esc_html_e( 'These settings will be used for all future indexing operations.', 'wpforo' ); ?></li>
                                 </ul>
                             </div>
                         </div>
@@ -777,7 +777,7 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
                         <div class="chunking-actions">
                             <button type="submit" class="button button-primary button-large">
                                 <span class="dashicons dashicons-saved"></span>
-                                <?php _e( 'Save Configuration', 'wpforo' ); ?>
+                                <?php esc_html_e( 'Save Configuration', 'wpforo' ); ?>
                             </button>
                         </div>
                     </div>
@@ -789,39 +789,39 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 		<?php if ( $total_indexed > 0 ) : ?>
 			<div class="wpforo-ai-box wpforo-ai-search-test-box">
 				<div class="wpforo-ai-box-header">
-					<h2><?php _e( 'Test Semantic Search', 'wpforo' ); ?></h2>
+					<h2><?php esc_html_e( 'Test Semantic Search', 'wpforo' ); ?></h2>
 				</div>
 				<div class="wpforo-ai-box-body">
 					<p class="wpforo-ai-description">
-						<?php _e( 'Test the AI semantic search with your indexed topics. Results include metadata for generating topic and post URLs.', 'wpforo' ); ?>
+						<?php esc_html_e( 'Test the AI semantic search with your indexed topics. Results include metadata for generating topic and post URLs.', 'wpforo' ); ?>
 					</p>
 
 					<form id="wpforo-ai-search-test-form" class="wpforo-ai-search-test-form">
 						<?php wp_nonce_field( 'wpforo_ai_features_nonce' ); ?>
 						<div class="form-row">
 							<label for="search-query">
-								<?php _e( 'Search Query', 'wpforo' ); ?>
+								<?php esc_html_e( 'Search Query', 'wpforo' ); ?>
 							</label>
 							<input type="text" id="search-query" name="query" class="large-text" placeholder="<?php esc_attr_e( 'e.g., how to reset password', 'wpforo' ); ?>" required>
 							<p class="description">
-								<?php _e( 'Enter a natural language search query to test semantic search.', 'wpforo' ); ?>
+								<?php esc_html_e( 'Enter a natural language search query to test semantic search.', 'wpforo' ); ?>
 							</p>
 						</div>
 
 						<div class="form-row">
 							<label for="search-limit">
-								<?php _e( 'Number of Results', 'wpforo' ); ?>
+								<?php esc_html_e( 'Number of Results', 'wpforo' ); ?>
 							</label>
 							<input type="number" id="search-limit" name="limit" class="small-text" value="1" min="1" max="20">
 							<p class="description">
-								<?php _e( 'Maximum number of search results to return (1-20).', 'wpforo' ); ?>
+								<?php esc_html_e( 'Maximum number of search results to return (1-20).', 'wpforo' ); ?>
 							</p>
 						</div>
 
 						<div class="form-actions">
 							<button type="submit" class="button button-primary" id="search-test-btn">
 								<span class="dashicons dashicons-search"></span>
-								<?php _e( 'Test Search', 'wpforo' ); ?>
+								<?php esc_html_e( 'Test Search', 'wpforo' ); ?>
 							</button>
 							<span class="spinner" style="float:none; margin: 0 10px;"></span>
 						</div>
@@ -829,7 +829,7 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 
 					<!-- Search Results Display -->
 					<div id="search-test-results" class="wpforo-ai-search-results" style="display:none;">
-						<h3><?php _e( 'Search Results', 'wpforo' ); ?></h3>
+						<h3><?php esc_html_e( 'Search Results', 'wpforo' ); ?></h3>
 						<div id="search-results-content"></div>
 					</div>
 				</div>
@@ -841,25 +841,25 @@ function wpforo_ai_render_rag_indexing_tab( $is_connected, $status ) {
 		<?php if ( $is_indexing ) : ?>
 			<div class="wpforo-ai-box wpforo-ai-queue-info-box">
 				<div class="wpforo-ai-box-header">
-					<h2><?php _e( 'Indexing Queue', 'wpforo' ); ?></h2>
+					<h2><?php esc_html_e( 'Indexing Queue', 'wpforo' ); ?></h2>
 				</div>
 				<div class="wpforo-ai-box-body">
 					<div class="queue-info" id="wpforo-ai-queue-info">
 						<div class="queue-stat">
 							<span class="dashicons dashicons-hourglass"></span>
-							<span id="queue-pending">-</span> <?php _e( 'pending', 'wpforo' ); ?>
+							<span id="queue-pending">-</span> <?php esc_html_e( 'pending', 'wpforo' ); ?>
 						</div>
 						<div class="queue-stat">
 							<span class="dashicons dashicons-yes-alt"></span>
-							<span id="queue-completed">-</span> <?php _e( 'completed', 'wpforo' ); ?>
+							<span id="queue-completed">-</span> <?php esc_html_e( 'completed', 'wpforo' ); ?>
 						</div>
 						<div class="queue-stat">
 							<span class="dashicons dashicons-warning"></span>
-							<span id="queue-failed">-</span> <?php _e( 'failed', 'wpforo' ); ?>
+							<span id="queue-failed">-</span> <?php esc_html_e( 'failed', 'wpforo' ); ?>
 						</div>
 					</div>
 					<p class="description">
-						<?php _e( 'The queue updates automatically every 30 seconds while indexing is in progress.', 'wpforo' ); ?>
+						<?php esc_html_e( 'The queue updates automatically every 30 seconds while indexing is in progress.', 'wpforo' ); ?>
 					</p>
 				</div>
 			</div>

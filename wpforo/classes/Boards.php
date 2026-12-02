@@ -46,7 +46,7 @@ class Boards {
 	}
 	
 	public function init_list_table() {
-		if( wpfval( $_GET, 'page' ) === 'wpforo-boards' ) {
+		if( wpfval( $_GET, 'page' ) === 'wpforo-boards' ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 			$this->list_table = new BoardsListTable();
 			$this->list_table->prepare_items();
 		}
@@ -110,11 +110,11 @@ class Boards {
 		$board                  = array_merge( $this->default->board, (array) $board );
 		$board['boardid']       = intval( $board['boardid'] );
 		$board['pageid']        = wpforo_bigintval( $board['pageid'] );
-		$board['title']         = trim( strip_tags( (string) $board['title'] ) );
+		$board['title']         = trim( wp_strip_all_tags( (string) $board['title'] ) );
 		$board['is_standalone'] = (bool) intval( $board['is_standalone'] );
 		$board['status']        = (bool) intval( $board['status'] );
 		$board['slug']          = sanitize_title( $board['slug'], 'community' );
-		$board['locale']        = trim( strip_tags( (string) $board['locale'] ) );
+		$board['locale']        = trim( wp_strip_all_tags( (string) $board['locale'] ) );
 		$board['excld_urls']    = array_values(
 			array_unique(
 				array_filter(
@@ -145,8 +145,8 @@ class Boards {
 			)
 		) : $board['settings'] ) );
 		$board['settings']          = wpforo_array_args_cast_and_merge( $board['settings'], $this->default->board['settings'] );
-		$board['settings']['title'] = trim( strip_tags( (string) $board['settings']['title'] ) );
-		$board['settings']['desc']  = trim( strip_tags( (string) $board['settings']['desc'] ) );
+		$board['settings']['title'] = trim( wp_strip_all_tags( (string) $board['settings']['title'] ) );
+		$board['settings']['desc']  = trim( wp_strip_all_tags( (string) $board['settings']['desc'] ) );
 		// -- END -- decode board settings
 		
 		if( ! $board['locale'] ) $board['locale'] = wpforo_get_site_default_locale();
@@ -470,7 +470,7 @@ class Boards {
 	 */
 	public function init_current( $args = [] ) {
 		if( ! WPF()->is_installed() ) return;
-		$get = wp_unslash( array_merge( WPF()->GET, $_GET ) );
+		$get = wp_unslash( array_merge( WPF()->GET, $_GET ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 		if( is_numeric( $args ) ) $args = [ 'boardid' => intval( $args ) ];
 		$board = [];
 		if( is_null( $boardid = wpfval( $args, 'boardid' ) ) && is_null( $boardid = wpfval( $get, 'boardid' ) ) && is_null(
@@ -555,6 +555,7 @@ class Boards {
 		## @TODO need to test with or without lang plugins
 		//		if( $lang = wpforo_get_query_var_lang() ) $this->full_route = "/$lang" . $this->full_route;
 		
+		// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- wpForo ships translation files in its own /languages folder and reloads the domain when a board uses another locale.
 		load_plugin_textdomain( 'wpforo', false, basename( WPFORO_DIR ) . '/languages' );
 		
 		$this->is_inited[ $this->board['boardid'] ] = true;

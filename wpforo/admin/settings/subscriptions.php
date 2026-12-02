@@ -12,7 +12,7 @@ WPF()->settings->form_field( 'subscriptions', 'user_following_notify' );
 ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-email-alt" style="font-size: 22px;"></span>&nbsp; <?php _e( 'Email Template - Subscription Confirmation', 'wpforo' ) ?>
+        <span class="dashicons dashicons-email-alt" style="font-size: 22px;"></span>&nbsp; <?php esc_html_e( 'Email Template - Subscription Confirmation', 'wpforo' ) ?>
     </div>
 
 <?php
@@ -21,7 +21,7 @@ WPF()->settings->form_field( 'subscriptions', 'confirmation_email_message' );
 ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-email-alt" style="font-size: 22px;"></span>&nbsp; <?php _e( 'Email Template - New Topic Notification', 'wpforo' ) ?>
+        <span class="dashicons dashicons-email-alt" style="font-size: 22px;"></span>&nbsp; <?php esc_html_e( 'Email Template - New Topic Notification', 'wpforo' ) ?>
     </div>
 
 <?php
@@ -30,7 +30,7 @@ WPF()->settings->form_field( 'subscriptions', 'new_topic_notification_email_mess
 ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-email-alt" style="font-size: 22px;"></span>&nbsp; <?php _e( 'Email Template - New Reply Notification', 'wpforo' ) ?>
+        <span class="dashicons dashicons-email-alt" style="font-size: 22px;"></span>&nbsp; <?php esc_html_e( 'Email Template - New Reply Notification', 'wpforo' ) ?>
     </div>
 
 <?php
@@ -39,7 +39,7 @@ WPF()->settings->form_field( 'subscriptions', 'new_post_notification_email_messa
 ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-email-alt" style="font-size: 22px;"></span>&nbsp; <?php _e( 'Email Template - User Mentioning', 'wpforo' ) ?>
+        <span class="dashicons dashicons-email-alt" style="font-size: 22px;"></span>&nbsp; <?php esc_html_e( 'Email Template - User Mentioning', 'wpforo' ) ?>
     </div>
 
 <?php
@@ -48,7 +48,7 @@ WPF()->settings->form_field( 'subscriptions', 'user_mention_email_message' );
 ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-email-alt" style="font-size: 22px;"></span>&nbsp; <?php _e( 'Email Template - User Following', 'wpforo' ) ?>
+        <span class="dashicons dashicons-email-alt" style="font-size: 22px;"></span>&nbsp; <?php esc_html_e( 'Email Template - User Following', 'wpforo' ) ?>
     </div>
 
 <?php

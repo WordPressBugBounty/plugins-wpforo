@@ -47,13 +47,14 @@ class OnlineMembers extends WP_Widget {
                     </li>
                 </ul>';
 		} else {
-			echo '<p class="wpf-widget-note">&nbsp;' . wpforo_phrase( 'No online members at the moment', false ) . '</p>';
+			echo '<p class="wpf-widget-note">&nbsp;' . esc_html( wpforo_phrase( 'No online members at the moment', false ) ) . '</p>';
 		}
 
         return ob_get_clean();
     }
 
 	public function load_ajax_widget() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Public read-only AJAX loader that renders the widget; nothing is changed.
 		$_POST = wp_unslash( $_POST );
 		$instance  = json_decode( (string) wpfval( $_POST, 'instance' ), true );
 
@@ -75,6 +76,7 @@ class OnlineMembers extends WP_Widget {
 		}
 
         wp_send_json_success( ['html' => $this->get_widget( $instance )] );
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 
 	public function widget( $args, $instance ) {
@@ -88,9 +90,9 @@ class OnlineMembers extends WP_Widget {
 		$html = $this->get_widget( $data['instance'] );
         $json = wp_json_encode( $data );
 		wp_enqueue_script( 'wpforo-widgets-js' );
-		echo $args['before_widget'] . '<div id="wpf-widget-online-users" class="wpforo-widget-wrap">';
-		if( $instance['title'] ) echo $args['before_title'] . apply_filters( 'widget_title', $instance['title'] ) . $args['after_title'];
-		echo '<div class="wpforo-widget-content wpforo-ajax-widget wpforo-ajax-widget-onload-false" data-json="' . esc_attr( $json ) . '">' . $html . '</div></div>' . $args['after_widget'];
+		echo $args['before_widget'] . '<div id="wpf-widget-online-users" class="wpforo-widget-wrap">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sidebar wrapper markup supplied by the theme.
+		if( $instance['title'] ) echo $args['before_title'] . wp_kses_post( apply_filters( 'widget_title', $instance['title'] ) ) . $args['after_title']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sidebar wrapper markup supplied by the theme.
+		echo '<div class="wpforo-widget-content wpforo-ajax-widget wpforo-ajax-widget-onload-false" data-json="' . esc_attr( $json ) . '">' . $html . '</div></div>' . $args['after_widget']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Widget HTML built by the widget class.
 	}
 
 	public function form( $instance ) {
@@ -103,32 +105,32 @@ class OnlineMembers extends WP_Widget {
 		?>
         <div class="wpf-wdg-wrapper">
             <p>
-                <label for="<?php echo $this->get_field_id( 'title' ) ?>"><?php _e( 'Title', 'wpforo' ); ?>:</label>
-                <input id="<?php echo $this->get_field_id( 'title' ) ?>" class="widefat" name="<?php echo esc_attr( $this->get_field_name( 'title' ) ); ?>" type="text" value="<?php echo esc_attr( $title ); ?>">
+                <label for="<?php echo esc_attr( $this->get_field_id( 'title' ) ) ?>"><?php esc_html_e( 'Title', 'wpforo' ); ?>:</label>
+                <input id="<?php echo esc_attr( $this->get_field_id( 'title' ) ) ?>" class="widefat" name="<?php echo esc_attr( $this->get_field_name( 'title' ) ); ?>" type="text" value="<?php echo esc_attr( $title ); ?>">
             </p>
             <p>
-                <label for="<?php echo $this->get_field_id( 'groupids' ) ?>"><?php _e( 'User Groups', 'wpforo' ); ?></label>&nbsp;
-                <select id="<?php echo $this->get_field_id( 'groupids' ) ?>" name="<?php echo esc_attr( $this->get_field_name( 'groupids' ) ); ?>[]" multiple required>
+                <label for="<?php echo esc_attr( $this->get_field_id( 'groupids' ) ) ?>"><?php esc_html_e( 'User Groups', 'wpforo' ); ?></label>&nbsp;
+                <select id="<?php echo esc_attr( $this->get_field_id( 'groupids' ) ) ?>" name="<?php echo esc_attr( $this->get_field_name( 'groupids' ) ); ?>[]" multiple required>
 		            <?php WPF()->usergroup->show_selectbox( $groupids, 4 ) ?>
                 </select>
             </p>
             <p>
-                <label for="<?php echo $this->get_field_id( 'count' ) ?>"><?php _e( 'Number of Items', 'wpforo' ); ?></label>&nbsp;
-                <input id="<?php echo $this->get_field_id( 'count' ) ?>" type="number" min="1" style="width: 53px;" name="<?php echo esc_attr( $this->get_field_name( 'count' ) ); ?>" value="<?php echo esc_attr( $count ); ?>">
+                <label for="<?php echo esc_attr( $this->get_field_id( 'count' ) ) ?>"><?php esc_html_e( 'Number of Items', 'wpforo' ); ?></label>&nbsp;
+                <input id="<?php echo esc_attr( $this->get_field_id( 'count' ) ) ?>" type="number" min="1" style="width: 53px;" name="<?php echo esc_attr( $this->get_field_name( 'count' ) ); ?>" value="<?php echo esc_attr( $count ); ?>">
             </p>
             <p>
-                <span><?php _e( 'Display with avatars', 'wpforo' ); ?> : </span>
+                <span><?php esc_html_e( 'Display with avatars', 'wpforo' ); ?> : </span>
 
-                <label for="<?php echo $this->get_field_id( 'display_avatar' ) ?>_1"><?php _e( 'Yes', 'wpforo' ); ?></label>
-                <input id="<?php echo $this->get_field_id( 'display_avatar' ) ?>_1" value="1" <?php checked( $display_avatar ); ?> type="radio" name="<?php echo esc_attr( $this->get_field_name( 'display_avatar' ) ); ?>">
+                <label for="<?php echo esc_attr( $this->get_field_id( 'display_avatar' ) ) ?>_1"><?php esc_html_e( 'Yes', 'wpforo' ); ?></label>
+                <input id="<?php echo esc_attr( $this->get_field_id( 'display_avatar' ) ) ?>_1" value="1" <?php checked( $display_avatar ); ?> type="radio" name="<?php echo esc_attr( $this->get_field_name( 'display_avatar' ) ); ?>">
 
-                <label for="<?php echo $this->get_field_id( 'display_avatar' ) ?>_0"><?php _e( 'No', 'wpforo' ); ?></label>
-                <input id="<?php echo $this->get_field_id( 'display_avatar' ) ?>_0" value="0" <?php checked( $display_avatar, false ); ?> type="radio" name="<?php echo esc_attr( $this->get_field_name( 'display_avatar' ) ); ?>">
+                <label for="<?php echo esc_attr( $this->get_field_id( 'display_avatar' ) ) ?>_0"><?php esc_html_e( 'No', 'wpforo' ); ?></label>
+                <input id="<?php echo esc_attr( $this->get_field_id( 'display_avatar' ) ) ?>_0" value="0" <?php checked( $display_avatar, false ); ?> type="radio" name="<?php echo esc_attr( $this->get_field_name( 'display_avatar' ) ); ?>">
             </p>
             <p>
-                <label for="<?php echo $this->get_field_id( 'refresh_interval' ) ?>"><?php _e( 'Auto Refresh Interval Seconds', 'wpforo' ); ?></label>&nbsp;
-                <input id="<?php echo $this->get_field_id( 'refresh_interval' ) ?>" type="number" min="0" style="display: inline-block; width: 53px;" name="<?php echo esc_attr( $this->get_field_name( 'refresh_interval' ) ); ?>" value="<?php echo esc_attr( $refresh_interval ); ?>">
-                <span style="color: #ccc"><?php _e( 'Set 0 to disable autorefresh', 'wpforo' ) ?></span>
+                <label for="<?php echo esc_attr( $this->get_field_id( 'refresh_interval' ) ) ?>"><?php esc_html_e( 'Auto Refresh Interval Seconds', 'wpforo' ); ?></label>&nbsp;
+                <input id="<?php echo esc_attr( $this->get_field_id( 'refresh_interval' ) ) ?>" type="number" min="0" style="display: inline-block; width: 53px;" name="<?php echo esc_attr( $this->get_field_name( 'refresh_interval' ) ); ?>" value="<?php echo esc_attr( $refresh_interval ); ?>">
+                <span style="color: #ccc"><?php esc_html_e( 'Set 0 to disable autorefresh', 'wpforo' ) ?></span>
             </p>
         </div>
 		<?php
@@ -137,7 +139,7 @@ class OnlineMembers extends WP_Widget {
 	public function update( $new_instance, $old_instance ) {
 		$new_instance                 = wpforo_parse_args( $new_instance, $this->default_instance );
 		$instance                     = [];
-		$instance['title']            = strip_tags( (string) $new_instance['title'] );
+		$instance['title']            = wp_strip_all_tags( (string) $new_instance['title'] );
 		$instance['count']            = (int) $new_instance['count'];
 		$instance['display_avatar']   = (bool) (int) $new_instance['display_avatar'];
 		$instance['groupids']         = array_filter( wpforo_parse_args( $new_instance['groupids'] ) );

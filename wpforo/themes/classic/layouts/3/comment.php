@@ -5,7 +5,7 @@ if( ! defined( 'ABSPATH' ) ) exit;
 function wpforo_qa_comment_template( $comment, $forum = [], $topic = [] ) {
 	if( ! $forum ) $forum = (array) wpfval( WPF()->current_object, 'forum' );
 	$comment_member = wpforo_member( $comment ); ?>
-    <div id="post-<?php echo wpforo_bigintval( $comment['postid'] ) ?>" data-postid="<?php echo wpforo_bigintval( $comment['postid'] ) ?>" data-userid="<?php echo wpforo_bigintval( $comment_member['userid'] ) ?>" data-mention="<?php echo esc_attr( ( wpforo_setting( 'profiles', 'mention_nicknames' ) ? $comment_member['user_nicename'] : '' ) ) ?>" data-isowner="<?php echo esc_attr( (int) (bool) wpforo_is_owner( $comment_member['userid'] ) ) ?>" class="comment-wrap">
+    <div id="post-<?php echo esc_attr( wpforo_bigintval( $comment['postid'] ) ) ?>" data-postid="<?php echo esc_attr( wpforo_bigintval( $comment['postid'] ) ) ?>" data-userid="<?php echo esc_attr( wpforo_bigintval( $comment_member['userid'] ) ) ?>" data-mention="<?php echo esc_attr( ( wpforo_setting( 'profiles', 'mention_nicknames' ) ? $comment_member['user_nicename'] : '' ) ) ?>" data-isowner="<?php echo esc_attr( (int) (bool) wpforo_is_owner( $comment_member['userid'] ) ) ?>" class="comment-wrap">
         <div class="wpforo-comment wpfcl-1">
             <div class="wpf-left">
                 <div class="wpf-comment-icon wpfcl-0"><i class="fas fa-reply fa-rotate-180"></i></div>

@@ -240,7 +240,7 @@ function wpforo_ai_handle_form_actions() {
 		'clear_forum_index' => 'forum_ingest', // Clear and Index share the same form
 	];
 	$nonce_action = 'wpforo_ai_' . ( isset( $shared_nonce_actions[ $action ] ) ? $shared_nonce_actions[ $action ] : $action );
-	if ( ! isset( $_POST['_wpnonce'] ) || ! wp_verify_nonce( $_POST['_wpnonce'], $nonce_action ) ) {
+	if ( ! isset( $_POST['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ), $nonce_action ) ) {
 		return [
 			'type'    => 'error',
 			'message' => __( 'Security check failed. Please try again.', 'wpforo' ),
@@ -333,7 +333,7 @@ function wpforo_ai_handle_connect() {
 		return [
 			'type'    => 'error',
 			'message' => sprintf(
-				__( 'Connection failed: %s', 'wpforo' ),
+				/* translators: %s: error message */ __( 'Connection failed: %s', 'wpforo' ),
 				$response->get_error_message()
 			),
 		];
@@ -392,7 +392,7 @@ function wpforo_ai_handle_connect() {
 	if ( empty( $message ) ) {
 		$credits = wpfval( $subscription, 'credits_total' ) ?: 500;
 		$message = sprintf(
-			__( 'Successfully connected! You have %s credits to get started.', 'wpforo' ),
+			/* translators: %s: credits */ __( 'Successfully connected! You have %s credits to get started.', 'wpforo' ),
 			number_format( $credits )
 		);
 	}
@@ -409,6 +409,7 @@ function wpforo_ai_handle_connect() {
  * @return array Notice data
  */
 function wpforo_ai_handle_disconnect() {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in wpforo_ai_handle_form_actions() before this handler is dispatched.
 	$confirm = (bool) wpfval( $_POST, 'confirm' );
 
 	if ( ! $confirm ) {
@@ -427,7 +428,7 @@ function wpforo_ai_handle_disconnect() {
 		return [
 			'type'    => 'error',
 			'message' => sprintf(
-				__( 'Disconnection failed: %s', 'wpforo' ),
+				/* translators: %s: error message */ __( 'Disconnection failed: %s', 'wpforo' ),
 				$response->get_error_message()
 			),
 		];
@@ -478,6 +479,7 @@ function wpforo_ai_handle_disconnect() {
 		'type'    => 'success',
 		'message' => __( 'Service disconnected successfully. Your credits are preserved and will be restored when you reconnect. Your indexed content will be deleted after 30 days. You can reconnect anytime with the same site URL.', 'wpforo' ),
 	];
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 /**
@@ -579,7 +581,7 @@ function wpforo_ai_display_notice( $notice ) {
 
 	$class = 'notice notice-' . esc_attr( $type ) . ' is-dismissible';
 	?>
-	<div class="<?php echo $class; ?>">
+	<div class="<?php echo esc_attr( $class ); ?>">
 		<p><?php echo wp_kses_post( $message ); ?></p>
 	</div>
 	<?php
@@ -626,7 +628,7 @@ function wpforo_ai_get_user_timezone() {
 
 	// 2. Fall back to WordPress site timezone
 	if ( empty( $timezone_string ) ) {
-		$timezone_string = wp_timezone_string();
+		$timezone_string = wpforo_timezone_string();
 	}
 
 	// 3. Fall back to UTC
@@ -683,7 +685,7 @@ function wpforo_ai_format_datetime( $utc_datetime, $format = '' ) {
 		return date_i18n( $format, $datetime->getTimestamp() + $datetime->getOffset() );
 	} catch ( Exception $e ) {
 		// Fallback to original value if parsing fails
-		return is_numeric( $utc_datetime ) ? date( $format, $utc_datetime ) : $utc_datetime;
+		return is_numeric( $utc_datetime ) ? gmdate( $format, $utc_datetime ) : $utc_datetime;
 	}
 }
 
@@ -780,7 +782,7 @@ function wpforo_ai_format_time_until( $date ) {
  * @return array Notice data
  */
 function wpforo_ai_handle_manual_ingest() {
-	$topic_input = sanitize_text_field( wpfval( $_POST, 'topic_input' ) );
+	$topic_input = sanitize_text_field( wpfval( $_POST, 'topic_input' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in wpforo_ai_handle_form_actions() before this handler is dispatched.
 
 	if ( empty( $topic_input ) ) {
 		return [
@@ -810,7 +812,7 @@ function wpforo_ai_handle_manual_ingest() {
 		return [
 			'type'    => 'error',
 			'message' => sprintf(
-				__( 'Content indexing failed: %s', 'wpforo' ),
+				/* translators: %s: error message */ __( 'Content indexing failed: %s', 'wpforo' ),
 				$response->get_error_message()
 			),
 		];
@@ -828,7 +830,7 @@ function wpforo_ai_handle_manual_ingest() {
 		return [
 			'type'    => 'info',
 			'message' => sprintf(
-				__( 'Topic #%d is already up to date. All %d posts are unchanged, no reindexing needed. (0 credits used)', 'wpforo' ),
+				/* translators: 1: topic id, 2: posts unchanged */ __( 'Topic #%d is already up to date. All %d posts are unchanged, no reindexing needed. (0 credits used)', 'wpforo' ),
 				$topic_id,
 				$posts_unchanged
 			),
@@ -844,14 +846,14 @@ function wpforo_ai_handle_manual_ingest() {
 	// For queued jobs (local mode), credits are consumed during async processing
 	$credits_message = ( $topics_queued > 0 && $credits_consumed === 0 )
 		? __( 'Credits will be consumed during processing.', 'wpforo' )
-		: sprintf( __( '%d credit(s) used.', 'wpforo' ), $credits_consumed );
+		: sprintf( /* translators: %d: credits consumed */ __( '%d credit(s) used.', 'wpforo' ), $credits_consumed );
 
 	if ( $posts_changed > 0 || ( $posts_new > 0 && $posts_unchanged > 0 ) ) {
 		// This is an UPDATE to an existing topic
 		return [
 			'type'    => 'success',
 			'message' => sprintf(
-				__( 'Topic #%d update queued. %d posts to re-index (%d changed, %d new). %s', 'wpforo' ),
+				/* translators: 1: topic id, 2: posts changed, 3: posts changed, 4: posts new, 5: credits message */ __( 'Topic #%d update queued. %d posts to re-index (%d changed, %d new). %s', 'wpforo' ),
 				$topic_id,
 				$posts_changed + $posts_new,
 				$posts_changed,
@@ -864,7 +866,7 @@ function wpforo_ai_handle_manual_ingest() {
 	return [
 		'type'    => 'success',
 		'message' => sprintf(
-			__( 'Topic #%d has been queued for indexing. Check the status box for progress. %s', 'wpforo' ),
+			/* translators: 1: topic id, 2: credits message */ __( 'Topic #%d has been queued for indexing. Check the status box for progress. %s', 'wpforo' ),
 			$topic_id,
 			$credits_message
 		),
@@ -877,6 +879,7 @@ function wpforo_ai_handle_manual_ingest() {
  * @return array Notice data
  */
 function wpforo_ai_handle_filtered_ingest() {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in wpforo_ai_handle_form_actions() before this handler is dispatched.
 	$date_from    = sanitize_text_field( wpfval( $_POST, 'date_from' ) );
 	$date_to      = sanitize_text_field( wpfval( $_POST, 'date_to' ) );
 	$topic_tags   = sanitize_text_field( wpfval( $_POST, 'topic_tags' ) );
@@ -907,7 +910,7 @@ function wpforo_ai_handle_filtered_ingest() {
 			return [
 				'type'    => 'error',
 				'message' => sprintf(
-					__( 'Could not find topics for: %s', 'wpforo' ),
+					/* translators: %s: text */ __( 'Could not find topics for: %s', 'wpforo' ),
 					implode( ', ', array_slice( $invalid_inputs, 0, 5 ) )
 				),
 			];
@@ -934,7 +937,7 @@ function wpforo_ai_handle_filtered_ingest() {
 			return [
 				'type'    => 'error',
 				'message' => sprintf(
-					__( 'Content indexing failed: %s', 'wpforo' ),
+					/* translators: %s: error message */ __( 'Content indexing failed: %s', 'wpforo' ),
 					$response->get_error_message()
 				),
 			];
@@ -950,12 +953,12 @@ function wpforo_ai_handle_filtered_ingest() {
 		// For queued jobs (local mode), credits are consumed during async processing
 		if ( $topics_queued > 0 && $credits_consumed === 0 ) {
 			$message = sprintf(
-				__( '%d topic(s) queued for indexing. Credits will be consumed during processing.', 'wpforo' ),
+				/* translators: %d: count */ __( '%d topic(s) queued for indexing. Credits will be consumed during processing.', 'wpforo' ),
 				count( $topic_ids )
 			);
 		} else {
 			$message = sprintf(
-				__( '%d topic(s) queued for indexing. %d credit(s) used.', 'wpforo' ),
+				/* translators: 1: count, 2: credits consumed */ __( '%d topic(s) queued for indexing. %d credit(s) used.', 'wpforo' ),
 				count( $topic_ids ),
 				$credits_consumed
 			);
@@ -963,7 +966,7 @@ function wpforo_ai_handle_filtered_ingest() {
 
 		if ( ! empty( $invalid_inputs ) ) {
 			$message .= ' ' . sprintf(
-				__( 'Note: Could not find topics for: %s', 'wpforo' ),
+				/* translators: %s: text */ __( 'Note: Could not find topics for: %s', 'wpforo' ),
 				implode( ', ', array_slice( $invalid_inputs, 0, 3 ) )
 			);
 		}
@@ -1019,8 +1022,7 @@ function wpforo_ai_handle_filtered_ingest() {
 	if ( ! empty( $user_ids ) ) {
 		$user_id_array = array_map( 'intval', array_filter( explode( ',', $user_ids ) ) );
 		if ( ! empty( $user_id_array ) ) {
-			$placeholders = implode( ', ', array_fill( 0, count( $user_id_array ), '%d' ) );
-			$where_conditions[] = $wpdb->prepare( "`userid` IN ($placeholders)", ...$user_id_array );
+			$where_conditions[] = $wpdb->prepare( "`userid` IN (" . implode( ', ', array_fill( 0, count( $user_id_array ), '%d' ) ) . ")", ...$user_id_array );
 		}
 	}
 
@@ -1050,6 +1052,7 @@ function wpforo_ai_handle_filtered_ingest() {
 	$where_sql = implode( ' AND ', $where_conditions );
 	$sql = "SELECT * FROM `{$table}` WHERE {$where_sql} ORDER BY `created` DESC LIMIT 500";
 
+	// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery -- Admin-started indexing run on wpForo's own topics table, which has no WordPress API. Every condition of the WHERE clause is prepared individually above; the rest of the query is fixed SQL.
 	$topics = $wpdb->get_results( $sql, ARRAY_A );
 
 	if ( empty( $topics ) ) {
@@ -1067,7 +1070,7 @@ function wpforo_ai_handle_filtered_ingest() {
 		return [
 			'type'    => 'info',
 			'message' => sprintf(
-				__( 'No topics found matching the selected filters (%s).', 'wpforo' ),
+				/* translators: %s: text */ __( 'No topics found matching the selected filters (%s).', 'wpforo' ),
 				implode( ', ', $filter_description )
 			),
 		];
@@ -1087,7 +1090,7 @@ function wpforo_ai_handle_filtered_ingest() {
 		return [
 			'type'    => 'error',
 			'message' => sprintf(
-				__( 'Content indexing failed: %s', 'wpforo' ),
+				/* translators: %s: error message */ __( 'Content indexing failed: %s', 'wpforo' ),
 				$response->get_error_message()
 			),
 		];
@@ -1104,7 +1107,7 @@ function wpforo_ai_handle_filtered_ingest() {
 		return [
 			'type'    => 'success',
 			'message' => sprintf(
-				__( '%d topic(s) matching your filters have been queued for indexing. Credits will be consumed during processing.', 'wpforo' ),
+				/* translators: %d: count */ __( '%d topic(s) matching your filters have been queued for indexing. Credits will be consumed during processing.', 'wpforo' ),
 				count( $topic_ids )
 			),
 		];
@@ -1113,11 +1116,12 @@ function wpforo_ai_handle_filtered_ingest() {
 	return [
 		'type'    => 'success',
 		'message' => sprintf(
-			__( '%d topic(s) matching your filters have been queued for indexing. %d credit(s) used.', 'wpforo' ),
+			/* translators: 1: count, 2: credits consumed */ __( '%d topic(s) matching your filters have been queued for indexing. %d credit(s) used.', 'wpforo' ),
 			count( $topic_ids ),
 			$credits_consumed
 		),
 	];
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 /**
@@ -1136,6 +1140,7 @@ function wpforo_ai_handle_filtered_ingest() {
  * @return array Notice data
  */
 function wpforo_ai_handle_forum_ingest() {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in wpforo_ai_handle_form_actions() before this handler is dispatched.
 	global $wpdb;
 
 	$forum_ids = isset( $_POST['forum_ids'] ) && is_array( $_POST['forum_ids'] ) ? array_map( 'intval', $_POST['forum_ids'] ) : [];
@@ -1194,8 +1199,8 @@ function wpforo_ai_handle_forum_ingest() {
 
 	$params[] = $max_per_run;
 
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared — table name, column name, and IN placeholders are built from trusted sources
 	$sql = "SELECT `topicid` FROM `{$topics_tbl}` WHERE {$where_sql} ORDER BY `topicid` DESC LIMIT %d";
+	// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery -- Admin-started indexing run on wpForo's own topics table, which has no WordPress API. The query is assembled above from the table name, a fixed column name and placeholders; the values are bound here.
 	$topic_ids = $wpdb->get_col( $wpdb->prepare( $sql, $params ) );
 	$topic_ids = array_values( array_map( 'intval', (array) $topic_ids ) );
 
@@ -1225,7 +1230,7 @@ function wpforo_ai_handle_forum_ingest() {
 		return [
 			'type'    => 'error',
 			'message' => sprintf(
-				__( 'Forum indexing failed: %s', 'wpforo' ),
+				/* translators: %s: error message */ __( 'Forum indexing failed: %s', 'wpforo' ),
 				$response->get_error_message()
 			),
 		];
@@ -1238,7 +1243,7 @@ function wpforo_ai_handle_forum_ingest() {
 
 	// Build success message
 	$base_message = sprintf(
-		_n(
+		/* translators: 1: selected count, 2: forum count */ _n(
 			'%1$d topic(s) from %2$d forum queued for indexing.',
 			'%1$d topic(s) from %2$d forums queued for indexing.',
 			$forum_count,
@@ -1250,17 +1255,17 @@ function wpforo_ai_handle_forum_ingest() {
 
 	if ( $has_date_filter ) {
 		if ( $date_from && $date_to ) {
-			$base_message .= ' ' . sprintf( __( '(from %1$s to %2$s)', 'wpforo' ), $date_from, $date_to );
+			$base_message .= ' ' . sprintf( /* translators: 1: date from, 2: date to */ __( '(from %1$s to %2$s)', 'wpforo' ), $date_from, $date_to );
 		} elseif ( $date_from ) {
-			$base_message .= ' ' . sprintf( __( '(from %s)', 'wpforo' ), $date_from );
+			$base_message .= ' ' . sprintf( /* translators: %s: date from */ __( '(from %s)', 'wpforo' ), $date_from );
 		} elseif ( $date_to ) {
-			$base_message .= ' ' . sprintf( __( '(until %s)', 'wpforo' ), $date_to );
+			$base_message .= ' ' . sprintf( /* translators: %s: date to */ __( '(until %s)', 'wpforo' ), $date_to );
 		}
 	}
 
 	if ( $capped ) {
 		$base_message .= ' ' . sprintf(
-			__( 'Note: capped at %d topics per run. Click the button again after this run completes to continue with the remaining topics.', 'wpforo' ),
+			/* translators: %d: max per run */ __( 'Note: capped at %d topics per run. Click the button again after this run completes to continue with the remaining topics.', 'wpforo' ),
 			$max_per_run
 		);
 	}
@@ -1272,6 +1277,7 @@ function wpforo_ai_handle_forum_ingest() {
 		'message'       => $base_message,
 		'needs_refresh' => true,
 	];
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 /**
@@ -1282,7 +1288,7 @@ function wpforo_ai_handle_forum_ingest() {
 function wpforo_ai_handle_clear_forum_index() {
 	// Nonce already verified in wpforo_ai_handle_form_actions() using shared nonce mapping
 
-	$forum_ids = isset( $_POST['forum_ids'] ) && is_array( $_POST['forum_ids'] ) ? array_map( 'intval', $_POST['forum_ids'] ) : [];
+	$forum_ids = isset( $_POST['forum_ids'] ) && is_array( $_POST['forum_ids'] ) ? array_map( 'intval', $_POST['forum_ids'] ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in wpforo_ai_handle_form_actions() before this handler is dispatched.
 	$forum_ids = array_values( array_filter( $forum_ids, function( $id ) { return $id > 0; } ) );
 
 	if ( empty( $forum_ids ) ) {
@@ -1304,7 +1310,7 @@ function wpforo_ai_handle_clear_forum_index() {
 	if ( is_wp_error( $result ) ) {
 		return [
 			'type'    => 'error',
-			'message' => sprintf( __( 'Failed to clear forum index: %s', 'wpforo' ), $result->get_error_message() ),
+			'message' => sprintf( /* translators: %s: error message */ __( 'Failed to clear forum index: %s', 'wpforo' ), $result->get_error_message() ),
 		];
 	}
 
@@ -1317,7 +1323,7 @@ function wpforo_ai_handle_clear_forum_index() {
 		return [
 			'type'          => 'success',
 			'message'       => sprintf(
-				_n(
+				/* translators: 1: count, 2: mode */ _n(
 					'Forum index clear queued for %1$d forum (%2$s storage mode). Clearing in background - this may take a few minutes.',
 					'Forum index clear queued for %1$d forums (%2$s storage mode). Clearing in background - this may take a few minutes.',
 					count( $forum_ids ),
@@ -1336,7 +1342,7 @@ function wpforo_ai_handle_clear_forum_index() {
 	return [
 		'type'          => 'success',
 		'message'       => sprintf(
-			_n(
+			/* translators: 1: deleted, 2: count, 3: mode */ _n(
 				'Cleared %1$d embedding(s) from %2$d forum (%3$s storage mode). Topics can now be re-indexed.',
 				'Cleared %1$d embedding(s) from %2$d forums (%3$s storage mode). Topics can now be re-indexed.',
 				count( $forum_ids ),
@@ -1356,6 +1362,7 @@ function wpforo_ai_handle_clear_forum_index() {
  * @return array Notice data
  */
 function wpforo_ai_handle_reindex_all() {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in wpforo_ai_handle_form_actions() before this handler is dispatched.
 	// Get chunking configuration from POST, fallback to saved options
 	$saved_chunk_size = (int) wpforo_get_option( 'ai_chunk_size', 512 );
 	$saved_overlap_percent = (int) wpforo_get_option( 'ai_overlap_percent', 20 );
@@ -1379,7 +1386,7 @@ function wpforo_ai_handle_reindex_all() {
 		return [
 			'type'    => 'error',
 			'message' => sprintf(
-				__( 'Re-indexing failed: %s', 'wpforo' ),
+				/* translators: %s: error message */ __( 'Re-indexing failed: %s', 'wpforo' ),
 				$response->get_error_message()
 			),
 		];
@@ -1397,7 +1404,7 @@ function wpforo_ai_handle_reindex_all() {
 		$message = $response['message'];
 	} else {
 		$message = sprintf(
-			__( 'Re-indexing started! %d topics have been queued for processing with chunk size %d and %d%% overlap. This will run in the background.', 'wpforo' ),
+			/* translators: 1: topics queued, 2: chunk size, 3: overlap percent */ __( 'Re-indexing started! %d topics have been queued for processing with chunk size %d and %d%% overlap. This will run in the background.', 'wpforo' ),
 			$topics_queued,
 			$chunk_size,
 			$overlap_percent
@@ -1408,6 +1415,7 @@ function wpforo_ai_handle_reindex_all() {
 		'type'    => 'success',
 		'message' => $message,
 	];
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 /**
@@ -1419,6 +1427,7 @@ function wpforo_ai_handle_reindex_all() {
  * @return array Notice data
  */
 function wpforo_ai_handle_reindex_images() {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in wpforo_ai_handle_form_actions() before this handler is dispatched.
 	// Get chunking configuration
 	$saved_chunk_size      = (int) wpforo_get_option( 'ai_chunk_size', 512 );
 	$saved_overlap_percent = (int) wpforo_get_option( 'ai_overlap_percent', 20 );
@@ -1460,10 +1469,10 @@ function wpforo_ai_handle_reindex_images() {
 
 	// Clear cloud indexed status for these topics to force re-indexing
 	global $wpdb;
-	$placeholders = implode( ',', array_fill( 0, count( $topic_ids ), '%d' ) );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Admin-started write to wpForo's own topics table, which has no WordPress API; the topic cache is cleared right after.
 	$wpdb->query(
 		$wpdb->prepare(
-			"UPDATE `" . WPF()->tables->topics . "` SET `cloud` = 0 WHERE `topicid` IN ($placeholders)",
+			"UPDATE `" . esc_sql( WPF()->tables->topics ) . "` SET `cloud` = 0 WHERE `topicid` IN (" . implode( ',', array_fill( 0, count( $topic_ids ), '%d' ) ) . ")",
 			...$topic_ids
 		)
 	);
@@ -1479,14 +1488,14 @@ function wpforo_ai_handle_reindex_images() {
 		return [
 			'type'    => 'error',
 			'message' => sprintf(
-				__( 'Re-indexing failed: %s', 'wpforo' ),
+				/* translators: %s: error message */ __( 'Re-indexing failed: %s', 'wpforo' ),
 				$response->get_error_message()
 			),
 		];
 	}
 
 	$message = sprintf(
-		__( 'Re-indexing started! %d topics with images have been queued for processing. This will run in the background.', 'wpforo' ),
+		/* translators: %d: total topics */ __( 'Re-indexing started! %d topics with images have been queued for processing. This will run in the background.', 'wpforo' ),
 		$total_topics
 	);
 
@@ -1494,6 +1503,7 @@ function wpforo_ai_handle_reindex_images() {
 		'type'    => 'success',
 		'message' => $message,
 	];
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 /**
@@ -1502,7 +1512,7 @@ function wpforo_ai_handle_reindex_images() {
  * @return array Notice data
  */
 function wpforo_ai_handle_clear_database() {
-	$confirm = sanitize_text_field( wpfval( $_POST, 'confirm' ) );
+	$confirm = sanitize_text_field( wpfval( $_POST, 'confirm' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in wpforo_ai_handle_form_actions() before this handler is dispatched.
 
 	if ( $confirm !== 'DELETE' ) {
 		return [
@@ -1518,7 +1528,7 @@ function wpforo_ai_handle_clear_database() {
 		return [
 			'type'    => 'error',
 			'message' => sprintf(
-				__( 'Clear failed: %s', 'wpforo' ),
+				/* translators: %s: error message */ __( 'Clear failed: %s', 'wpforo' ),
 				$response->get_error_message()
 			),
 		];
@@ -1539,6 +1549,7 @@ function wpforo_ai_handle_clear_database() {
  * @return array Notice data
  */
 function wpforo_ai_handle_clear_and_reindex() {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in wpforo_ai_handle_form_actions() before this handler is dispatched.
 	$confirm = sanitize_text_field( wpfval( $_POST, 'confirm' ) );
 
 	if ( $confirm !== 'CLEAR' ) {
@@ -1571,7 +1582,7 @@ function wpforo_ai_handle_clear_and_reindex() {
 		return [
 			'type'    => 'error',
 			'message' => sprintf(
-				__( 'Clear failed: %s', 'wpforo' ),
+				/* translators: %s: error message */ __( 'Clear failed: %s', 'wpforo' ),
 				$clear_response->get_error_message()
 			),
 		];
@@ -1584,7 +1595,7 @@ function wpforo_ai_handle_clear_and_reindex() {
 		return [
 			'type'    => 'error',
 			'message' => sprintf(
-				__( 'Database cleared but re-indexing failed: %s', 'wpforo' ),
+				/* translators: %s: error message */ __( 'Database cleared but re-indexing failed: %s', 'wpforo' ),
 				$reindex_response->get_error_message()
 			),
 		];
@@ -1598,12 +1609,13 @@ function wpforo_ai_handle_clear_and_reindex() {
 	return [
 		'type'    => 'success',
 		'message' => sprintf(
-			__( 'Database cleared successfully! %d topics are now being indexed fresh with chunk size %d and %d%% overlap. This will run in the background.', 'wpforo' ),
+			/* translators: 1: total topics, 2: chunk size, 3: overlap percent */ __( 'Database cleared successfully! %d topics are now being indexed fresh with chunk size %d and %d%% overlap. This will run in the background.', 'wpforo' ),
 			$total_topics,
 			$chunk_size,
 			$overlap_percent
 		),
 	];
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 /**
@@ -1612,6 +1624,7 @@ function wpforo_ai_handle_clear_and_reindex() {
  * @return array Notice data
  */
 function wpforo_ai_handle_save_chunking_config() {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in wpforo_ai_handle_form_actions() before this handler is dispatched.
 	// Get and validate chunk_size (in tokens, not characters)
 	$chunk_size = isset( $_POST['chunk_size'] ) ? (int) $_POST['chunk_size'] : 512;
 	if ( $chunk_size < 100 || $chunk_size > 1024 ) {
@@ -1647,12 +1660,13 @@ function wpforo_ai_handle_save_chunking_config() {
 	return [
 		'type'    => 'success',
 		'message' => sprintf(
-			__( 'Indexing configuration saved: Chunk size %d tokens, Overlap %d%%, Topics per batch %d.', 'wpforo' ),
+			/* translators: 1: chunk size, 2: overlap percent, 3: pagination size */ __( 'Indexing configuration saved: Chunk size %d tokens, Overlap %d%%, Topics per batch %d.', 'wpforo' ),
 			$chunk_size,
 			$overlap_percent,
 			$pagination_size
 		),
 	];
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 /**
@@ -1683,7 +1697,7 @@ function wpforo_ai_handle_stop_indexing() {
 	return [
 		'type'    => 'success',
 		'message' => sprintf(
-			__( 'Indexing stopped. %d scheduled jobs removed (%d topics will not be processed).', 'wpforo' ),
+			/* translators: 1: cleared jobs, 2: cleared topics */ __( 'Indexing stopped. %d scheduled jobs removed (%d topics will not be processed).', 'wpforo' ),
 			$cleared_jobs,
 			$cleared_topics
 		),
@@ -1800,6 +1814,7 @@ function wpforo_ai_filter_topics_with_images( $topics ) {
  * @return array Response with queue info
  */
 function wpforo_ai_handle_start_local_indexing() {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in wpforo_ai_handle_form_actions() before this handler is dispatched.
 	$storage_manager = WPF()->vector_storage;
 
 	// Only for local mode
@@ -1825,7 +1840,7 @@ function wpforo_ai_handle_start_local_indexing() {
 	$batch_size = max( 1, min( 50, $batch_size ) );
 
 	// Check if we're only indexing topics with images
-	$images_only = isset( $_POST['images_only'] ) && $_POST['images_only'];
+	$images_only = ! empty( $_POST['images_only'] );
 
 	// Get all topics - order by topicid to ensure consistent processing
 	$topics = WPF()->topic->get_topics( [
@@ -1939,6 +1954,7 @@ function wpforo_ai_handle_start_local_indexing() {
 		'will_complete'     => $will_complete,
 		'message'           => $message,
 	];
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 /**
@@ -1982,7 +1998,7 @@ function wpforo_ai_handle_stop_local_indexing() {
 	return [
 		'type'    => 'success',
 		'message' => sprintf(
-			__( 'Local indexing stopped. %d topics removed from queue.', 'wpforo' ),
+			/* translators: %d: remaining count */ __( 'Local indexing stopped. %d topics removed from queue.', 'wpforo' ),
 			$remaining_count
 		),
 		'cleared' => $remaining_count,
@@ -1999,6 +2015,7 @@ function wpforo_ai_handle_stop_local_indexing() {
 function wpforo_ai_handle_process_local_batch() {
 	// Extend PHP timeout for this long-running operation
 	// API timeout is 25 seconds, so we need at least 30+ seconds
+	// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- One indexing batch started by an administrator can outlast the default limit while it waits for the embedding API.
 	@set_time_limit( 120 );
 
 	try {
@@ -2194,7 +2211,7 @@ function wpforo_ai_handle_process_local_batch() {
 			'credits_remaining' => $credits_remaining,
 			'errors'            => $errors,
 			'message'           => sprintf(
-				__( 'Processed %d of %d topics...', 'wpforo' ),
+				/* translators: 1: processed, 2: total topics */ __( 'Processed %d of %d topics...', 'wpforo' ),
 				$processed,
 				$total_topics
 			),
@@ -2274,7 +2291,7 @@ function wpforo_ai_handle_get_indexing_progress() {
 		'batch_size'      => (int) ( $settings['batch_size'] ?? 10 ),
 		'started_at'      => $settings['started_at'] ?? null,
 		'message'         => sprintf(
-			__( 'Indexing in progress: %d of %d topics processed', 'wpforo' ),
+			/* translators: 1: processed, 2: total topics */ __( 'Indexing in progress: %d of %d topics processed', 'wpforo' ),
 			$processed,
 			$total_topics
 		),
@@ -2338,6 +2355,7 @@ function wpforo_ai_clear_forum_topic_counts_cache( $board_id = null ) {
 		delete_transient( 'wpforo_ai_ftc_' . intval( $board_id ) );
 	} else {
 		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Removes the topic-count transients of every board by name prefix; WordPress has no function to delete transients by prefix.
 		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_wpforo_ai_ftc_%' OR option_name LIKE '_transient_timeout_wpforo_ai_ftc_%'" );
 	}
 }

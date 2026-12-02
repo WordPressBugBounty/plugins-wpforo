@@ -24,7 +24,7 @@
           <div class="topic-wrap <?php wpforo_topic_types($topic); wpforo_unread($topic['topicid'], 'topic'); ?>">
               <div class="wpforo-topic">
 				  <?php if( WPF()->usergroup->can('va') && wpforo_setting( 'profiles', 'avatars' ) ): ?>
-                      <div class="wpforo-topic-avatar"><?php echo wpforo_user_avatar($member, 48) ?></div>
+                      <div class="wpforo-topic-avatar"><?php echo wpforo_user_avatar($member, 48) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Avatar <img> markup returned by WPF()->member->get_avatar(). ?></div>
                   <?php endif; ?>
                   <div class="wpforo-topic-info">
                     <div class="wpforo-topic-title"><?php wpforo_topic_title($topic, $topic_url, '{i}{p}{au}{t}{/a}{n}{v}') ?></div>
@@ -38,7 +38,7 @@
                       if( $topic['last_post'] !== $topic['first_postid'] ){
 	                      wpforo_l2_topic_users( $topic['topicid'] );
                       }else{
-                          printf( '<div class="wpf-sbd-count">%1$s</div>', wpforo_phrase('no replies', false) );
+                          printf( '<div class="wpf-sbd-count">%1$s</div>', esc_html( wpforo_phrase('no replies', false) ) );
                       }
                       ?>
                   </div>

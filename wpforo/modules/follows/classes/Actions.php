@@ -119,6 +119,7 @@ class Actions {
 	### -- AJAX ACTIONS -- ###
 	
 	public function follow_unfollow_user() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 		wpforo_verify_nonce( 'wpforo_follow_unfollow_user' );
 		if( WPF()->current_userid && ( $userid = wpforo_bigintval( wpfval( $_POST, 'userid' ) ) ) ) {
 			if( WPF()->current_userid !== $userid ) {
@@ -147,5 +148,6 @@ class Actions {
 		}
 		
 		wp_send_json_error( [ 'notice' => wpforo_phrase( 'You are not logged in or sent wrong data!', false ) ] );
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 }

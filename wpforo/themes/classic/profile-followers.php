@@ -21,8 +21,8 @@ $follows = (array) wpfval( WPF()->current_object, 'follows' );
                                 <div class="follower-avatar">%1$s</div>
                                 <div class="follower-title">%2$s</div>
                             </div>',
-							wpforo_member_link( $user, '', 64, '', false, 'avatar' ),
-							wpforo_member_link( $user, '', 30, '', false )
+							wpforo_member_link( $user, '', 64, '', false, 'avatar' ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Member link markup escaped inside wpforo_member_link().
+							wpforo_member_link( $user, '', 30, '', false ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Member link markup escaped inside wpforo_member_link().
 						);
 					}
 				}

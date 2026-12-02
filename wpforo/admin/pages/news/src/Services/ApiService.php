@@ -169,6 +169,7 @@ class ApiService {
 
     private function log( string $endpoint, string $message ): void {
         if( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Failed store requests are logged only while WP_DEBUG is on.
             error_log( sprintf( '[%snews] %s request failed: %s', $this->config->get_prefix(), $endpoint, $message ) );
         }
     }

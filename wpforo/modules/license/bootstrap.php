@@ -3,6 +3,8 @@
  * Submodule Loader and Initializer
  */
 
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 use gVectors\License\LicenseModule;
 use wpforo\modules\license\LicenseConfig;
 
@@ -28,5 +30,6 @@ if( class_exists( LicenseModule::class ) && class_exists( LicenseConfig::class )
     );
 } else {
     // Logs a message to your server's debug.log if the files are missing
+    // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Not debug output: reports an incomplete installation (the license files are missing) to the server log.
     error_log( 'wpForo License Error: The admin/pages/license submodule files are missing. Please clone the project recursively using: git clone --recurse-submodules <repository_url>' );
 }

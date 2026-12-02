@@ -58,6 +58,7 @@ class Revisions {
 		];
 		$this->default->sql_select_args = [
 			'include'             => [],
+			// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- 'exclude' is an argument of wpForo's own query builder (IDs to leave out of a custom-table query), not a WP_Query or get_posts() parameter.
 			'exclude'             => [],
 			'userids_include'     => [],
 			'userids_exclude'     => [],
@@ -112,6 +113,7 @@ class Revisions {
 		$args = wpforo_parse_args( $args, $this->default->sql_select_args );
 		
 		$args['include'] = wpforo_parse_args( $args['include'] );
+		// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- 'exclude' is an argument of wpForo's own query builder (IDs to leave out of a custom-table query), not a WP_Query or get_posts() parameter.
 		$args['exclude'] = wpforo_parse_args( $args['exclude'] );
 		
 		$args['userids_include'] = wpforo_parse_args( $args['userids_include'] );

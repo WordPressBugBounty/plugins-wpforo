@@ -33,7 +33,7 @@ class Actions {
 	public function bookmark() {
 		wpforo_verify_nonce( 'wpforo_bookmark' );
 		$r = false;
-		if( WPF()->current_userid && ( $postid = wpforo_bigintval( wpfval( $_POST, 'postid' ) ) ) ){
+		if( WPF()->current_userid && ( $postid = wpforo_bigintval( wpfval( $_POST, 'postid' ) ) ) ){ // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 			$boardid = WPF()->board->get_current( 'boardid' );
 
 			$bookmark = WPF()->bookmark->get_user_bookmark( $postid, WPF()->current_userid, $boardid );
@@ -71,7 +71,7 @@ class Actions {
 	public function unbookmark() {
 		wpforo_verify_nonce( 'wpforo_unbookmark' );
 		$r = false;
-		if( WPF()->current_userid && ( $postid = wpforo_bigintval( wpfval( $_POST, 'postid' ) ) ) ){
+		if( WPF()->current_userid && ( $postid = wpforo_bigintval( wpfval( $_POST, 'postid' ) ) ) ){ // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 			$boardid = WPF()->board->get_current( 'boardid' );
 
 			$r = WPF()->bookmark->delete(

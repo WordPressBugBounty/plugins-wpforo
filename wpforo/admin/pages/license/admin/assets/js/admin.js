@@ -5,6 +5,16 @@
 (function ($) {
 	'use strict';
 
+	/**
+	 * Text that comes from the store server is shown as plain text: every value put into markup
+	 * or into an attribute goes through this first.
+	 */
+	function esc(value) {
+		return String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, function (c) {
+			return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+		});
+	}
+
 	let gVectorsLicense = {
 		products: [],
 		_pollingActive: false,
@@ -713,7 +723,7 @@
 					if (l.transaction_id) {
 						html += '<tr><th>Transaction</th><td><code>' + $('<span>').text(l.transaction_id).html() + '</code></td></tr>';
 					}
-					html += '<tr><th>Sites</th><td>' + l.sites_used + ' / ' + l.max_sites + ' used</td></tr>';
+					html += '<tr><th>Sites</th><td>' + esc(l.sites_used) + ' / ' + esc(l.max_sites) + ' used</td></tr>';
 					if (l.expires_at) {
 						html += '<tr><th>Expires</th><td>' + $('<span>').text(l.expires_at).html() + '</td></tr>';
 					}
@@ -1117,12 +1127,12 @@
 					const pid = keys[i];
 					const lic = licenses[pid];
 					const maskedKey = lic.license_key
-						? lic.license_key.substring(0, 8) + '••••••••' + lic.license_key.slice(-4)
+						? esc(lic.license_key.substring(0, 8)) + '••••••••' + esc(lic.license_key.slice(-4))
 						: '—';
 					let statusClass = 'gvlicense-status-unknown';
 					if (lic.status === 'active') statusClass = 'gvlicense-status-active';
 					else if (lic.status === 'trial') statusClass = 'gvlicense-status-trial';
-					else if (lic.status === 'expired' || lic.status === 'cancelled') statusClass = 'gvlicense-status-expired';
+					else if (lic.status === 'expired' || lic.status === 'cancelled' || lic.status === 'refunded' || lic.status === 'invalid') statusClass = 'gvlicense-status-expired';
 
 					let actions = '';
 
@@ -1130,9 +1140,9 @@
 					const product = this.findProduct(pid);
 					if (product && (lic.status === 'active' || lic.status === 'trial')) {
 						if (product.addon_status === 'not_installed' && product.can_install !== false) {
-							actions += '<button type="button" class="button button-small button-primary gvlicense-install-btn" data-product-id="' + pid + '">' + (this.config.i18n.install || 'Install & Activate') + '</button> ';
+							actions += '<button type="button" class="button button-small button-primary gvlicense-install-btn" data-product-id="' + esc(pid) + '">' + (this.config.i18n.install || 'Install & Activate') + '</button> ';
 						} else if (product.addon_status === 'installed') {
-							actions += '<button type="button" class="button button-small button-primary gvlicense-activate-addon-btn" data-product-id="' + pid + '" data-plugin-slug="' + (product.plugin_slug || '') + '">' + (this.config.i18n.activate || 'Activate') + '</button> ';
+							actions += '<button type="button" class="button button-small button-primary gvlicense-activate-addon-btn" data-product-id="' + esc(pid) + '" data-plugin-slug="' + esc(product.plugin_slug || '') + '">' + (this.config.i18n.activate || 'Activate') + '</button> ';
 						}
 						if (product.offer_download) {
 							actions += this.downloadButtonHtml(pid, 'button-small' + (product.can_install === false ? ' button-primary' : '')) + ' ';
@@ -1144,20 +1154,20 @@
 
 					// Manage button (same as product grid — opens full info popup with timeline)
 					if (product) {
-						actions += '<button type="button" class="button button-small gvlicense-manage-btn" data-product-id="' + pid + '">Manage</button> ';
+						actions += '<button type="button" class="button button-small gvlicense-manage-btn" data-product-id="' + esc(pid) + '">Manage</button> ';
 					}
 
-					actions += '<button type="button" class="button button-small gvlicense-deactivate-btn" data-product-id="' + pid + '">Deactivate</button>';
+					actions += '<button type="button" class="button button-small gvlicense-deactivate-btn" data-product-id="' + esc(pid) + '">Deactivate</button>';
 					if (lic.subscription_id) {
-						actions += ' <button type="button" class="button button-small gvlicense-manage-paddle-btn" data-subscription-id="' + lic.subscription_id + '"><span class="dashicons dashicons-external" style="vertical-align:middle;font-size:14px;width:14px;height:14px;margin-right:2px;"></span>Manage on Paddle</button>';
+						actions += ' <button type="button" class="button button-small gvlicense-manage-paddle-btn" data-subscription-id="' + esc(lic.subscription_id) + '"><span class="dashicons dashicons-external" style="vertical-align:middle;font-size:14px;width:14px;height:14px;margin-right:2px;"></span>Manage on Paddle</button>';
 					}
 
 					$tbody.append(
 						'<tr>' +
-						'<td><strong>' + (lic.product_name || pid) + '</strong></td>' +
+						'<td><strong>' + esc(lic.product_name || pid) + '</strong></td>' +
 						'<td><code>' + maskedKey + '</code></td>' +
-						'<td><span class="gvlicense-status-badge ' + statusClass + '">' + (lic.status || 'unknown') + '</span></td>' +
-						'<td>' + (lic.expires_at || 'Lifetime') + '</td>' +
+						'<td><span class="gvlicense-status-badge ' + statusClass + '">' + esc(lic.status || 'unknown') + '</span></td>' +
+						'<td>' + esc(lic.expires_at || 'Lifetime') + '</td>' +
 						'<td>' + actions + '</td>' +
 						'</tr>'
 					);
@@ -1232,7 +1242,7 @@
 		},
 
 		verifiedCopyButtonHtml: function (productId, extraClass) {
-			return '<button type="button" class="button ' + (extraClass || '') + ' gvlicense-verified-copy-btn" data-product-id="' + productId + '">' +
+			return '<button type="button" class="button ' + (extraClass || '') + ' gvlicense-verified-copy-btn" data-product-id="' + esc(productId) + '">' +
 				'<span class="dashicons dashicons-update"></span> ' + this.config.i18n.verifiedCopy + '</button>';
 		},
 
@@ -1277,7 +1287,7 @@
 		},
 
 		downloadButtonHtml: function (productId, extraClass) {
-			return '<button type="button" class="button ' + (extraClass || '') + ' gvlicense-download-btn" data-product-id="' + productId + '">' +
+			return '<button type="button" class="button ' + (extraClass || '') + ' gvlicense-download-btn" data-product-id="' + esc(productId) + '">' +
 				'<span class="dashicons dashicons-download"></span> ' + this.config.i18n.downloadZip + '</button>';
 		},
 
@@ -1364,7 +1374,7 @@
 			let statusClass = 'gvlicense-status-unknown';
 			if (product.is_licensed) statusClass = 'gvlicense-status-active';
 			else if (product.is_trial) statusClass = 'gvlicense-status-trial';
-			else if (product.license_status === 'Cancelled' || product.license_status === 'cancelled' || product.license_status.toLowerCase() === 'expired') statusClass = 'gvlicense-status-expired';
+			else if (product.license_status === 'Cancelled' || product.license_status === 'cancelled' || ['expired', 'refunded', 'invalid'].indexOf(product.license_status.toLowerCase()) !== -1) statusClass = 'gvlicense-status-expired';
 
 			// Addon status label
 			const addonLabels = {
@@ -1383,20 +1393,20 @@
 			html += '<div class="gvlicense-modal-section">';
 			html += '<h4>License Information</h4>';
 			html += '<table class="gvlicense-modal-table">';
-			html += '<tr><th>Status</th><td><span class="gvlicense-status-badge ' + statusClass + '">' + product.license_status + '</span></td></tr>';
+			html += '<tr><th>Status</th><td><span class="gvlicense-status-badge ' + statusClass + '">' + esc(product.license_status) + '</span></td></tr>';
 
 			if (product.license_key) {
-				const masked = product.license_key.substring(0, 8) + '••••••••' + product.license_key.slice(-4);
+				const masked = esc(product.license_key.substring(0, 8)) + '••••••••' + esc(product.license_key.slice(-4));
 				html += '<tr><th>License Key</th><td><code>' + masked + '</code></td></tr>';
 			}
 			if (product.customer_id) {
-				html += '<tr><th>Customer</th><td>' + product.customer_id + '</td></tr>';
+				html += '<tr><th>Customer</th><td>' + esc(product.customer_id) + '</td></tr>';
 			}
 			if (product.plan_name) {
-				html += '<tr><th>Plan</th><td>' + product.plan_name + '</td></tr>';
+				html += '<tr><th>Plan</th><td>' + esc(product.plan_name) + '</td></tr>';
 			}
 			if (product.active_price_formatted) {
-				html += '<tr><th>Price</th><td>' + product.active_price_formatted + ' <span class="gvlicense-modal-interval">' + (product.active_price_interval || '') + '</span></td></tr>';
+				html += '<tr><th>Price</th><td>' + esc(product.active_price_formatted) + ' <span class="gvlicense-modal-interval">' + esc(product.active_price_interval || '') + '</span></td></tr>';
 			}
 			html += '</table></div>';
 
@@ -1405,7 +1415,7 @@
 			html += '<h4>Billing &amp; Subscription</h4>';
 			html += '<table class="gvlicense-modal-table">';
 			if (product.subscription_id) {
-				html += '<tr><th>Subscription ID</th><td><code>' + product.subscription_id + '</code></td></tr>';
+				html += '<tr><th>Subscription ID</th><td><code>' + esc(product.subscription_id) + '</code></td></tr>';
 			}
 			if (product.expires_at) {
 				const expiresDate = new Date(product.expires_at);
@@ -1431,13 +1441,13 @@
 							html += '<tr><th>Next Charge</th><td>~' + nextCharge.toLocaleDateString(undefined, {
 								                                        year: 'numeric',
 								                                        month: 'long',
-							                                        }) + ' <span class="gvlicense-modal-interval">(' + product.active_price_interval + ')</span>'
+							                                        }) + ' <span class="gvlicense-modal-interval">(' + esc(product.active_price_interval) + ')</span>'
 							        + '<br><small style="color:#388e3c;">License has extra time from previous purchases</small></td></tr>';
 						} else {
 							html += '<tr><th>Next Charge</th><td>~' + nextCharge.toLocaleDateString(undefined, {
 								year: 'numeric',
 								month: 'long',
-							}) + ' <span class="gvlicense-modal-interval">(' + product.active_price_interval + ')</span></td></tr>';
+							}) + ' <span class="gvlicense-modal-interval">(' + esc(product.active_price_interval) + ')</span></td></tr>';
 						}
 					}
 				}
@@ -1459,11 +1469,11 @@
 				try { sites = JSON.parse(sites); } catch (e) { sites = []; }
 			}
 			const maxSites = product.max_sites || 1;
-			html += '<tr><th>Sites Used</th><td>' + (Array.isArray(sites) ? sites.length : 0) + ' / ' + maxSites + '</td></tr>';
+			html += '<tr><th>Sites Used</th><td>' + (Array.isArray(sites) ? sites.length : 0) + ' / ' + esc(maxSites) + '</td></tr>';
 			if (Array.isArray(sites) && sites.length) {
 				let sitesList = '';
 				for (let s = 0; s < sites.length; s++) {
-					sitesList += '<span class="gvlicense-modal-site">' + sites[s] + '</span>';
+					sitesList += '<span class="gvlicense-modal-site">' + esc(sites[s]) + '</span>';
 				}
 				html += '<tr><th>Activated Sites</th><td>' + sitesList + '</td></tr>';
 			}
@@ -1473,7 +1483,7 @@
 			html += '<div class="gvlicense-modal-section">';
 			html += '<h4>Addon</h4>';
 			html += '<table class="gvlicense-modal-table">';
-			html += '<tr><th>Plugin</th><td>' + (product.plugin_slug || '—') + '</td></tr>';
+			html += '<tr><th>Plugin</th><td>' + esc(product.plugin_slug || '—') + '</td></tr>';
 			html += '<tr><th>Addon Status</th><td><span class="' + addonClass + '">' + addonLabel + '</span></td></tr>';
 			html += '</table></div>';
 
@@ -1495,7 +1505,7 @@
 			// Actions
 			html += '<div class="gvlicense-manage-actions">';
 			if (product.addon_status === 'not_installed' && (product.is_licensed || product.is_trial) && product.can_install !== false) {
-				html += '<button type="button" class="button button-primary gvlicense-install-btn" data-product-id="' + productId + '">' + this.config.i18n.install + '</button>';
+				html += '<button type="button" class="button button-primary gvlicense-install-btn" data-product-id="' + esc(productId) + '">' + this.config.i18n.install + '</button>';
 			}
 			if (product.offer_download) {
 				html += this.downloadButtonHtml(productId, product.can_install === false ? 'button-primary' : '');
@@ -1503,14 +1513,14 @@
 			if (product.offer_verified_copy) {
 				html += this.verifiedCopyButtonHtml(productId, product.needs_verified_copy ? 'button-primary' : '');
 			}
-			html += '<button type="button" class="button gvlicense-deactivate-btn" data-product-id="' + productId + '">' + this.config.i18n.deactivateLicense + '</button>';
+			html += '<button type="button" class="button gvlicense-deactivate-btn" data-product-id="' + esc(productId) + '">' + this.config.i18n.deactivateLicense + '</button>';
 
 			if (product.subscription_id) {
 				const licStatus = (product.license_status || '').toLowerCase();
 				if (licStatus !== 'cancelled' && licStatus !== 'expired') {
-					html += '<button type="button" class="button gvlicense-cancel-sub-btn" data-subscription-id="' + product.subscription_id + '" data-product-id="' + productId + '">Cancel Subscription</button>';
+					html += '<button type="button" class="button gvlicense-cancel-sub-btn" data-subscription-id="' + esc(product.subscription_id) + '" data-product-id="' + esc(productId) + '">Cancel Subscription</button>';
 				}
-				html += '<button type="button" class="button gvlicense-manage-paddle-btn" data-subscription-id="' + product.subscription_id + '"><span class="dashicons dashicons-external" style="margin-right:3px;"></span>Manage on Paddle</button>';
+				html += '<button type="button" class="button gvlicense-manage-paddle-btn" data-subscription-id="' + esc(product.subscription_id) + '"><span class="dashicons dashicons-external" style="margin-right:3px;"></span>Manage on Paddle</button>';
 			}
 			html += '</div>';
 
@@ -1567,7 +1577,7 @@
 						// Remove cancel/resume buttons, show Resubscribe
 						$actions.find('.gvlicense-cancel-sub-btn, .gvlicense-resume-sub-btn').remove();
 						if ($actions.length && !$actions.find('.gvlicense-resubscribe-btn').length && pid) {
-							$actions.find('.gvlicense-deactivate-btn').after(' <button type="button" class="button button-primary gvlicense-resubscribe-btn" data-product-id="' + pid + '">Resubscribe</button>');
+							$actions.find('.gvlicense-deactivate-btn').after(' <button type="button" class="button button-primary gvlicense-resubscribe-btn" data-product-id="' + esc(pid) + '">Resubscribe</button>');
 						}
 					} else if (hasCancelScheduled) {
 						// Scheduled cancellation — update billing label and swap Cancel to Resume
@@ -1582,7 +1592,7 @@
 						const $cancelBtn = $actions.find('.gvlicense-cancel-sub-btn');
 						if ($cancelBtn.length) {
 							const subId = $cancelBtn.data('subscription-id');
-							$cancelBtn.replaceWith('<button type="button" class="button button-primary gvlicense-resume-sub-btn" data-subscription-id="' + subId + '" data-product-id="' + pid + '">Resume Subscription</button>');
+							$cancelBtn.replaceWith('<button type="button" class="button button-primary gvlicense-resume-sub-btn" data-subscription-id="' + esc(subId) + '" data-product-id="' + esc(pid) + '">Resume Subscription</button>');
 						}
 					}
 					let html = '<div class="gvlicense-timeline">';
@@ -1658,7 +1668,7 @@
 						html += '<div class="' + itemClass + '">';
 						html += '<div class="gvlicense-tl-dot"><span class="dashicons ' + icon + '"></span></div>';
 						html += '<div class="gvlicense-tl-content">';
-						html += '<div class="gvlicense-tl-label">' + label + '</div>';
+						html += '<div class="gvlicense-tl-label">' + esc(label) + '</div>';
 						if (dateFormatted) {
 							html += '<div class="gvlicense-tl-date">' + dateFormatted + '</div>';
 						}
@@ -1667,19 +1677,19 @@
 							html += '<div class="gvlicense-tl-detail">Valid until: ' + expD.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) + '</div>';
 						}
 						if (evt.site_domain) {
-							html += '<div class="gvlicense-tl-detail">From: <code>' + evt.site_domain + '</code></div>';
+							html += '<div class="gvlicense-tl-detail">From: <code>' + esc(evt.site_domain) + '</code></div>';
 						}
 						if (evt.note) {
-							html += '<div class="gvlicense-tl-detail"><em>' + evt.note + '</em></div>';
+							html += '<div class="gvlicense-tl-detail"><em>' + esc(evt.note) + '</em></div>';
 						}
 						if (evt.source === 'paddle' && !evt.site_domain && (actionType === 'cancelled' || actionType === 'paused')) {
 							html += '<div class="gvlicense-tl-detail"><em>Action performed outside your site (Paddle portal/email)</em></div>';
 						}
 						if (evt.old_subscription_id) {
-							html += '<div class="gvlicense-tl-detail">Replaced: <code>' + evt.old_subscription_id + '</code></div>';
+							html += '<div class="gvlicense-tl-detail">Replaced: <code>' + esc(evt.old_subscription_id) + '</code></div>';
 						}
 						if (evt.transaction_id) {
-							html += '<div class="gvlicense-tl-detail">Transaction: <code>' + evt.transaction_id + '</code></div>';
+							html += '<div class="gvlicense-tl-detail">Transaction: <code>' + esc(evt.transaction_id) + '</code></div>';
 						}
 						html += '</div></div>';
 					}
@@ -1792,7 +1802,8 @@
 
 		showToast: function (message, type) {
 			type = type || 'info';
-			const $toast = $('<div class="gvlicense-toast gvlicense-toast-' + type + '">' + message + '</div>');
+			// message may be text sent by the store server: it is shown as text, never as markup
+			const $toast = $('<div class="gvlicense-toast"></div>').addClass('gvlicense-toast-' + type).text(message);
 			$('body').append($toast);
 			setTimeout(function () {
 				$toast.fadeOut(300, function () { $(this).remove(); });

@@ -48,7 +48,7 @@
               </div>
               <div class="wpforo-topic-avatar">
                   <?php if( WPF()->usergroup->can('va') && wpforo_setting( 'profiles', 'avatars' ) ): ?>
-                      <?php echo wpforo_user_avatar($member, 60) ?>
+                      <?php echo wpforo_user_avatar($member, 60) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Avatar <img> markup returned by WPF()->member->get_avatar(). ?>
                   <?php endif; ?>
               </div>
               <div class="wpforo-topic-details">
@@ -65,7 +65,7 @@
                   </div>
               </div>
               <div class="wpforo-topic-status wpfcl-2 <?php if($topic['type']) echo "wpfbr-l-10" ?> <?php if( $topic['solved'] && !$topic['type']) echo "wpfbr-l-8" ?>">
-                  <?php echo str_replace( 'fa-check-circle', 'fas fa-square-check', wpforo_topic_icon($topic, 'all', true, false)) ?>
+                  <?php echo str_replace( 'fa-check-circle', 'fas fa-square-check', wpforo_topic_icon($topic, 'all', true, false)) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icon markup returned by wpforo_topic_icon(). ?>
               </div>
           </div><!-- wpforo-topic -->
       </div><!-- topic-wrap -->

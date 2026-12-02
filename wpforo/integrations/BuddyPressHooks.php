@@ -1,4 +1,6 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 add_action( 'wp_enqueue_scripts', function() {
 	if( is_rtl() ) {
 		wp_register_style( 'wpforo-bp-rtl', WPF()->tpl->template_url . '/integration/buddypress/style-rtl.css', false, WPFORO_VERSION );
@@ -123,7 +125,7 @@ add_filter( 'bp_activity_can_comment', 'wpforo_bp_activity_disable_comment' );
 
 function wpforo_bp_forums_screen_topics() {
 	add_action( 'bp_template_content', function() {
-		if( isset( $_GET['wpfpaged'] ) && intval( $_GET['wpfpaged'] ) ) $paged = intval( $_GET['wpfpaged'] );
+		if( isset( $_GET['wpfpaged'] ) && intval( $_GET['wpfpaged'] ) ) $paged = intval( $_GET['wpfpaged'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 		$paged      = ( isset( $paged ) && $paged ) ? $paged : 1;
 		$args       = [
 			'offset'        => ( $paged - 1 ) * WPF()->current_object['items_per_page'],
@@ -152,7 +154,7 @@ function wpforo_bp_forums_screen_topics() {
 									$topic_title = $topic['title'];
 									if( ! $topic_url ) $topic_url = '#';
 									if( ! $topic_title ) $topic_title = wpforo_phrase( 'Topic link' );
-									?><a href="<?php echo esc_url( (string) $topic_url ) ?>" class="wpf-item-title"><?php echo $topic_title ?></a><?php
+									?><a href="<?php echo esc_url( (string) $topic_url ) ?>" class="wpf-item-title"><?php echo esc_html( $topic_title ) ?></a><?php
 								}
 								if( wpfval( $topic, 'forumid' ) ) {
 									$forum       = wpforo_forum( $topic['forumid'] );
@@ -160,7 +162,7 @@ function wpforo_bp_forums_screen_topics() {
 									$forum_title = $forum['title'];
 									if( ! $forum_url ) $forum_url = '#';
 									if( ! $forum_title ) $forum_url = wpforo_phrase( 'Forum link' );
-									?><p style="font-style: italic"><span><?php echo wpforo_phrase( 'in forum', false ) ?></span> <a href="<?php echo esc_url( (string) $forum_url ) ?>"><?php echo $forum_title ?></a></p><?php
+									?><p style="font-style: italic"><span><?php echo esc_html( wpforo_phrase( 'in forum', false ) ) ?></span> <a href="<?php echo esc_url( (string) $forum_url ) ?>"><?php echo esc_html( $forum_title ) ?></a></p><?php
 								}
 								?>
                             </td>
@@ -168,12 +170,12 @@ function wpforo_bp_forums_screen_topics() {
 								<?php $members = WPF()->topic->members( $topic['topicid'], 3 ); ?>
 								<?php if( ! empty( $members ) ): foreach( $members as $member ): ?>
 									<?php if( ! empty( $member ) ): ?>
-                                        <a href="<?php echo bp_members_get_user_url( $member['userid'] ) ?>" title="<?php echo esc_attr( bp_core_get_user_displayname( $member['userid'] ) ); ?>"><?php echo wpforo_user_avatar( $member, 30 ) ?></a>
+                                        <a href="<?php echo esc_url( bp_members_get_user_url( $member['userid'] ) ) ?>" title="<?php echo esc_attr( bp_core_get_user_displayname( $member['userid'] ) ); ?>"><?php echo wpforo_user_avatar( $member, 30 ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Avatar <img> markup returned by WPF()->member->get_avatar(). ?></a>
 									<?php endif; ?>
 								<?php endforeach; endif; ?>
                             </td>
                             <td class="wpf-activity-posts">
-								<?php echo $activity['posts']; ?><?php wpforo_phrase( 'posts' ); ?>
+								<?php echo esc_html( $activity['posts'] ); ?><?php wpforo_phrase( 'posts' ); ?>
                             </td>
                             <td class="wpf-activity-date"><?php wpforo_date( $topic['created'] ); ?></td>
                         </tr>
@@ -190,7 +192,7 @@ function wpforo_bp_forums_screen_topics() {
 
 function wpforo_bp_forums_screen_replies() {
 	add_action( 'bp_template_content', function() {
-		if( isset( $_GET['wpfpaged'] ) && intval( $_GET['wpfpaged'] ) ) $paged = intval( $_GET['wpfpaged'] );
+		if( isset( $_GET['wpfpaged'] ) && intval( $_GET['wpfpaged'] ) ) $paged = intval( $_GET['wpfpaged'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 		$paged      = ( isset( $paged ) && $paged ) ? $paged : 1;
 		$args       = [
 			'offset'        => ( $paged - 1 ) * WPF()->current_object['items_per_page'],
@@ -218,14 +220,14 @@ function wpforo_bp_forums_screen_replies() {
 									$post_title = $post['title'];
 									if( ! $post_url ) $post_url = '#';
 									if( ! $post_title ) $post_title = wpforo_phrase( 'Post link' );
-									?><a href="<?php echo esc_url( (string) $post_url ) ?>" class="wpf-item-title"><?php echo $post_title ?></a><?php
+									?><a href="<?php echo esc_url( (string) $post_url ) ?>" class="wpf-item-title"><?php echo esc_html( $post_title ) ?></a><?php
 								}
 								?>
 								<?php if( wpfval( $post, 'body' ) ): ?>
                                     <p class="wpf-post-excerpt" style="font-style: italic">
 										<?php
 										$body = wpforo_content_filter( $post['body'], $post );
-										$body = preg_replace( '#\[attach][^\[\]]*\[/attach]#i', '', strip_shortcodes( strip_tags( $body ) ) );
+										$body = preg_replace( '#\[attach][^\[\]]*\[/attach]#i', '', strip_shortcodes( wp_strip_all_tags( $body ) ) );
 										wpforo_text( $body, 200 );
 										?>
                                     </p>
@@ -239,7 +241,7 @@ function wpforo_bp_forums_screen_replies() {
 									$forum_title = $forum['title'];
 									if( ! $forum_url ) $forum_url = '#';
 									if( ! $forum_title ) $forum_url = wpforo_phrase( 'Forum link' );
-									?><p style="font-style: italic"><span><?php echo wpforo_phrase( 'in forum', false ) ?></span> <a href="<?php echo esc_url( (string) $forum_url ) ?>"><?php echo $forum_title ?></a></p><?php
+									?><p style="font-style: italic"><span><?php echo esc_html( wpforo_phrase( 'in forum', false ) ) ?></span> <a href="<?php echo esc_url( (string) $forum_url ) ?>"><?php echo esc_html( $forum_title ) ?></a></p><?php
 								}
 								?>
                             </td>
@@ -258,7 +260,7 @@ function wpforo_bp_forums_screen_replies() {
 
 function wpforo_bp_forums_screen_likes() {
 	add_action( 'bp_template_content', function() {
-		if( isset( $_GET['wpfpaged'] ) && intval( $_GET['wpfpaged'] ) ) $paged = intval( $_GET['wpfpaged'] );
+		if( isset( $_GET['wpfpaged'] ) && intval( $_GET['wpfpaged'] ) ) $paged = intval( $_GET['wpfpaged'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 		$paged      = ( isset( $paged ) && $paged ) ? $paged : 1;
 		$args       = [
 			'userid'    => bp_displayed_user_id(),
@@ -286,14 +288,14 @@ function wpforo_bp_forums_screen_likes() {
 									$post_title = $post['title'];
 									if( ! $post_url ) $post_url = '#';
 									if( ! $post_title ) $post_title = wpforo_phrase( 'Post link' );
-									?><a href="<?php echo esc_url( (string) $post_url ) ?>" class="wpf-item-title"><?php echo $post_title ?></a><?php
+									?><a href="<?php echo esc_url( (string) $post_url ) ?>" class="wpf-item-title"><?php echo esc_html( $post_title ) ?></a><?php
 								}
 								?>
 								<?php if( wpfval( $post, 'body' ) ): ?>
                                     <p class="wpf-post-excerpt" style="font-style: italic">
 										<?php
 										$body = wpforo_content_filter( $post['body'], $post );
-										$body = preg_replace( '#\[attach\][^\[\]]*\[\/attach\]#is', '', strip_shortcodes( strip_tags( $body ) ) );
+										$body = preg_replace( '#\[attach\][^\[\]]*\[\/attach\]#is', '', strip_shortcodes( wp_strip_all_tags( $body ) ) );
 										wpforo_text( $body, 200 );
 										?>
                                     </p>
@@ -307,7 +309,7 @@ function wpforo_bp_forums_screen_likes() {
 									$forum_title = $forum['title'];
 									if( ! $forum_url ) $forum_url = '#';
 									if( ! $forum_title ) $forum_url = wpforo_phrase( 'Forum link' );
-									?><p style="font-style: italic"><span><?php echo wpforo_phrase( 'in forum', false ) ?></span> <a href="<?php echo esc_url( (string) $forum_url ) ?>"><?php echo $forum_title ?></a></p><?php
+									?><p style="font-style: italic"><span><?php echo esc_html( wpforo_phrase( 'in forum', false ) ) ?></span> <a href="<?php echo esc_url( (string) $forum_url ) ?>"><?php echo esc_html( $forum_title ) ?></a></p><?php
 								}
 								?>
                             </td>
@@ -331,7 +333,7 @@ function wpforo_bp_forums_screen_subscriptions() {
 
 function wpforo_bp_member_forums_subscriptions_content() {
     if( !WPF()->sbscrb ) return;
-	if( isset( $_GET['wpfpaged'] ) && intval( $_GET['wpfpaged'] ) ) $paged = intval( $_GET['wpfpaged'] );
+	if( isset( $_GET['wpfpaged'] ) && intval( $_GET['wpfpaged'] ) ) $paged = intval( $_GET['wpfpaged'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 	$user_id    = bp_displayed_user_id();
 	$paged      = ( isset( $paged ) && $paged ) ? $paged : 1;
 	$args       = [
@@ -429,13 +431,13 @@ function wpforo_bp_format_buddypress_notifications( $action, $item_id, $secondar
 		$title_attr  = __( 'Topic reply', 'wpforo' );
 
 		if( (int) $total_items > 1 ) {
-			$text   = sprintf( __( 'You have %d new replies', 'wpforo' ), (int) $total_items );
+			$text   = sprintf( /* translators: %d: total items */ __( 'You have %d new replies', 'wpforo' ), (int) $total_items );
 			$filter = 'wpforo_bp_multiple_new_subscription_notification';
 		} else {
 			if( ! empty( $secondary_item_id ) ) {
-				$text = sprintf( __( 'You have %d new reply to %2$s from %3$s', 'wpforo' ), (int) $total_items, $topic_title, bp_core_get_user_displayname( $secondary_item_id ) );
+				$text = sprintf( /* translators: 1: total items, 2: topic title, 3: bp core user displayname */ __( 'You have %d new reply to %2$s from %3$s', 'wpforo' ), (int) $total_items, $topic_title, bp_core_get_user_displayname( $secondary_item_id ) );
 			} else {
-				$text = sprintf( __( 'You have %d new reply to %s', 'wpforo' ), (int) $total_items, $topic_title );
+				$text = sprintf( /* translators: 1: total items, 2: topic title */ __( 'You have %d new reply to %s', 'wpforo' ), (int) $total_items, $topic_title );
 			}
 			$filter = 'wpforo_bp_single_new_subscription_notification';
 		}
@@ -583,16 +585,17 @@ add_action( 'wpforo_post_status_update',
  * If not trying to mark a notification as read
  */
 add_action( 'wpforo_actions_end', function( $action = '' ) {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read before the nonce check that follows in this function; the value only selects or builds that check.
 	if( empty( $_GET['itemid'] ) || empty( $_GET['action'] ) ) return;
 	if( 'wpforo_mark_read' !== $_GET['action'] ) return;
 
 	// Get required data
-	$action   = $action ?: $_GET['action'];
+	$action   = $action ?: sanitize_key( $_GET['action'] );
 	$user_id  = bp_loggedin_user_id();
 	$reply_id = intval( $_GET['itemid'] );
 
 	// Check nonce
-	$result = isset( $_REQUEST['_wpnonce'] ) ? wp_verify_nonce( $_REQUEST['_wpnonce'], 'wpforo_mark_topic_' . $reply_id ) : false;
+	$result = isset( $_REQUEST['_wpnonce'] ) ? wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) ), 'wpforo_mark_topic_' . $reply_id ) : false;
 
 	if( ! $result ) {
 		$wp_error = new WP_Error();
@@ -616,6 +619,7 @@ add_action( 'wpforo_actions_end', function( $action = '' ) {
 
 	// For good measure
 	exit();
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 },          9 );
 
 function wpforo_bp_profile_url( $url = '', $member = [], $template = 'profile' ) {

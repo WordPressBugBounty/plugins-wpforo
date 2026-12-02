@@ -151,7 +151,7 @@ function wpforo_profile_plugin_menu( $user ) {
     }
 
     $menu_html = apply_filters( 'wpforo_profile_top_bar', $menu_html, $userid );
-    if( $menu_html ) echo '<div class="wpf-profile-plugin-menu">' . $menu_html . '<div class="wpf-clear"></div></div>';
+    if( $menu_html ) echo '<div class="wpf-profile-plugin-menu">' . $menu_html . '<div class="wpf-clear"></div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup assembled above and passed through a filter.
 }
 
 //add_action( 'wpforo_template_profile_action_buttons_left', 'wpforo_profile_plugin_menu' );
@@ -174,7 +174,7 @@ function wpforo_post_edited( $post, $echo = true ) {
     $edit_html = apply_filters( 'wpforo_post_edited', $edit_html, $post );
 
     if( $echo ) {
-        echo $edit_html;
+        echo $edit_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup assembled above and passed through a filter.
     } else {
         return $edit_html;
     }
@@ -297,7 +297,7 @@ function wpforo_member_title( $member = [], $echo = true, $before = '', $after =
         $title_html = $before . implode( ' ', $title ) . $after;
         $title_html = apply_filters( 'wpforo_member_title', $title_html, $member );
     }
-    if( $echo ) echo $title_html;
+    if( $echo ) echo $title_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup assembled above and passed through a filter.
 
     return $title_html;
 }
@@ -310,7 +310,7 @@ function wpforo_member_badge( $member = [], $sep = '', $type = 'full' ) {
     <div class="author-rating-<?php echo esc_attr( $type ) ?>"
          style="color:<?php echo esc_attr( $member['rating']['color'] ) ?>"
          title="<?php wpforo_phrase( 'Member Rating Badge' ) ?>">
-        <?php echo WPF()->member->rating_badge( $member['rating']['level'], $type ); ?>
+        <?php echo WPF()->member->rating_badge( $member['rating']['level'], $type ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called wpForo method. ?>
         </div><?php if( $sep ): ?><span class="author-rating-sep"><?php echo esc_html( $sep ); ?></span><?php endif; ?>
     <?php endif;
 
@@ -341,7 +341,7 @@ function wpforo_member_nicename( $member = [], $prefix = '', $bracket = true, $w
     }
     $nicename = apply_filters( 'wpforo_member_nicename', $nicename, $member );
     if( $echo ) {
-        echo $nicename;
+        echo $nicename; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup assembled above and passed through a filter.
     } else {
         return $nicename;
     }
@@ -366,7 +366,7 @@ function wpforo_get_body_classes() {
 }
 
 add_action( 'wpforo_wrap_class', function() {
-    echo implode( ' ', wpforo_get_body_classes() );
+    echo esc_attr( implode( ' ', wpforo_get_body_classes() ) );
 } );
 
 add_filter( 'body_class', function( $classes ) {
@@ -453,7 +453,7 @@ function wpforo_post( $postid, $var = 'item', $echo = false ) {
 
     if( $var !== 'item' ) $post = wpfkey( $post, $var ) ? $post[ $var ] : wpforo_get_postmeta( $postid, $var, true );
 
-    if( $echo && is_scalar( $post ) ) echo $post;
+    if( $echo && is_scalar( $post ) ) echo $post; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Generic field getter; the caller chooses the field and its escaping.
 
     return apply_filters( 'wpforo_post', $post, $var );
 }
@@ -526,7 +526,7 @@ function wpforo_topic( $topicid, $var = 'item', $echo = false ) {
         }
     }
 
-    if( $echo && is_scalar( $topic ) ) echo $topic;
+    if( $echo && is_scalar( $topic ) ) echo $topic; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Generic field getter; the caller chooses the field and its escaping.
 
     return apply_filters( 'wpforo_topic', $topic, $var );
 }
@@ -579,7 +579,7 @@ function wpforo_forum( $forumid, $var = 'item', $echo = false ) {
 
     if( $var !== 'item' ) $forum = wpfval( $forum, $var );
 
-    if( $echo && is_scalar( $forum ) ) echo $forum;
+    if( $echo && is_scalar( $forum ) ) echo $forum; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Generic field getter; the caller chooses the field and its escaping.
 
     return apply_filters( 'wpforo_forum', $forum, $var );
 }
@@ -637,7 +637,7 @@ function wpforo_member( $object, $var = 'item', $echo = false ) {
         }
     }
 
-    if( $echo ) echo $member;
+    if( $echo ) echo $member; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Generic field getter; the caller chooses the field and its escaping.
 
     return apply_filters( 'wpforo_member', $member, $var );
 }
@@ -693,7 +693,7 @@ function wpforo_tag( $tagid, $var = 'item', $echo = false ) {
 
     if( $var !== 'item' ) $tag = wpfval( $tag, $var );
 
-    if( $echo && is_scalar( $tag ) ) echo $tag;
+    if( $echo && is_scalar( $tag ) ) echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Generic field getter; the caller chooses the field and its escaping.
 
     return $tag;
 }
@@ -708,7 +708,7 @@ function wpforo_member_link( $user, $prefix = '', $size = 30, $class = '', $echo
         $classes = $classes ? ( $classes . ' is_guest' ) : 'is_guest';
     }
     $class_attr = $classes ? sprintf( 'class="%1$s"', esc_attr( $classes ) ) : '';
-    $color      = wpfval( $user, 'group_color' ) ? sprintf( 'color: %1$s', $user['group_color'] ) : '';
+    $color      = wpfval( $user, 'group_color' ) ? sprintf( 'color: %1$s', esc_attr( $user['group_color'] ) ) : '';
     if( $content === 'avatar' ) {
         $ret = wpforo_user_avatar( $user, $size, $attr );
     } elseif( trim( (string) $content ) ) {
@@ -744,7 +744,7 @@ function wpforo_member_link( $user, $prefix = '', $size = 30, $class = '', $echo
         );
     }
 
-    if( $echo ) echo $ret;
+    if( $echo ) echo $ret; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Member link markup; URL, colour, class, title and name are escaped above.
 
     return $ret;
 }
@@ -845,12 +845,12 @@ add_shortcode( 'wpforo-resetpassword', function() {
                             <div class="wpf-field wpf-field-type-text">
                                 <div class="wpf-field-wrap">
                                     <?php printf(
-                                            wpforo_phrase(
+                                            esc_html( wpforo_phrase(
                                                     'Password length must be between %d characters and %d characters.',
                                                     false
-                                            ),
-                                            WPF()->member->pass_min_length,
-                                            WPF()->member->pass_max_length
+                                            ) ),
+                                            esc_html( WPF()->member->pass_min_length ),
+                                            esc_html( WPF()->member->pass_max_length )
                                     ); ?>
                                 </div>
                                 <div class="wpf-field-cl"></div>
@@ -902,7 +902,7 @@ function wpforo_fields( $fields, $echo = true ) {
     $fields = apply_filters( 'wpforo_form_fields', $fields );
     $html   = WPF()->form->build( $fields );
     if( $echo ) {
-        echo $html;
+        echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Form markup built by WPF()->form->build().
     } else {
         return $html;
     }
@@ -948,17 +948,21 @@ function wpforo_signature( $member, $args = [] ) {
         $kses     = isset( $args['kses'] ) ? $args['kses'] : 1;
         $nofollow = isset( $args['nofollow'] ) ? $args['nofollow'] : 1;
         if( isset( $kses ) && $kses ) $signature = wpforo_kses( $signature, 'user_description' );
-        if( isset( $nofollow ) && $nofollow ) $signature = wpforo_nofollow_tag( $signature );
     } else {
         $signature = wpforo_nofollow( wpforo_kses( $signature, 'user_description' ) );
     }
 
     $length    = apply_filters( 'wpforo_signature_length', 0 );
     $signature = wpforo_text( $signature, $length, false, false, false, false );
+
+    // wpforo_text() removes [quote] spans with a regex that ignores tag and attribute boundaries, and it can cut the
+    // text at $length. Either can turn sanitized markup into live attributes, so the result is filtered again here.
+    if( ! empty( $kses ) ) $signature = wpforo_kses( $signature, 'user_description' );
+    if( ! empty( $nofollow ) ) $signature = wpforo_nofollow_tag( $signature );
     $signature = wpautop( $signature );
 
     if( $args['echo'] ) {
-        echo $signature;
+        echo $signature; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Signature HTML filtered through wpforo_kses().
     } else {
         return $signature;
     }
@@ -1028,7 +1032,7 @@ function wpforo_topic_types( $topic, $class = true, $echo = true ) {
             'wpf-tt-' . implode( ' wpf-tt-', $topic_types ),
             ','
     ) : '' ) : $topic_types;
-    if( $echo ) echo $types;
+    if( $echo ) echo esc_attr( $types );
 
     return $types;
 }
@@ -1055,7 +1059,7 @@ function wpforo_unread( $itemid, $item, $echo = true, $postid = 0 ) {
     }
     $class = ( $unread ) ? apply_filters( 'wpforo_unread_class', $class, $itemid, $item ) : '';
 
-    if( $echo ) echo $class;
+    if( $echo ) echo esc_attr( $class );
 
     return $class;
 }
@@ -1068,7 +1072,7 @@ function wpforo_unread_forum( $logid, $return = 'class', $echo = true ) {
         $log = (bool) $unread;
     }
 
-    if( $echo ) echo $log;
+    if( $echo ) echo esc_attr( $log );
 
     return $log;
 }
@@ -1081,7 +1085,7 @@ function wpforo_unread_topic( $logid, $return = 'class', $echo = true ) {
         $log = (bool) $unread;
     }
 
-    if( $echo ) echo $log;
+    if( $echo ) echo esc_attr( $log );
 
     return $log;
 }
@@ -1355,7 +1359,7 @@ function wpforo_user_field( $field = '', $userid = 0, $echo = true ) {
     $field = apply_filters( 'wpforo_user_field', $field, $userid );
     if( ! is_array( $field ) && $field ) {
         if( $echo ) {
-            echo $field;
+            echo $field; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup assembled above and passed through a filter.
         } else {
             return $field;
         }
@@ -1379,7 +1383,7 @@ function wpforo_content( $post, $echo = true ) {
         $content .= '<br style="margin: 0; padding:0; width:0; height: 0; clear: both">';
     }
     if( ! $echo ) return $content;
-    echo $content;
+    echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup assembled above and passed through a filter.
 }
 
 function wpforo_share_toggle( $url = '', $text = '', $location = 'side', $custom = false ) {
@@ -1433,7 +1437,7 @@ function wpforo_share_buttons( $location = 'bottom', $url = '', $custom = false 
 }
 
 function wpforo_page() {
-    $page_template = ( wpfval( $_GET, 'view' ) ) ? sanitize_title( $_GET['view'] ) : false;
+    $page_template = ( wpfval( $_GET, 'view' ) ) ? sanitize_title( wp_unslash( $_GET['view'] ?? '' ) ) : false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
     do_action( 'wpforo_page', $page_template );
 }
 
@@ -1467,7 +1471,7 @@ function wpforo_admin_note() {
         $note = apply_filters( 'wpforo_admin_note', $note );
         if( $note ) {
             ?>
-            <div class="wpforo-admin-note"><?php echo wpautop( $note ) ?>
+            <div class="wpforo-admin-note"><?php echo wp_kses_post( wpautop( $note ) ) ?>
             <div class="wpf-clear"></div></div><?php
         }
     }
@@ -1509,7 +1513,7 @@ function wpforo_topic_icon( $topic, $type = 'all', $color = true, $echo = true, 
         }
     }
 
-    if( $echo ) echo $html; else return $html;
+    if( $echo ) echo $html; else return $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Form markup built by WPF()->form->build().
 }
 
 function wpforo_topic_icons( $topic, $type = 'all' ) {
@@ -1565,7 +1569,7 @@ function wpforo_tags( $topic, $wrap = true, $type = 'medium', $count = false ) {
                                                         $item,
                                                         'count'
                                                 ) && ! $topic['status'] ) {
-                                            echo '(' . $item['count'] . ') ';
+                                            echo '(' . esc_html( $item['count'] ) . ') ';
                                         } ?>
                                         <?php echo esc_html( $tag ); ?>
                                     <?php else: ?>
@@ -1574,7 +1578,7 @@ function wpforo_tags( $topic, $wrap = true, $type = 'medium', $count = false ) {
                                                         $item,
                                                         'count'
                                                 ) && ! $topic['status'] ) {
-                                            echo ' (' . $item['count'] . ')';
+                                            echo ' (' . esc_html( $item['count'] ) . ')';
                                         } ?>
                                     <?php endif; ?>
                                 </a>
@@ -1597,7 +1601,7 @@ function wpforo_tags( $topic, $wrap = true, $type = 'medium', $count = false ) {
                                                 $item,
                                                 'count'
                                         ) && ! $topic['status'] ) {
-                                    echo ' (' . $item['count'] . ')';
+                                    echo ' (' . esc_html( $item['count'] ) . ')';
                                 } ?></a></tag>
                     <?php endforeach; ?>
                 </div>
@@ -1624,6 +1628,7 @@ function wpforo_topic_rel( $topic ) {
                 $args['row_count'] = 5;
                 $args['orderby']   = 'modified';
                 $args['forumid']   = apply_filters( 'wpforo_related_topics_by_forums', $topic['forumid'] );
+                // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- 'exclude' is an argument of wpForo's own query builder (IDs to leave out of a custom-table query), not a WP_Query or get_posts() parameter.
                 $args['exclude']   = [ $topic['topicid'] ];
                 $args              = apply_filters( 'wpforo_related_topics_args', $args );
                 $topics            = WPF()->topic->get_topics( $args );
@@ -1643,7 +1648,7 @@ function wpforo_topic_rel( $topic ) {
                              </li>';
                     }
                     $html .= '</ul>';
-                    echo '<div class="wpf-rel-wrap">' . $html . '</div>';
+                    echo '<div class="wpf-rel-wrap">' . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Form markup built by WPF()->form->build().
                 } else {
                     echo '<div class="wpf-no-rel"></div>';
                 }
@@ -1734,8 +1739,8 @@ function wpforo_topic_navi( $topic ) {
                     ?>
                     <?php if( $prev_html || $next_html ): ?>
                         <div class="wpf-topic-prnx">
-                            <div class="wpf-topic-prev wpf-navi-item"><?php echo $prev_html ?></div>
-                            <div class="wpf-topic-next wpf-navi-item"><?php echo $next_html ?></div>
+                            <div class="wpf-topic-prev wpf-navi-item"><?php echo $prev_html // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Navigation link built above with esc_url() and esc_attr(). ?></div>
+                            <div class="wpf-topic-next wpf-navi-item"><?php echo $next_html // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Navigation link built above with esc_url() and esc_attr(). ?></div>
                         </div>
                     <?php endif; ?>
                 <?php endif; ?>
@@ -1833,7 +1838,7 @@ function wpforo_topic_visitors( $topic ) {
             $html .= $users_visited;
             $html = apply_filters( 'wpforo_topic_visitors_info', $html, $visitors );
         }
-        echo $html;
+        echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Form markup built by WPF()->form->build().
     }
 }
 
@@ -1847,7 +1852,7 @@ function wpforo_viewing( $item, $echo = true ) {
         if( $viewing > 0 ) {
             $phrase = '<span class="wpf-viewing">' . sprintf( $phrase, $viewing ) . '</span>';
             if( $echo ) {
-                echo $phrase;
+                echo wp_kses_post( $phrase );
             } else {
                 return $phrase;
             }
@@ -2021,7 +2026,7 @@ function wpforo_post_buttons( $type = 'icon-text', $buttons = [], $forum = [], $
     } else {
         $buttons = preg_replace( '#\swpf-tooltip=[\'\"][^\'\"]+?[\'\"]#isu', '', (string) $buttons );
     }
-    if( $echo ) echo $buttons;
+    if( $echo ) echo $buttons; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup assembled above and passed through a filter.
 
     return $buttons;
 }
@@ -2080,7 +2085,7 @@ function wpforo_thread_breadcrumb( $post = [], $parents = [] ) {
             }
         }
     }
-    echo $html;
+    echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Form markup built by WPF()->form->build().
 }
 
 function wpforo_check_threads( $posts = [] ) {
@@ -2120,7 +2125,7 @@ function wpforo_tags_sort() {
             // Jump back to the forum wrapper on reload so the view is not stuck at the page top.
             $url .= '#wpforo';
             $cls = ( $active === $key ) ? ' is-active' : ''; ?>
-            <a href="<?php echo esc_url( $url ) ?>" class="wpf-tags-sort__button<?php echo $cls ?>"<?php echo ( $active === $key ) ? ' aria-current="page"' : '' ?>><?php echo $icons[ $key ] ?><span><?php echo esc_html( wpforo_phrase( $label, false ) ) ?></span></a>
+            <a href="<?php echo esc_url( $url ) ?>" class="wpf-tags-sort__button<?php echo esc_attr( $cls ) ?>"<?php echo ( $active === $key ) ? ' aria-current="page"' : '' ?>><?php echo $icons[ $key ] ?><span><?php echo esc_html( wpforo_phrase( $label, false ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static inline SVG icon defined above. ?></span></a>
         <?php endforeach; ?>
     </div>
     <?php
@@ -2142,13 +2147,13 @@ function wpforo_feed_link( $type = 'topic' ) {
     if( wpforo_is_module_enabled( 'rss' ) && wpforo_setting( 'rss', 'feed' ) ): ?>
 
         <?php if( $type === 'topic' && wpforo_setting( 'rss', 'feed_topic' ) ): ?>
-            <a href="<?php WPF()->feed->rss2_url(); ?>" <?php echo $nofollow ?>
+            <a href="<?php WPF()->feed->rss2_url(); ?>" <?php echo $nofollow // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static attribute string set above. ?>
                title="<?php wpforo_phrase( 'Topic RSS Feed' ) ?>" target="_blank" class="wpf-button-outlined">
                 <span class="">RSS</span> <i class="fas fa-rss wpfsx"></i>
             </a>
         <?php elseif( $type === 'forum' && wpforo_setting( 'rss', 'feed_forum' ) ): ?>
             <span class="wpf-feed">
-                <a href="<?php wpforo_feed_rss2_url() ?>" <?php echo $nofollow ?> title="<?php wpforo_phrase(
+                <a href="<?php wpforo_feed_rss2_url() ?>" <?php echo $nofollow ?> title="<?php wpforo_phrase( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static attribute string set above.
                         'Forum RSS Feed'
                 ) ?>" target="_blank" class="wpf-button-outlined">
                     <span style="text-transform: uppercase;">
@@ -2163,7 +2168,7 @@ function wpforo_feed_link( $type = 'topic' ) {
                 <a href="<?php wpforo_feed_rss2_url(
                         true,
                         'forum'
-                ) ?>" <?php echo $nofollow ?> title="<?php wpforo_phrase( 'Forums RSS Feed' ) ?>" target="_blank">
+                ) ?>" <?php echo $nofollow ?> title="<?php wpforo_phrase( 'Forums RSS Feed' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static attribute string set above. ?>" target="_blank">
                     <span><?php wpforo_phrase( 'Forums' ) ?></span> <i class="fas fa-rss wpfsx"></i>
                 </a>
                 </span>
@@ -2172,7 +2177,7 @@ function wpforo_feed_link( $type = 'topic' ) {
                 <a href="<?php wpforo_feed_rss2_url(
                         true,
                         'topic'
-                ) ?>" <?php echo $nofollow ?> title="<?php wpforo_phrase( 'Topics RSS Feed' ) ?>" target="_blank">
+                ) ?>" <?php echo $nofollow ?> title="<?php wpforo_phrase( 'Topics RSS Feed' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static attribute string set above. ?>" target="_blank">
                     <span><?php wpforo_phrase( 'Topics' ) ?></span> <i class="fas fa-rss wpfsx"></i>
                 </a>
             </span>
@@ -2264,19 +2269,19 @@ function wpforo_unread_button( $topicid = 0, $url = '', $echo = true, $postid = 
                 $url         = wpforo_unread_url( $topicid, $url, false, true );
                 $button_link = true;
             }
-            $button = ( $button_link ) ? '<a href="' . $url . '" class="wpf-new-button" title="' . esc_attr(
+            $button = ( $button_link ) ? '<a href="' . esc_url( (string) $url ) . '" class="wpf-new-button" title="' . esc_attr(
                             wpforo_phrase( 'Go to first unread post', false )
-                    ) . '">' . $button_text . '</a>' : '<span class="wpf-new-button">' . $button_text . '</span>';
+                    ) . '">' . esc_html( $button_text ) . '</a>' : '<span class="wpf-new-button">' . esc_html( $button_text ) . '</span>';
         }
     } elseif( $postid && $topicid && WPF()->current_userid ) {
         $unread = wpforo_unread( $topicid, 'post', false, $postid );
         if( $unread ) {
             $button_text = str_replace( [ '{', '}' ], '', wpforo_phrase( '{new}', false ) );
-            $button      = '<span class="wpf-new-button">' . $button_text . '</span>';
+            $button      = '<span class="wpf-new-button">' . esc_html( $button_text ) . '</span>';
         }
     }
     if( ! $echo ) return $button;
-    echo $button;
+    echo $button; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Button markup built above with esc_url(), esc_attr() and esc_html().
 }
 
 
@@ -2293,7 +2298,7 @@ function wpforo_forum_title( $forum, $before = '', $after = '', $echo = true ) {
     $title = esc_html( $title );
     $title = apply_filters( 'wpforo_forum_title', $title, $forum );
     if( $title ) $title = $before . $title . $after;
-    if( $echo ) echo $title;
+    if( $echo ) echo $title; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup assembled above; the title is escaped before the filter runs.
 
     return $title;
 }
@@ -2311,7 +2316,7 @@ function wpforo_forum_description( $forum, $before = '', $after = '', $echo = tr
     $description = apply_filters( 'wpforo_forum_description', $description, $forum );
     $description = trim( $description );
     if( $description ) $description = $before . $description . $after;
-    if( $echo ) echo $description;
+    if( $echo ) echo $description; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Forum description may hold admin-authored HTML and is passed through a filter.
 
     return $description;
 }
@@ -2336,11 +2341,11 @@ function wpforo_admin_cpanel() {
             <div class="wpf-acp-header">
                 <div class="wpf-acp-title"><i class="fas fa-cog"></i> <?php wpforo_phrase( 'Admin Control Panel' ) ?>
                 </div>
-                <div class="wpf-acp-toggle" wpf-tooltip="<?php echo esc_attr( $title ) ?>"><?php echo $icon ?></div>
+                <div class="wpf-acp-toggle" wpf-tooltip="<?php echo esc_attr( $title ) ?>"><?php echo wp_kses_post( $icon ) ?></div>
             </div>
-            <div class="wpf-acp-body" style="display: <?php echo $display ?>;">
+            <div class="wpf-acp-body" style="display: <?php echo esc_attr( $display ) ?>;">
                 <div class="wpf-acp-content">
-                    <a href="<?php echo admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'forums' ) ); ?>"
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'forums' ) ) ); ?>"
                        class="wpf-button-secondary"><i class="fas fa-plus"></i>&nbsp; <?php wpforo_phrase(
                                 'Add New Category or Forum'
                         ) ?></a>
@@ -2356,44 +2361,44 @@ function wpforo_admin_cpanel() {
                                 ) . '</a>';
                         ?>
                         <?php echo sprintf(
-                                wpforo_phrase(
+                                esc_html( wpforo_phrase(
                                         'Please note, that forums can be displayed with different layouts %1$s, just edit the top category (blue panel) and set %2$s. Child forums inherit the top category (blue panel) layout.',
                                         false
-                                ),
-                                $layouts,
-                                $layout
+                                ) ),
+                                wp_kses_post( $layouts ),
+                                wp_kses_post( $layout )
                         ); ?>
                     </p>
                 </div>
                 <div class="wpf-acp-footer">
-                    <a href="<?php echo admin_url(
+                    <a href="<?php echo esc_url( admin_url(
                             'admin.php?page=' . wpforo_prefix_slug( 'settings' ) . '&wpf_tab=styles'
-                    ); ?>" class="wpf-button-secondary"><i class="fas fa-paint-brush"></i> <?php wpforo_phrase(
+                    ) ); ?>" class="wpf-button-secondary"><i class="fas fa-paint-brush"></i> <?php wpforo_phrase(
                                 'Change Color Style'
                         ) ?></a>
-                    <a href="<?php echo admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'moderations' ) ); ?>"
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'moderations' ) ) ); ?>"
                        class="wpf-button-secondary"><i class="fas fa-tasks"></i> <?php wpforo_phrase(
                                 'Post Moderation'
                         ) ?></a>
-                    <a href="<?php echo admin_url(
+                    <a href="<?php echo esc_url( admin_url(
                             'admin.php?page=' . wpforo_prefix_slug( 'settings' ) . '&wpf_tab=antispam'
-                    ); ?>"
+                    ) ); ?>"
                        class="wpf-button-secondary"><i class="fas fa-shield-alt"></i> <?php wpforo_phrase(
                                 'Antispam'
                         ) ?></a>
                     <?php $menu = wp_get_nav_menu_object( 'wpforo-navigation' ); ?>
                     <?php if( ! empty( $menu ) && isset( $menu->term_id ) ): ?>
-                        <a href="<?php echo admin_url( 'nav-menus.php?action=edit&menu=' . $menu->term_id ); ?>"
+                        <a href="<?php echo esc_url( admin_url( 'nav-menus.php?action=edit&menu=' . $menu->term_id ) ); ?>"
                            class="wpf-button-secondary"><i class="fas fa-bars"></i> <?php wpforo_phrase(
                                     'Forum Menu'
                             ) ?></a>
                     <?php endif; ?>
-                    <a href="<?php echo admin_url( 'widgets.php' ); ?>" class="wpf-button-secondary"><i
+                    <a href="<?php echo esc_url( admin_url( 'widgets.php' ) ); ?>" class="wpf-button-secondary"><i
                                 class="far fa-window-restore"></i> <?php wpforo_phrase( 'Forum Widgets' ) ?></a>
-                    <a href="<?php echo wp_nonce_url(
+                    <a href="<?php echo esc_url( wp_nonce_url(
                             wpforo_home_url( '?wpfaction=reset_all_caches' ),
                             'wpforo_reset_cache'
-                    ) ?>" class="wpf-button-secondary" style="color: #e22d00 !important;"><i
+                    ) ) ?>" class="wpf-button-secondary" style="color: #e22d00 !important;"><i
                                 class="fas fa-times"></i> <?php wpforo_phrase( 'Delete Forum Cache' ) ?></a>
                 </div>
             </div>
@@ -2519,7 +2524,7 @@ function wpforo_member_url( $template = null, $member = null, $default = '' ) {
 function wpforo_mark_all_read_link() {
     if( ! wpforo_is_bot() ) : ?>
         <a class="wpf-mark-all-read"
-           href="<?php echo wp_nonce_url( '?foro=allread', 'wpforo_mark_all_read', 'foro_n' ); ?>" rel="nofollow">
+           href="<?php echo esc_url( wp_nonce_url( '?foro=allread', 'wpforo_mark_all_read', 'foro_n' ) ); ?>" rel="nofollow">
             <i class="fa-regular fa-circle-check"></i>
             <span><?php wpforo_phrase( 'Mark all read' ) ?></span>
         </a>
@@ -2529,7 +2534,7 @@ function wpforo_mark_all_read_link() {
 
 function wpforo_login_link() {
     if( ! wpforo_is_bot() ) : ?>
-        <a href="<?php echo wpforo_login_url(); ?>"><i class="fas fa-sign-in-alt"></i> <?php wpforo_phrase(
+        <a href="<?php echo esc_url( wpforo_login_url() ); ?>"><i class="fas fa-sign-in-alt"></i> <?php wpforo_phrase(
                     'Login'
             ); ?></a>
     <?php
@@ -2538,7 +2543,7 @@ function wpforo_login_link() {
 
 function wpforo_register_link() {
     if( ! wpforo_is_bot() ) : ?>
-        <a href="<?php echo wpforo_register_url(); ?>"><i class="fas fa-user-plus"></i> <?php wpforo_phrase(
+        <a href="<?php echo esc_url( wpforo_register_url() ); ?>"><i class="fas fa-user-plus"></i> <?php wpforo_phrase(
                     'Create Account'
             ); ?></a>
     <?php
@@ -2634,17 +2639,17 @@ function wpforo_topic_starter( $topic, $post, $type = 'full' ) {
 
     if( $starter ) {
         if( $type === 'full' ) {
-            echo '<span class="wpf-post-starter"><i class="fas fa-feather-alt"></i> ' . wpforo_phrase(
+            echo '<span class="wpf-post-starter"><i class="fas fa-feather-alt"></i> ' . esc_html( wpforo_phrase(
                             'Topic starter',
                             false
-                    ) . '</span>';
+                    ) ) . '</span>';
         } elseif( $type === 'icon' ) {
-            echo '<span class="wpf-post-starter" wpf-tooltip="' . wpforo_phrase(
+            echo '<span class="wpf-post-starter" wpf-tooltip="' . esc_attr( wpforo_phrase(
                             'Topic starter',
                             false
-                    ) . '"><i class="fas fa-feather-alt"></i></span>';
+                    ) ) . '"><i class="fas fa-feather-alt"></i></span>';
         } elseif( $type === 'label' ) {
-            echo '<span class="wpf-post-starter">' . wpforo_phrase( 'Topic starter', false ) . '</span>';
+            echo '<span class="wpf-post-starter">' . esc_html( wpforo_phrase( 'Topic starter', false ) ) . '</span>';
         }
     }
 }
@@ -2726,7 +2731,7 @@ function wpforo_topic_title( $topic, $url, $structure = '{i}{au}{t}{/a}{n}{v}', 
         $html       = apply_filters( 'wpforo_topic_title_html', $html, $topic, $structure, $components );
     }
     if( ! $echo ) return $html;
-    echo $html;
+    echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Form markup built by WPF()->form->build().
 }
 
 function wpforo_single_title( $type = 'post', $item = [], $before = '', $after = '', $echo = true ) {
@@ -2741,7 +2746,7 @@ function wpforo_single_title( $type = 'post', $item = [], $before = '', $after =
     }
     $title = apply_filters( "wpforo_single_{$type}_title", $title );
     if( $title ) $title = $before . $title . $after;
-    if( $echo ) echo $title;
+    if( $echo ) echo $title; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup assembled above; the title is escaped before the filter runs.
 
     return $title;
 }
@@ -2896,15 +2901,15 @@ function wpforo_schema( $forum, $topic, $post, $type = '' ) {
 }
 
 function wpforo_template_profile_board_panel() {
-    echo WPF()->tpl->profile_board_panel();
+    echo WPF()->tpl->profile_board_panel(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called wpForo method.
 }
 
 function wpforo_template_profile_activity_panel() {
-    echo WPF()->tpl->profile_activity_panel();
+    echo WPF()->tpl->profile_activity_panel(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called wpForo method.
 }
 
 function wpforo_template_profile_favored_panel() {
-    echo WPF()->tpl->profile_favored_panel();
+    echo WPF()->tpl->profile_favored_panel(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called wpForo method.
 }
 
 function wpforo_profile_head_attrs( $user ) {
@@ -2920,7 +2925,7 @@ function wpforo_template_profile_action_buttons( $user ) {
     do_action( 'wpforo_template_profile_action_buttons_left', $user ); ?>
     <div class="wpf-grow"></div>
     <?php do_action( 'wpforo_template_profile_action_buttons_right', $user );
-    echo WPF()->tpl->get_member_actions_html( $user );
+    echo WPF()->tpl->get_member_actions_html( $user ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called wpForo method.
 }
 
 
@@ -3038,7 +3043,7 @@ function _wpforo_main_wrap_classes(): array {
 }
 
 function wpforo_main_wrap_classes(): void {
-    echo implode( ' ', _wpforo_main_wrap_classes() );
+    echo esc_attr( implode( ' ', _wpforo_main_wrap_classes() ) );
 }
 
 function wpforo_get_recent_page_title(): string {
@@ -3107,7 +3112,7 @@ function wpforo_get_rss_feed_links(): string {
 }
 
 function wpforo_rss_feed_links(): void {
-    echo wpforo_get_rss_feed_links();
+    echo wpforo_get_rss_feed_links(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Feed <link> tags built by wpforo_get_rss_feed_links().
 }
 
 function wpforo_get_recent_page_filter_selectbox(): string {

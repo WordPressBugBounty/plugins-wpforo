@@ -2,6 +2,8 @@
 
 namespace wpforo\classes;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery -- Works on wpForo's own AI log and chat tables, which have no WordPress API. These are log writes and admin log listings that need current data, so the results are not cached.
+
 /**
  * wpForo AI Logs Manager
  *
@@ -242,9 +244,11 @@ class AILogs {
 		$prepare_values[] = intval( $args['offset'] );
 
 		if ( ! empty( $prepare_values ) ) {
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The query is assembled above from fixed SQL fragments with placeholders and a whitelisted ORDER BY; the values are bound here.
 			$sql = $wpdb->prepare( $sql, $prepare_values );
 		}
 
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Prepared with $wpdb->prepare() above.
 		$logs = $wpdb->get_results( $sql, ARRAY_A );
 
 		// Enrich logs with user display names
@@ -303,9 +307,11 @@ class AILogs {
 		$sql          = "SELECT COUNT(*) FROM `{$table}` WHERE {$where_clause}";
 
 		if ( ! empty( $prepare_values ) ) {
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The query is assembled above from fixed SQL fragments with placeholders; the values are bound here.
 			$sql = $wpdb->prepare( $sql, $prepare_values );
 		}
 
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Prepared with $wpdb->prepare() above when there are values to bind; otherwise the query is fixed SQL only.
 		return (int) $wpdb->get_var( $sql );
 	}
 
@@ -319,12 +325,10 @@ class AILogs {
 	public function get_log( $id ) {
 		global $wpdb;
 
-		$sql = $wpdb->prepare(
-			"SELECT * FROM `" . WPF()->tables->ai_logs . "` WHERE id = %d",
+		$log = $wpdb->get_row( $wpdb->prepare(
+			"SELECT * FROM `" . esc_sql( WPF()->tables->ai_logs ) . "` WHERE id = %d",
 			$id
-		);
-
-		$log = $wpdb->get_row( $sql, ARRAY_A );
+		), ARRAY_A );
 
 		if ( $log ) {
 			$logs = $this->enrich_logs_with_user_data( [ $log ] );
@@ -348,12 +352,11 @@ class AILogs {
 			return false;
 		}
 
-		$ids          = array_map( 'intval', $ids );
-		$ids          = array_filter( $ids );
-		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$ids = array_map( 'intval', $ids );
+		$ids = array_filter( $ids );
 
 		return $wpdb->query( $wpdb->prepare(
-			"DELETE FROM `" . WPF()->tables->ai_logs . "` WHERE id IN ({$placeholders})",
+			"DELETE FROM `" . esc_sql( WPF()->tables->ai_logs ) . "` WHERE id IN (" . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ")",
 			$ids
 		) );
 	}
@@ -366,7 +369,7 @@ class AILogs {
 	public function empty_all_logs() {
 		global $wpdb;
 
-		return $wpdb->query( "TRUNCATE TABLE `" . WPF()->tables->ai_logs . "`" );
+		return $wpdb->query( "TRUNCATE TABLE `" . esc_sql( WPF()->tables->ai_logs ) . "`" );
 	}
 
 	/**
@@ -383,7 +386,7 @@ class AILogs {
 
 		$result = $wpdb->query(
 			$wpdb->prepare(
-				"DELETE FROM `" . WPF()->tables->ai_logs . "` WHERE created < DATE_SUB(NOW(), INTERVAL %d DAY)",
+				"DELETE FROM `" . esc_sql( WPF()->tables->ai_logs ) . "` WHERE created < DATE_SUB(NOW(), INTERVAL %d DAY)",
 				$days
 			)
 		);
@@ -542,7 +545,7 @@ class AILogs {
 		}
 
 		$this->send_success( [
-			'message' => sprintf( __( '%d log(s) deleted', 'wpforo' ), $deleted ),
+			'message' => sprintf( /* translators: %d: deleted */ __( '%d log(s) deleted', 'wpforo' ), $deleted ),
 			'deleted' => $deleted,
 		] );
 	}
@@ -624,7 +627,7 @@ class AILogs {
 		}
 
 		if ( $days > 0 ) {
-			$message = sprintf( __( 'Logs older than %d days will be automatically deleted', 'wpforo' ), $days );
+			$message = sprintf( /* translators: %d: days */ __( 'Logs older than %d days will be automatically deleted', 'wpforo' ), $days );
 		} else {
 			$message = __( 'Auto-cleanup disabled. Logs will be kept forever.', 'wpforo' );
 		}
@@ -793,9 +796,11 @@ class AILogs {
 		$prepare_values[] = intval( $args['offset'] );
 
 		if ( ! empty( $prepare_values ) ) {
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The query is assembled above from fixed SQL fragments with placeholders; the values are bound here.
 			$sql = $wpdb->prepare( $sql, $prepare_values );
 		}
 
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Prepared with $wpdb->prepare() above.
 		$messages = $wpdb->get_results( $sql, ARRAY_A );
 
 		// Enrich with user data
@@ -852,9 +857,11 @@ class AILogs {
 				WHERE {$where_clause}";
 
 		if ( ! empty( $prepare_values ) ) {
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The query is assembled above from fixed SQL fragments with placeholders; the values are bound here.
 			$sql = $wpdb->prepare( $sql, $prepare_values );
 		}
 
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Prepared with $wpdb->prepare() above when there are values to bind; otherwise the query is fixed SQL only.
 		return (int) $wpdb->get_var( $sql );
 	}
 
@@ -871,15 +878,13 @@ class AILogs {
 		$messages_table      = WPF()->tables->ai_chat_messages;
 		$conversations_table = WPF()->tables->ai_chat_conversations;
 
-		$sql = $wpdb->prepare(
+		$message = $wpdb->get_row( $wpdb->prepare(
 			"SELECT m.*, c.title as conversation_title, c.userid, c.running_summary, c.message_count, c.total_credits
-			 FROM `{$messages_table}` m
-			 LEFT JOIN `{$conversations_table}` c ON m.conversation_id = c.conversation_id
+			 FROM `" . esc_sql( $messages_table ) . "` m
+			 LEFT JOIN `" . esc_sql( $conversations_table ) . "` c ON m.conversation_id = c.conversation_id
 			 WHERE m.message_id = %d",
 			$message_id
-		);
-
-		$message = $wpdb->get_row( $sql, ARRAY_A );
+		), ARRAY_A );
 
 		if ( $message ) {
 			$messages = $this->enrich_chat_messages_with_user_data( [ $message ] );
@@ -1019,7 +1024,7 @@ class AILogs {
 				</span>
 			</td>
 			<td class="column-summary">
-				<span class="wpforo-ai-log-summary"><?php echo $summary; ?></span>
+				<span class="wpforo-ai-log-summary"><?php echo wp_kses_post( $summary ); ?></span>
 			</td>
 			<td class="column-actions">
 				<button type="button" class="button button-small wpforo-ai-chat-message-view" data-message-id="<?php echo esc_attr( $message_id ); ?>" title="<?php esc_attr_e( 'View Details', 'wpforo' ); ?>">
@@ -1115,7 +1120,7 @@ class AILogs {
 			<div class="wpforo-ai-log-detail-item full-width">
 				<div class="wpforo-ai-log-detail-label"><?php esc_html_e( 'Message Content', 'wpforo' ); ?></div>
 				<div class="wpforo-ai-log-detail-value wpforo-ai-chat-message-content">
-					<?php echo $content; ?>
+					<?php echo wp_kses_post( $content ); ?>
 				</div>
 			</div>
 			<?php if ( ! empty( $sources ) && is_array( $sources ) ) : ?>
@@ -1149,13 +1154,13 @@ class AILogs {
 								if ( empty( $title ) && $postid > 0 ) {
 									$post = WPF()->post->get_post( $postid );
 									if ( $post ) {
-										$title = ! empty( $post['title'] ) ? $post['title'] : sprintf( __( 'Post #%d', 'wpforo' ), $postid );
+										$title = ! empty( $post['title'] ) ? $post['title'] : sprintf( /* translators: %d: postid */ __( 'Post #%d', 'wpforo' ), $postid );
 									}
 								}
 
 								// Fallback title
 								if ( empty( $title ) ) {
-									$title = $postid > 0 ? sprintf( __( 'Post #%d', 'wpforo' ), $postid ) : __( 'Source', 'wpforo' );
+									$title = $postid > 0 ? sprintf( /* translators: %d: post ID */ __( 'Post #%d', 'wpforo' ), $postid ) : __( 'Source', 'wpforo' );
 								}
 								?>
 								<li>
@@ -1431,7 +1436,7 @@ class AILogs {
 				</span>
 			</td>
 			<td class="column-summary">
-				<span class="wpforo-ai-log-summary"><?php echo $summary; ?></span>
+				<span class="wpforo-ai-log-summary"><?php echo wp_kses_post( $summary ); ?></span>
 				<?php if ( $duration > 0 ) : ?>
 					<span class="wpforo-ai-log-duration" title="<?php esc_attr_e( 'Duration', 'wpforo' ); ?>">
 						(<?php echo number_format( $duration ); ?>ms)
@@ -1588,7 +1593,7 @@ class AILogs {
 
 		// 2. Fall back to WordPress site timezone
 		if ( empty( $timezone_string ) ) {
-			$timezone_string = wp_timezone_string();
+			$timezone_string = wpforo_timezone_string();
 		}
 
 		// 3. Fall back to UTC
@@ -1645,7 +1650,7 @@ class AILogs {
 			return date_i18n( $format, $datetime->getTimestamp() + $datetime->getOffset() );
 		} catch ( \Exception $e ) {
 			// Fallback to original value if parsing fails
-			return is_numeric( $utc_datetime ) ? date( $format, $utc_datetime ) : $utc_datetime;
+			return is_numeric( $utc_datetime ) ? gmdate( $format, $utc_datetime ) : $utc_datetime;
 		}
 	}
 

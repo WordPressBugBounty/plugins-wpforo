@@ -561,8 +561,8 @@ class AIMarkdown {
 		}
 
 		// Sanitize: allow only safe HTML tags
-		$allowed_tags   = '<a><br><p><img><strong><em><ul><ol><li>';
-		$custom_message = strip_tags( $custom_message, $allowed_tags );
+		$allowed_tags   = [ 'a' => [ 'href' => true, 'title' => true, 'target' => true, 'rel' => true, 'class' => true ], 'br' => [], 'p' => [ 'class' => true ], 'img' => [ 'src' => true, 'alt' => true, 'title' => true, 'width' => true, 'height' => true, 'class' => true ], 'strong' => [], 'em' => [], 'ul' => [], 'ol' => [], 'li' => [] ];
+		$custom_message = wp_kses( $custom_message, $allowed_tags );
 
 		return str_replace( '[NO_FORUM_CONTENT]', $custom_message, $text );
 	}

@@ -18,7 +18,7 @@ class SEO {
 		$this->stylesheet = '<?xml-stylesheet type="text/xsl" href="' . esc_url( (string) $stylesheet_url ) . '"?>';
 		
 		if( ! empty( $_SERVER['SERVER_PROTOCOL'] ) ) {
-			$this->http_protocol = sanitize_text_field( $_SERVER['SERVER_PROTOCOL'] );
+			$this->http_protocol = sanitize_text_field( wp_unslash( $_SERVER['SERVER_PROTOCOL'] ) );
 		}
 		
 		$this->init();
@@ -332,7 +332,7 @@ class SEO {
 			header( 'Content-Type: text/xml; charset=UTF-8' );
 		}
 		
-		echo $this->get_output( $sitemap );
+		echo $this->get_output( $sitemap ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
 	}
 	
 	public function sitemap_close() {

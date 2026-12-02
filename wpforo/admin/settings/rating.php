@@ -9,13 +9,13 @@ WPF()->settings->form_field( 'rating', 'rating_title' );
 ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-star-filled"></span> <?php _e( 'Member Reputation and Titles', 'wpforo' ) ?>
+        <span class="dashicons dashicons-star-filled"></span> <?php esc_html_e( 'Member Reputation and Titles', 'wpforo' ) ?>
     </div>
 
 <?php WPF()->settings->form_field( 'rating', 'levels' ); ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-calculator"></span> <?php _e( 'Reputation Point Counting', 'wpforo' ) ?>
+        <span class="dashicons dashicons-calculator"></span> <?php esc_html_e( 'Reputation Point Counting', 'wpforo' ) ?>
     </div>
 
 <?php
@@ -26,7 +26,7 @@ WPF()->settings->form_field( 'rating', 'dislike_points' );
 ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-awards"></span> <?php _e( 'Display Reputation Title and Badges', 'wpforo' ) ?>
+        <span class="dashicons dashicons-awards"></span> <?php esc_html_e( 'Display Reputation Title and Badges', 'wpforo' ) ?>
     </div>
 
 <?php

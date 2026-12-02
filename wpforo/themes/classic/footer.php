@@ -27,27 +27,27 @@ if( ! defined( 'ABSPATH' ) ) exit;
                     <div class="wpf-row wpf-stat-data">
                         <div class="wpf-stat-item">
                             <i class="fas fa-comments"></i>
-                            <span class="wpf-stat-value"><?php echo wpforo_print_number( $stat['forums'] ) ?></span>
+                            <span class="wpf-stat-value"><?php echo esc_html( wpforo_print_number( $stat['forums'] ) ) ?></span>
                             <span class="wpf-stat-label"><?php wpforo_phrase( 'Forums' ) ?></span>
                         </div>
                         <div class="wpf-stat-item">
                             <i class="fas fa-file-alt"></i>
-                            <span class="wpf-stat-value"><?php echo wpforo_print_number( $stat['topics'] ) ?></span>
+                            <span class="wpf-stat-value"><?php echo esc_html( wpforo_print_number( $stat['topics'] ) ) ?></span>
                             <span class="wpf-stat-label"><?php wpforo_phrase( 'Topics' ) ?></span>
                         </div>
                         <div class="wpf-stat-item">
                             <i class="fas fa-reply fa-rotate-180"></i>
-                            <span class="wpf-stat-value"><?php echo wpforo_print_number( $stat['posts'] ) ?></span>
+                            <span class="wpf-stat-value"><?php echo esc_html( wpforo_print_number( $stat['posts'] ) ) ?></span>
                             <span class="wpf-stat-label"><?php wpforo_phrase( 'Posts' ) ?></span>
                         </div>
                         <div class="wpf-stat-item">
                             <i class="far fa-lightbulb"></i>
-                            <span class="wpf-stat-value"><?php echo wpforo_print_number( $stat['online_members_count'] ) ?></span>
+                            <span class="wpf-stat-value"><?php echo esc_html( wpforo_print_number( $stat['online_members_count'] ) ) ?></span>
                             <span class="wpf-stat-label"><?php wpforo_phrase( 'Online' ) ?></span>
                         </div>
                         <div class="wpf-stat-item">
                             <i class="fas fa-user"></i>
-                            <span class="wpf-stat-value"><?php echo wpforo_print_number( $stat['members'] ) ?></span>
+                            <span class="wpf-stat-value"><?php echo esc_html( wpforo_print_number( $stat['members'] ) ) ?></span>
                             <span class="wpf-stat-label"><?php wpforo_phrase( 'Members' ) ?></span>
                         </div>
                     </div>

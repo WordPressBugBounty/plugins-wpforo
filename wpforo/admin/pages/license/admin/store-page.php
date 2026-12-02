@@ -3,7 +3,7 @@
 use gVectors\License\LicenseModule;
 
 if( ! defined( 'ABSPATH' ) ) exit;
-if( ! current_user_can( 'administrator' ) ) exit;
+if( ! current_user_can( 'activate_plugins' ) ) return;
 ?>
 
 <div id="gvlicense-admin-wrap" class="wrap gvlicense-store" data-slug="<?php echo esc_attr( $slug ); ?>">

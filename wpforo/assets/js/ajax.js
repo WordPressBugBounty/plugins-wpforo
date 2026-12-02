@@ -1301,6 +1301,7 @@ $wpf(document).ready(function ($) {
 			data: {
 				backend: 0,
 				action: 'wpforo_dissmiss_recaptcha_note',
+				_wpfnonce: wpforo['nonces']['wpforo_dissmiss_recaptcha_note'],
 			},
 		}).done(function (response) {
 			if (response.success) {

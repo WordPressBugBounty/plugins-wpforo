@@ -14,10 +14,17 @@ if( ! defined( 'ABSPATH' ) ) exit;
  */
 class LicenseService {
     /**
-     * Terminal statuses/reasons: license is removed AND the addon is deactivated + deleted.
+     * Final answers from the store: the license is over. It is kept, marked 'refunded' or 'invalid', so the
+     * Addons page can show what happened. Nothing is removed from the site and no addon is ever deleted;
+     * only a refund the store itself reports switches the addon off.
      */
     const TERMINAL_STATUSES = [ 'invalid' ];
     const REFUND_REASONS    = [ 'refunded' ];
+    /**
+     * A kept license in one of these statuses is not a usable license: it gets no updates, and its addon
+     * no longer counts as licensed.
+     */
+    const UNUSABLE_STATUSES = [ 'refunded', 'invalid' ];
     public  $apiService;
     public  $tampered_option;
     public  $expired_notice_option;
@@ -57,6 +64,14 @@ class LicenseService {
     }
     
     /**
+     * Can the site rely on this stored license? Anything but a refunded or invalid one: an expired or
+     * cancelled license still makes its addon a licensed copy, it only stops the updates.
+     */
+    public static function is_usable( array $license ): bool {
+        return ! in_array( $license['status'] ?? '', self::UNUSABLE_STATUSES, true );
+    }
+    
+    /**
      * Get a license for a specific product
      */
     public function get( string $product_id ): array {
@@ -87,7 +102,7 @@ class LicenseService {
      *
      * Called by the AJAX validate button. One click validates everything.
      *
-     * Returns the same array shape as revalidate(), plus:
+     * Returns valid / reason / error / status / removed / addon_deleted (the last two are always false now), plus:
      *   'all_licenses' => array (full refreshed licenses keyed by product_id)
      *   'cached' => bool
      */
@@ -200,13 +215,7 @@ class LicenseService {
         
         $response = $this->apiService->validate_licenses_batch( array_keys( $key_to_product ) );
         
-        $response_code   = $response['code'] ?? 0;
-        $is_server_error = (
-            $response_code === 'wp_error'
-            || $response_code === 'invalid_response'
-            || ( is_int( $response_code ) && ( $response_code >= 500 || $response_code === 401 || $response_code === 403 || $response_code === 429 ) )
-        );
-        if( $is_server_error ) return 'server_unavailable';
+        if( $this->is_server_error( $response ) ) return 'server_unavailable';
         
         if( empty( $response['success'] ) || empty( $response['data']['licenses'] ) ) return 'empty';
         
@@ -254,11 +263,15 @@ class LicenseService {
         $licenses = $this->get_all();
         
         // Guard: Never overwrite a locally-stored active lifetime license with a subscription license.
-        // Only protect lifetime licenses that are still valid (active/trial status).
+        // Only protect lifetime licenses that are still valid (active/trial status), and only against
+        // ANOTHER license: what the store says about the same key (a corrected expiry date, a new status)
+        // is always taken, which also refreshes last_validated so the key isn't re-sent every day.
         $existing        = $licenses[ $product_id ] ?? [];
         $existing_status = $existing['status'] ?? '';
+        $incoming_key    = (string) ( $license_data['license_key'] ?? '' );
+        $same_license    = $incoming_key !== '' && $incoming_key === (string) ( $existing['license_key'] ?? '' );
         if( ! empty( $existing ) && empty( $existing['expires_at'] ) && ! empty( $license_data['expires_at'] )
-            && in_array( $existing_status, [ 'active', 'trial', '' ] ) ) {
+            && in_array( $existing_status, [ 'active', 'trial', '' ] ) && ! $same_license ) {
             return true;
         }
         
@@ -280,49 +293,85 @@ class LicenseService {
     }
     
     /**
+     * Did the store fail to answer at all (connection failure, non-JSON answer, 5xx, 401, 403, 429)?
+     * Such an answer says nothing about any license: local state stays as it is and the check is retried.
+     */
+    private function is_server_error( array $response ): bool {
+        $code = $response['code'] ?? 0;
+        
+        return $code === 'wp_error'
+               || $code === 'invalid_response'
+               || ( is_int( $code ) && ( $code >= 500 || $code === 401 || $code === 403 || $code === 429 ) );
+    }
+    
+    /**
+     * What a failed validation of one license means. The store's own fields decide (`data.invalid_reason`,
+     * `data.status`); the English error text is read only when the store sent neither.
+     *
+     * @return array {
+     *     @type string $status   Status reported by the store ('' when unknown)
+     *     @type string $reason   Why the license is not valid: 'refunded', 'expired', 'not_found', ... ('' when unknown)
+     *     @type bool   $terminal The license is over: refunded, unknown to the store, or reported invalid
+     *     @type bool   $refunded The store itself reported a refund in `data.invalid_reason`
+     * }
+     */
+    private function classify_failure( array $result ): array {
+        $data     = ( isset( $result['data'] ) && is_array( $result['data'] ) ) ? $result['data'] : [];
+        $status   = ( isset( $data['status'] ) && is_string( $data['status'] ) ) ? $data['status'] : '';
+        $reason   = ( isset( $data['invalid_reason'] ) && is_string( $data['invalid_reason'] ) ) ? $data['invalid_reason'] : '';
+        $refunded = in_array( $reason, self::REFUND_REASONS, true );
+        
+        if( $reason === '' && $status === '' ) {
+            $error = (string) ( $result['error'] ?? '' );
+            if( preg_match( '/invalid:\s*(.+)$/i', $error, $m ) ) {
+                $reason = trim( $m[1] );
+            } elseif( stripos( $error, 'expired' ) !== false ) {
+                $reason = 'expired';
+            } elseif( stripos( $error, 'not found' ) !== false ) {
+                $reason = 'not_found';
+                $status = 'invalid';
+            }
+        }
+        
+        return [
+            'status'   => $status,
+            'reason'   => $reason,
+            'terminal' => in_array( $reason, self::REFUND_REASONS, true ) || in_array( $status, self::TERMINAL_STATUSES, true ) || $reason === 'not_found',
+            'refunded' => $refunded,
+        ];
+    }
+    
+    /**
      * Process a failed batch revalidation result for a single license.
      */
     private function process_failed_revalidation( string $product_id, array $license, array $result ): void {
-        $server_status = $result['data']['status'] ?? '';
-        $server_error  = $result['error'] ?? '';
-        $server_reason = '';
+        $failure       = $this->classify_failure( $result );
+        $server_status = $failure['status'];
+        $server_reason = $failure['reason'];
         
-        if( ! empty( $result['data']['invalid_reason'] ) ) {
-            $server_reason = $result['data']['invalid_reason'];
-        }
-        if( empty( $server_reason ) && preg_match( '/invalid:\\s*(.+)$/i', $server_error, $m ) ) {
-            $server_reason = trim( $m[1] );
-        }
-        if( empty( $server_reason ) && stripos( $server_error, 'expired' ) !== false ) {
-            $server_reason = 'expired';
-        }
-        if( empty( $server_reason ) && stripos( $server_error, 'not found' ) !== false ) {
-            $server_reason = 'not_found';
-            $server_status = $server_status ?: 'invalid';
-        }
-        
-        $is_terminal = in_array( $server_reason, self::REFUND_REASONS, true )
-                       || in_array( $server_status, self::TERMINAL_STATUSES, true )
-                       || $server_reason === 'not_found';
-        
-        if( $is_terminal && self::is_legacy_license( $license ) ) {
+        if( $failure['terminal'] && self::is_legacy_license( $license ) ) {
             $this->keep_legacy_license( $product_id, $license );
-        } elseif( $is_terminal ) {
-            $plugin_slug = $license['plugin_slug'] ?? '';
-            $this->remove( $product_id );
+        } elseif( $failure['terminal'] ) {
+            // The license is over, but nothing leaves the site: the row stays, marked, so the Addons page
+            // shows what happened, and the addon stays installed with all its data and settings
+            $plugin_slug               = $license['plugin_slug'] ?? '';
+            $license['status']         = in_array( $server_reason, self::REFUND_REASONS, true ) ? 'refunded' : 'invalid';
+            $license['invalid_reason'] = $server_reason;
+            $license['last_validated'] = time();
+            $this->save( $product_id, $license );
             
             if( $plugin_slug ) {
-                $this->deactivate_and_delete_addon( $plugin_slug );
-                
+                // No longer an expired license waiting for a renewal
                 $expired_notices = get_option( $this->expired_notice_option, [] );
                 if( isset( $expired_notices[ $plugin_slug ] ) ) {
                     unset( $expired_notices[ $plugin_slug ] );
                     update_option( $this->expired_notice_option, $expired_notices );
                 }
-                $tampered = get_option( $this->tampered_option, [] );
-                if( isset( $tampered[ $plugin_slug ] ) ) {
-                    unset( $tampered[ $plugin_slug ] );
-                    update_option( $this->tampered_option, $tampered );
+                
+                // Only a refund the store itself reported switches the addon off, and not while another
+                // usable license on this site (a bundle, a second purchase) still covers the same addon
+                if( $failure['refunded'] && ! $this->has_other_usable_license( $plugin_slug, $product_id ) ) {
+                    $this->deactivate_refunded_addon( $plugin_slug );
                 }
             }
         } else {
@@ -408,40 +457,34 @@ class LicenseService {
     }
     
     /**
-     * Deactivate and delete an addon plugin by its slug.
-     * Used when a license is refunded to fully remove the addon.
+     * Does another license row on this site, a usable one, cover the same addon?
      */
-    private function deactivate_and_delete_addon( string $plugin_slug ): bool {
-        if( empty( $plugin_slug ) ) return false;
+    private function has_other_usable_license( string $plugin_slug, string $except_product_id ): bool {
+        foreach( $this->get_all() as $product_id => $license ) {
+            if( (string) $product_id === $except_product_id || ! is_array( $license ) ) continue;
+            if( ( $license['plugin_slug'] ?? '' ) === $plugin_slug && ! empty( $license['license_key'] ) && self::is_usable( $license ) ) return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * A refunded license: switch its addon off on this site, without its deactivation routine and never
+     * for a whole network. Nothing is deleted: the addon's files, data and settings stay, so buying it
+     * again brings everything back.
+     */
+    private function deactivate_refunded_addon( string $plugin_slug ): void {
+        if( empty( $plugin_slug ) ) return;
         
         if( ! function_exists( 'get_plugins' ) ) {
             require_once ABSPATH . 'wp-admin/includes/plugin.php';
         }
-        if( ! function_exists( 'delete_plugins' ) ) {
-            require_once ABSPATH . 'wp-admin/includes/file.php';
-        }
         
-        // Find the installed plugin file
-        $plugin_file = '';
-        $all_plugins = get_plugins();
-        foreach( $all_plugins as $file => $data ) {
-            if( strpos( $file, $plugin_slug . '/' ) === 0 ) {
-                $plugin_file = $file;
-                break;
+        foreach( array_keys( get_plugins() ) as $plugin_file ) {
+            if( strpos( $plugin_file, $plugin_slug . '/' ) === 0 && is_plugin_active( $plugin_file ) ) {
+                deactivate_plugins( $plugin_file, true, false );
             }
         }
-        
-        if( empty( $plugin_file ) ) return false;
-        
-        // Deactivate if active
-        if( is_plugin_active( $plugin_file ) ) {
-            deactivate_plugins( $plugin_file );
-        }
-        
-        // Delete the plugin files
-        $result = delete_plugins( [ $plugin_file ] );
-        
-        return ! is_wp_error( $result );
     }
     
     /**
@@ -467,182 +510,6 @@ class LicenseService {
     }
     
     /**
-     * Revalidate a single license against the proxy server.
-     *
-     * Returns an associative array with:
-     *   'valid' => bool
-     *   'reason' => string (failure reason from server, e.g. 'refunded', 'expired')
-     *   'error' => string (human-readable error message from server)
-     *   'status' => string (license status from server response)
-     *   'removed' => bool (whether the license was removed locally)
-     *   'addon_deleted' => bool (whether the addon plugin was deactivated and deleted - only on refund)
-     */
-    public function revalidate( string $product_id ): array {
-        $license = $this->get( $product_id );
-        if( empty( $license ) || empty( $license['license_key'] ) ) {
-            return [
-                'valid'         => false,
-                'reason'        => 'missing',
-                'error'         => __( 'No license found for this product', 'gvectors' ),
-                'status'        => '',
-                'removed'       => false,
-                'addon_deleted' => false,
-            ];
-        }
-        
-        $response = $this->apiService->validate_license( $license['license_key'] );
-        
-        // ── Server/network error — keep current local state, retry later ──
-        // Only trust the response if the server actually processed our request.
-        // Connection failures, HTTP errors (401, 403, 500), and invalid responses
-        // should NOT alter the local license status.
-        $response_code   = $response['code'] ?? 0;
-        $is_server_error = (
-            $response_code === 'wp_error'           // Connection failure, timeout, DNS error
-            || $response_code === 'invalid_response' // Server returned non-JSON
-            || ( is_int( $response_code ) && ( $response_code >= 500 || $response_code === 401 || $response_code === 403 || $response_code === 429 ) )
-        );
-        
-        if( $is_server_error ) {
-            // Don't update last_validated — will retry on next cron run
-            return [
-                'valid'         => ! empty( $license['status'] ) && in_array( $license['status'], [ 'active', 'trial' ], true ),
-                'reason'        => 'server_unavailable',
-                'error'         => $response['error'] ?? 'Server unavailable',
-                'status'        => $license['status'] ?? '',
-                'removed'       => false,
-                'addon_deleted' => false,
-            ];
-        }
-        
-        $product_id = $this->sync_product_key( $product_id, $response );
-        if( $product_id === '' ) {
-            return [ 'valid' => false, 'reason' => 'duplicate', 'error' => '', 'status' => '', 'removed' => true, 'addon_deleted' => false ];
-        }
-
-        // License is valid on the server
-        if( ! empty( $response['success'] ) && ! empty( $response['data'] ) ) {
-            $this->save( $product_id, $response['data'] );
-            
-            return [
-                'valid'         => true,
-                'reason'        => '',
-                'error'         => '',
-                'status'        => $response['data']['status'] ?? 'active',
-                'removed'       => false,
-                'addon_deleted' => false,
-            ];
-        }
-        
-        // License validation failed - extract details from server response
-        $server_status = $response['data']['status'] ?? '';
-        $server_error  = $response['error'] ?? '';
-        $server_reason = '';
-        
-        // Extract invalid_reason from response data if available
-        if( ! empty( $response['data']['invalid_reason'] ) ) {
-            $server_reason = $response['data']['invalid_reason'];
-        }
-        // Parse reason from the error message (e.g. "License is invalid: refunded")
-        if( empty( $server_reason ) && preg_match( '/invalid:\s*(.+)$/i', $server_error, $m ) ) {
-            $server_reason = trim( $m[1] );
-        }
-        // If the error indicates expiration, set reason accordingly
-        if( empty( $server_reason ) && stripos( $server_error, 'expired' ) !== false ) {
-            $server_reason = 'expired';
-        }
-        // If the license key was not found on server
-        if( empty( $server_reason ) && stripos( $server_error, 'not found' ) !== false ) {
-            $server_reason = 'not_found';
-            $server_status = $server_status ?: 'invalid';
-        }
-        
-        // Determine if this is a terminal state: license removed + addon deactivated + deleted
-        // Terminal = refunded, not found on server, or invalid status
-        $is_terminal = in_array( $server_reason, self::REFUND_REASONS, true )
-                       || in_array( $server_status, self::TERMINAL_STATUSES, true )
-                       || $server_reason === 'not_found';
-        
-        if( $is_terminal && self::is_legacy_license( $license ) ) {
-            $this->keep_legacy_license( $product_id, $license );
-            
-            return [
-                'valid'         => false,
-                'reason'        => $server_reason ?: $server_status,
-                'error'         => $server_error,
-                'status'        => 'expired',
-                'removed'       => false,
-                'addon_deleted' => false,
-            ];
-        }
-        
-        $removed       = false;
-        $addon_deleted = false;
-        
-        if( $is_terminal ) {
-            // Terminal: remove license, deactivate and delete the addon plugin
-            $plugin_slug = $license['plugin_slug'] ?? '';
-            $this->remove( $product_id );
-            $removed = true;
-            
-            // Deactivate and delete the addon if installed
-            if( $plugin_slug ) {
-                $addon_deleted = $this->deactivate_and_delete_addon( $plugin_slug );
-                
-                // Clean-up-related notices
-                $expired_notices = get_option( $this->expired_notice_option, [] );
-                if( isset( $expired_notices[ $plugin_slug ] ) ) {
-                    unset( $expired_notices[ $plugin_slug ] );
-                    update_option( $this->expired_notice_option, $expired_notices );
-                }
-                $tampered = get_option( $this->tampered_option, [] );
-                if( isset( $tampered[ $plugin_slug ] ) ) {
-                    unset( $tampered[ $plugin_slug ] );
-                    update_option( $this->tampered_option, $tampered );
-                }
-            }
-        } else {
-            // Non-terminal failure (expired, cancelled, past_due, paused, etc.)
-            // Overwrite local license with authoritative server data to purge stale values.
-            $server_data = ( ! empty( $response['data'] ) && is_array( $response['data'] ) ) ? $response['data'] : [];
-            
-            // Only treat server data as license fields if it has actual license keys
-            // (not just a raw error envelope like {success:false, error:'...'})
-            $has_license_fields = ! empty( $server_data['license_key'] ) || ! empty( $server_data['status'] ) || ! empty( $server_data['expires_at'] );
-            
-            if( $has_license_fields ) {
-                // Server returned full license data — use it as the source of truth
-                $updated                   = wp_parse_args( $server_data, $license );
-                $updated['last_validated'] = time();
-                $this->save( $product_id, $updated );
-            } else {
-                // Server didn't return license fields — force-update status from error context
-                if( $server_status ) {
-                    $license['status'] = $server_status;
-                } elseif( $server_reason === 'expired' ) {
-                    $license['status'] = 'expired';
-                }
-                $license['last_validated'] = time();
-                $this->save( $product_id, $license );
-            }
-            
-            // Trigger expired notice update for this license
-            if( in_array( $server_status, [ 'expired', 'cancelled' ], true ) || $server_reason === 'expired' ) {
-                $this->update_expired_notice( $product_id );
-            }
-        }
-        
-        return [
-            'valid'         => false,
-            'reason'        => $server_reason ?: $server_status,
-            'error'         => $server_error,
-            'status'        => $server_status,
-            'removed'       => $removed,
-            'addon_deleted' => $addon_deleted,
-        ];
-    }
-    
-    /**
      * Revalidate all stored licenses (called by cron).
      * Uses batch validation to check all licenses in a single API call.
      */
@@ -663,13 +530,7 @@ class LicenseService {
         $response = $this->apiService->validate_licenses_batch( array_keys( $keys_to_validate ) );
         
         // Server/network error — don't touch local state, retry on next cron
-        $response_code   = $response['code'] ?? 0;
-        $is_server_error = (
-            $response_code === 'wp_error'
-            || $response_code === 'invalid_response'
-            || ( is_int( $response_code ) && ( $response_code >= 500 || $response_code === 401 || $response_code === 403 || $response_code === 429 ) )
-        );
-        if( $is_server_error ) return;
+        if( $this->is_server_error( $response ) ) return;
         
         if( empty( $response['success'] ) || empty( $response['data']['licenses'] ) ) return;
         
@@ -803,6 +664,12 @@ class LicenseService {
         
         if( ! empty( $response['success'] ) ) {
             $this->remove( $product_id );
+        } elseif( ! self::is_usable( $license ) ) {
+            // A refunded or invalid license has nothing left to release on the store (the store may not
+            // even know the key any more): the row can always be cleared from this site
+            $this->remove( $product_id );
+            
+            return [ 'success' => true ];
         }
         
         return $response;
@@ -822,6 +689,8 @@ class LicenseService {
             'cancelled' => __( 'Cancelled', 'gvectors' ),
             'past_due'  => __( 'Past Due', 'gvectors' ),
             'paused'    => __( 'Paused', 'gvectors' ),
+            'refunded'  => __( 'Refunded', 'gvectors' ),
+            'invalid'   => __( 'Invalid', 'gvectors' ),
         ];
         
         $status = $license['status'] ?? '';

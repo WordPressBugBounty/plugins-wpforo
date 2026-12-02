@@ -4,33 +4,33 @@ if( ! defined( 'ABSPATH' ) ) exit;
 if( ! current_user_can( 'administrator' ) ) exit;
 
 // Handle AJAX actions
-if( isset( WPF()->email_queue ) && wpfval( $_POST, 'wpforo_email_queue_action' ) && wp_verify_nonce( wpfval( $_POST, '_wpnonce' ), 'wpforo_email_queue' ) ) {
-	$action = sanitize_text_field( $_POST['wpforo_email_queue_action'] );
+if( isset( WPF()->email_queue ) && wpfval( $_POST, 'wpforo_email_queue_action' ) && wp_verify_nonce( wpfval( $_POST, '_wpnonce' ), 'wpforo_email_queue' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- The nonce is verified later in this same condition.
+	$action = sanitize_text_field( wp_unslash( $_POST['wpforo_email_queue_action'] ?? '' ) );
 	$ids = isset( $_POST['email_ids'] ) ? array_map( 'intval', (array) $_POST['email_ids'] ) : [];
 
 	switch( $action ) {
 		case 'retry':
 			if( ! empty( $ids ) ) {
 				$count = WPF()->email_queue->retry_failed( $ids );
-				WPF()->notice->add( sprintf( __( '%d email(s) queued for retry', 'wpforo' ), $count ), 'success' );
+				WPF()->notice->add( sprintf( /* translators: %d: count */ __( '%d email(s) queued for retry', 'wpforo' ), $count ), 'success' );
 			}
 			break;
 
 		case 'delete':
 			if( ! empty( $ids ) ) {
 				$count = WPF()->email_queue->delete_items( $ids );
-				WPF()->notice->add( sprintf( __( '%d email(s) deleted', 'wpforo' ), $count ), 'success' );
+				WPF()->notice->add( sprintf( /* translators: %d: count */ __( '%d email(s) deleted', 'wpforo' ), $count ), 'success' );
 			}
 			break;
 
 		case 'process_now':
 			$processed = WPF()->email_queue->process_batch();
-			WPF()->notice->add( sprintf( __( '%d email(s) processed', 'wpforo' ), $processed ), 'success' );
+			WPF()->notice->add( sprintf( /* translators: %d: processed */ __( '%d email(s) processed', 'wpforo' ), $processed ), 'success' );
 			break;
 
 		case 'clear_history':
 			$deleted = WPF()->email_queue->clear_sent_history();
-			WPF()->notice->add( sprintf( __( '%d sent email(s) cleared from history', 'wpforo' ), $deleted ), 'success' );
+			WPF()->notice->add( sprintf( /* translators: %d: deleted */ __( '%d sent email(s) cleared from history', 'wpforo' ), $deleted ), 'success' );
 			break;
 
 		case 'retry_all':
@@ -38,7 +38,7 @@ if( isset( WPF()->email_queue ) && wpfval( $_POST, 'wpforo_email_queue_action' )
 			if( ! empty( $failed_items['items'] ) ) {
 				$ids = wp_list_pluck( $failed_items['items'], 'id' );
 				$count = WPF()->email_queue->retry_failed( $ids );
-				WPF()->notice->add( sprintf( __( '%d failed email(s) queued for retry', 'wpforo' ), $count ), 'success' );
+				WPF()->notice->add( sprintf( /* translators: %d: count */ __( '%d failed email(s) queued for retry', 'wpforo' ), $count ), 'success' );
 			}
 			break;
 	}
@@ -49,7 +49,7 @@ $self_healed = 0;
 if( isset( WPF()->email_queue ) ) {
 	$self_healed = WPF()->email_queue->maybe_process_stalled_queue();
 	if( $self_healed > 0 ) {
-		WPF()->notice->add( sprintf( __( 'Self-healed: processed %d stalled email(s)', 'wpforo' ), $self_healed ), 'success' );
+		WPF()->notice->add( sprintf( /* translators: %d: self healed */ __( 'Self-healed: processed %d stalled email(s)', 'wpforo' ), $self_healed ), 'success' );
 	}
 }
 
@@ -204,12 +204,12 @@ $cron_status = $stats['cron'] ?? [];
 </style>
 
 <div class="wpf-tool-box" style="margin-top: 15px;">
-	<h3><?php _e( 'Email Queue', 'wpforo' ); ?></h3>
+	<h3><?php esc_html_e( 'Email Queue', 'wpforo' ); ?></h3>
 
 	<?php WPF()->notice->show(); ?>
 
 	<?php if( ! isset( WPF()->email_queue ) ): ?>
-		<p style="color: #dc3232;"><?php _e( 'Email Queue is not initialized.', 'wpforo' ); ?></p>
+		<p style="color: #dc3232;"><?php esc_html_e( 'Email Queue is not initialized.', 'wpforo' ); ?></p>
 	<?php else: ?>
 
 		<!-- Cron Status -->
@@ -224,10 +224,10 @@ $cron_status = $stats['cron'] ?? [];
 				<span class="dashicons dashicons-editor-help"></span>
 			<?php endif; ?>
 			<span>
-				<strong><?php _e( 'Cron Status:', 'wpforo' ); ?></strong>
+				<strong><?php esc_html_e( 'Cron Status:', 'wpforo' ); ?></strong>
 				<?php echo esc_html( $cron_status['message'] ?? __( 'Unknown', 'wpforo' ) ); ?>
 				<?php if( ! empty( $cron_status['last_run_human'] ) ): ?>
-					&nbsp;|&nbsp; <?php _e( 'Last run:', 'wpforo' ); ?> <?php echo esc_html( $cron_status['last_run_human'] ); ?>
+					&nbsp;|&nbsp; <?php esc_html_e( 'Last run:', 'wpforo' ); ?> <?php echo esc_html( $cron_status['last_run_human'] ); ?>
 				<?php endif; ?>
 			</span>
 		</div>
@@ -236,19 +236,19 @@ $cron_status = $stats['cron'] ?? [];
 		<div class="wpf-email-queue-stats">
 			<div class="wpf-email-queue-stat pending">
 				<div class="wpf-email-queue-stat-value"><?php echo intval( $stats['pending'] ?? 0 ); ?></div>
-				<div class="wpf-email-queue-stat-label"><?php _e( 'Pending', 'wpforo' ); ?></div>
+				<div class="wpf-email-queue-stat-label"><?php esc_html_e( 'Pending', 'wpforo' ); ?></div>
 			</div>
 			<div class="wpf-email-queue-stat failed">
 				<div class="wpf-email-queue-stat-value"><?php echo intval( $stats['failed'] ?? 0 ); ?></div>
-				<div class="wpf-email-queue-stat-label"><?php _e( 'Failed', 'wpforo' ); ?></div>
+				<div class="wpf-email-queue-stat-label"><?php esc_html_e( 'Failed', 'wpforo' ); ?></div>
 			</div>
 			<div class="wpf-email-queue-stat sent">
 				<div class="wpf-email-queue-stat-value"><?php echo intval( $stats['sent_today'] ?? 0 ); ?></div>
-				<div class="wpf-email-queue-stat-label"><?php _e( 'Sent Today', 'wpforo' ); ?></div>
+				<div class="wpf-email-queue-stat-label"><?php esc_html_e( 'Sent Today', 'wpforo' ); ?></div>
 			</div>
 			<div class="wpf-email-queue-stat sent">
 				<div class="wpf-email-queue-stat-value"><?php echo intval( $stats['sent_total'] ?? 0 ); ?></div>
-				<div class="wpf-email-queue-stat-label"><?php _e( 'Total Sent', 'wpforo' ); ?></div>
+				<div class="wpf-email-queue-stat-label"><?php esc_html_e( 'Total Sent', 'wpforo' ); ?></div>
 			</div>
 		</div>
 
@@ -278,14 +278,14 @@ $cron_status = $stats['cron'] ?? [];
 				<?php if( $view === 'pending' && ( $stats['pending'] ?? 0 ) > 0 ): ?>
 					<button type="submit" name="wpforo_email_queue_action" value="process_now" class="button button-primary">
 						<span class="dashicons dashicons-controls-play" style="vertical-align: middle; margin-top: -2px;"></span>
-						<?php _e( 'Process Now', 'wpforo' ); ?>
+						<?php esc_html_e( 'Process Now', 'wpforo' ); ?>
 					</button>
 				<?php endif; ?>
 
 				<?php if( $view === 'failed' && ( $stats['failed'] ?? 0 ) > 0 ): ?>
 					<button type="submit" name="wpforo_email_queue_action" value="retry_all" class="button">
 						<span class="dashicons dashicons-update" style="vertical-align: middle; margin-top: -2px;"></span>
-						<?php _e( 'Retry All Failed', 'wpforo' ); ?>
+						<?php esc_html_e( 'Retry All Failed', 'wpforo' ); ?>
 					</button>
 				<?php endif; ?>
 
@@ -293,7 +293,7 @@ $cron_status = $stats['cron'] ?? [];
 					<button type="submit" name="wpforo_email_queue_action" value="clear_history" class="button"
 					        onclick="return confirm('<?php esc_attr_e( 'Are you sure you want to clear all sent email history?', 'wpforo' ); ?>');">
 						<span class="dashicons dashicons-trash" style="vertical-align: middle; margin-top: -2px;"></span>
-						<?php _e( 'Clear History', 'wpforo' ); ?>
+						<?php esc_html_e( 'Clear History', 'wpforo' ); ?>
 					</button>
 				<?php endif; ?>
 
@@ -301,10 +301,10 @@ $cron_status = $stats['cron'] ?? [];
 					<button type="submit" name="wpforo_email_queue_action" value="<?php echo $view === 'failed' ? 'retry' : 'delete'; ?>" class="button">
 						<?php if( $view === 'failed' ): ?>
 							<span class="dashicons dashicons-update" style="vertical-align: middle; margin-top: -2px;"></span>
-							<?php _e( 'Retry Selected', 'wpforo' ); ?>
+							<?php esc_html_e( 'Retry Selected', 'wpforo' ); ?>
 						<?php else: ?>
 							<span class="dashicons dashicons-trash" style="vertical-align: middle; margin-top: -2px;"></span>
-							<?php _e( 'Delete Selected', 'wpforo' ); ?>
+							<?php esc_html_e( 'Delete Selected', 'wpforo' ); ?>
 						<?php endif; ?>
 					</button>
 				<?php endif; ?>
@@ -316,13 +316,13 @@ $cron_status = $stats['cron'] ?? [];
 					<?php
 					switch( $view ) {
 						case 'pending':
-							_e( 'No pending emails in the queue.', 'wpforo' );
+							esc_html_e( 'No pending emails in the queue.', 'wpforo' );
 							break;
 						case 'failed':
-							_e( 'No failed emails.', 'wpforo' );
+							esc_html_e( 'No failed emails.', 'wpforo' );
 							break;
 						case 'sent':
-							_e( 'No sent emails in history.', 'wpforo' );
+							esc_html_e( 'No sent emails in history.', 'wpforo' );
 							break;
 					}
 					?>
@@ -334,17 +334,17 @@ $cron_status = $stats['cron'] ?? [];
 						<?php if( $view !== 'sent' ): ?>
 							<th style="width: 30px;"><input type="checkbox" id="wpf-select-all-emails"></th>
 						<?php endif; ?>
-						<th><?php _e( 'Email', 'wpforo' ); ?></th>
-						<th><?php _e( 'Subject', 'wpforo' ); ?></th>
-						<th><?php _e( 'Context', 'wpforo' ); ?></th>
-						<th><?php _e( 'Status', 'wpforo' ); ?></th>
+						<th><?php esc_html_e( 'Email', 'wpforo' ); ?></th>
+						<th><?php esc_html_e( 'Subject', 'wpforo' ); ?></th>
+						<th><?php esc_html_e( 'Context', 'wpforo' ); ?></th>
+						<th><?php esc_html_e( 'Status', 'wpforo' ); ?></th>
 						<?php if( $view === 'failed' ): ?>
-							<th><?php _e( 'Attempts', 'wpforo' ); ?></th>
-							<th><?php _e( 'Error', 'wpforo' ); ?></th>
+							<th><?php esc_html_e( 'Attempts', 'wpforo' ); ?></th>
+							<th><?php esc_html_e( 'Error', 'wpforo' ); ?></th>
 						<?php endif; ?>
-						<th><?php _e( 'Created', 'wpforo' ); ?></th>
+						<th><?php esc_html_e( 'Created', 'wpforo' ); ?></th>
 						<?php if( $view === 'sent' ): ?>
-							<th><?php _e( 'Sent', 'wpforo' ); ?></th>
+							<th><?php esc_html_e( 'Sent', 'wpforo' ); ?></th>
 						<?php endif; ?>
 					</tr>
 					</thead>
@@ -381,7 +381,7 @@ $cron_status = $stats['cron'] ?? [];
 						<?php for( $i = 1; $i <= $queue_data['total_pages']; $i++ ): ?>
 							<a href="<?php echo esc_url( add_query_arg( [ 'view' => $view, 'paged' => $i ], $base_url ) ); ?>"
 							   class="<?php echo $page === $i ? 'current' : ''; ?>">
-								<?php echo $i; ?>
+								<?php echo esc_html( $i ); ?>
 							</a>
 						<?php endfor; ?>
 					</div>

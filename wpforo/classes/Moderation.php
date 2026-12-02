@@ -51,7 +51,7 @@ class Moderation {
 	}
 	
 	public function init_list_table() {
-		if( wpfval( $_GET, 'page' ) === wpforo_prefix_slug( 'moderations' ) ) {
+		if( wpfval( $_GET, 'page' ) === wpforo_prefix_slug( 'moderations' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 			$this->list_table = new ModerationsListTable();
 			$this->list_table->prepare_items();
 		}
@@ -64,12 +64,14 @@ class Moderation {
 	}
 	
 	public function get_moderations( $args, &$items_count = 0 ) {
-		if( isset( $_GET['filter_by_userid'] ) && wpforo_bigintval( $_GET['filter_by_userid'] ) ) $args['userid'] = wpforo_bigintval( $_GET['filter_by_userid'] );
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
+		if( isset( $_GET['filter_by_userid'] ) && wpforo_bigintval( sanitize_text_field( wp_unslash( $_GET['filter_by_userid'] ) ) ) ) $args['userid'] = wpforo_bigintval( sanitize_text_field( wp_unslash( $_GET['filter_by_userid'] ) ) );
 		$filter_by_status = intval( ( isset( $_GET['filter_by_status'] ) ? $_GET['filter_by_status'] : 1 ) );
 		$args['status']   = $filter_by_status;
 		if( ! isset( $_GET['order'] ) ) $args['orderby'] = '`created` DESC, `postid` DESC';
 		
 		return WPF()->post->get_posts( $args, $items_count );
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	
 	public function search( $needle, $fields = [] ) {
@@ -103,9 +105,9 @@ class Moderation {
         if( $item['status'] === 1 ) return $item;
 
 		$post                 = [];
-		$post['user_ip']      = ( isset( $_SERVER['REMOTE_ADDR'] ) ? $_SERVER['REMOTE_ADDR'] : null );
-		$post['user_agent']   = ( isset( $_SERVER['HTTP_USER_AGENT'] ) ? $_SERVER['HTTP_USER_AGENT'] : null );
-		$post['referrer']     = ( isset( $_SERVER['HTTP_REFERER'] ) ? $_SERVER['HTTP_REFERER'] : null );
+		$post['user_ip']      = ( isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : null );
+		$post['user_agent']   = ( isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : null );
+		$post['referrer']     = ( isset( $_SERVER['HTTP_REFERER'] ) ? esc_url_raw( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : null );
 		$post['blog']         = get_option( 'home' );
 		$post['blog_lang']    = get_locale();
 		$post['blog_charset'] = get_option( 'blog_charset' );
@@ -151,9 +153,9 @@ class Moderation {
         if( $item['status'] === 1 ) return $item;
 
 		$post                 = [];
-		$post['user_ip']      = ( isset( $_SERVER['REMOTE_ADDR'] ) ? $_SERVER['REMOTE_ADDR'] : null );
-		$post['user_agent']   = ( isset( $_SERVER['HTTP_USER_AGENT'] ) ? $_SERVER['HTTP_USER_AGENT'] : null );
-		$post['referrer']     = ( isset( $_SERVER['HTTP_REFERER'] ) ? $_SERVER['HTTP_REFERER'] : null );
+		$post['user_ip']      = ( isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : null );
+		$post['user_agent']   = ( isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : null );
+		$post['referrer']     = ( isset( $_SERVER['HTTP_REFERER'] ) ? esc_url_raw( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : null );
 		$post['blog']         = get_option( 'home' );
 		$post['blog_lang']    = get_locale();
 		$post['blog_charset'] = get_option( 'blog_charset' );
@@ -291,7 +293,7 @@ class Moderation {
 		}
 		$len = wpforo_strlen( $item );
 		if( $len < 10 ) return $topic;
-		$item       = strip_tags( (string) $item );
+		$item       = wp_strip_all_tags( (string) $item );
 		$is_similar = false;
 
 		// Get similarity threshold (1-20 setting means 80-99% threshold)
@@ -311,7 +313,7 @@ class Moderation {
 
 		if( ! empty( $user_topics ) ) {
 			foreach( $user_topics as $user_topic ) {
-				$check = strip_tags( (string) $user_topic['title'] );
+				$check = wp_strip_all_tags( (string) $user_topic['title'] );
 				if( $check ) {
 					similar_text( $item, $check, $percent );
 					if( $percent > $sc_level ) {
@@ -336,7 +338,7 @@ class Moderation {
 					if( isset( $forum_topic['userid'] ) && $forum_topic['userid'] == $topic['userid'] ) {
 						continue;
 					}
-					$check = strip_tags( (string) $forum_topic['title'] );
+					$check = wp_strip_all_tags( (string) $forum_topic['title'] );
 					if( $check ) {
 						similar_text( $item, $check, $percent );
 						if( $percent > $sc_level ) {
@@ -382,7 +384,7 @@ class Moderation {
 			return $post;
 		}
 
-		$item       = strip_tags( (string) $item );
+		$item       = wp_strip_all_tags( (string) $item );
 		$is_similar = false;
 
 		// Get similarity threshold (1-20 setting means 80-99% threshold)
@@ -402,7 +404,7 @@ class Moderation {
 
 		if( ! empty( $user_posts ) ) {
 			foreach( $user_posts as $user_post ) {
-				$check = strip_tags( (string) $user_post['body'] );
+				$check = wp_strip_all_tags( (string) $user_post['body'] );
 				if( $check ) {
 					similar_text( $item, $check, $percent );
 					if( isset( $percent ) && $percent > $sc_level ) {
@@ -427,7 +429,7 @@ class Moderation {
 					if( isset( $forum_post['userid'] ) && $forum_post['userid'] == $post['userid'] ) {
 						continue;
 					}
-					$check = strip_tags( (string) $forum_post['body'] );
+					$check = wp_strip_all_tags( (string) $forum_post['body'] );
 					if( $check ) {
 						similar_text( $item, $check, $percent );
 						if( isset( $percent ) && $percent > $sc_level ) {
@@ -674,7 +676,7 @@ class Moderation {
 			$urls   = wp_extract_urls( $item['body'] );
 			if( ! empty( $urls ) ) {
 				foreach( $urls as $k => $url ) {
-					$url = parse_url( $url );
+					$url = wp_parse_url( $url );
 					if( wpfval( $url, 'host' ) ) {
 						if( strpos( (string) $domain, $url['host'] ) !== false ) unset( $urls[ $k ] );
 					}
@@ -691,7 +693,7 @@ class Moderation {
 			$urls   = wp_extract_urls( $item['title'] );
 			if( ! empty( $urls ) ) {
 				foreach( $urls as $k => $url ) {
-					$url = parse_url( $url );
+					$url = wp_parse_url( $url );
 					if( wpfval( $url, 'host' ) ) {
 						if( strpos( (string) $domain, $url['host'] ) !== false ) unset( $urls[ $k ] );
 					}
@@ -729,7 +731,7 @@ class Moderation {
 		
 		if( ! empty( $urls ) ) {
 			foreach( $urls as $k => $url ) {
-				$url = parse_url( $url );
+				$url = wp_parse_url( $url );
 				if( wpfval( $url, 'host' ) ) {
 					if( strpos( (string) $domain, $url['host'] ) !== false ) unset( $urls[ $k ] );
 				}

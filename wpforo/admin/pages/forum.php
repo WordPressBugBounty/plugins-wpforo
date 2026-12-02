@@ -1,6 +1,7 @@
 <?php
 // Exit if accessed directly
 if( ! defined( 'ABSPATH' ) ) exit;
+// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request parameters that select what this admin screen displays.
 if( ! WPF()->usergroup->can_manage_forum() ) exit;
 
 $action = wpfval( $_GET, 'action' );
@@ -12,26 +13,26 @@ $action = wpfval( $_GET, 'action' );
     <div id="screen-meta" class="metabox-prefs" style="display: none; ">
         <div id="screen-options-wrap" class="hidden" tabindex="-1" aria-label="Screen Options Tab" style="display: none; ">
             <form id="adv-settings" action="" method="POST">
-                <h5><?php _e( 'Show on screen', 'wpforo' ); ?></h5>
+                <h5><?php esc_html_e( 'Show on screen', 'wpforo' ); ?></h5>
                 <div class="metabox-prefs">
-                    <label for="forum_cat-hide"><input class="hide-postbox-tog" name="forum_cat-hide" type="checkbox" id="forum_cat-hide" value="forum_cat" checked="checked"><?php _e(
+                    <label for="forum_cat-hide"><input class="hide-postbox-tog" name="forum_cat-hide" type="checkbox" id="forum_cat-hide" value="forum_cat" checked="checked"><?php esc_html_e(
                                 'Forum Options',
                                 'wpforo'
                         ); ?></label>
                     <label for="forum_permissions-hide"><input class="hide-postbox-tog" name="forum_permissions-hide" type="checkbox" id="forum_permissions-hide" value="forum_permissions"
-                                                               checked="checked"><?php _e( 'Permissions', 'wpforo' ); ?></label>
-                    <label for="forum_slug-hide"><input class="hide-postbox-tog" name="forum_slug-hide" type="checkbox" id="forum_slug-hide" value="forum_slug" checked="checked"><?php _e(
+                                                               checked="checked"><?php esc_html_e( 'Permissions', 'wpforo' ); ?></label>
+                    <label for="forum_slug-hide"><input class="hide-postbox-tog" name="forum_slug-hide" type="checkbox" id="forum_slug-hide" value="forum_slug" checked="checked"><?php esc_html_e(
                                 'Slug',
                                 'wpforo'
                         ); ?></label>
-                    <label for="forum_meta-hide"><input class="hide-postbox-tog" name="forum_meta-hide" type="checkbox" id="forum_meta-hide" value="forum_meta" checked="checked"><?php _e(
+                    <label for="forum_meta-hide"><input class="hide-postbox-tog" name="forum_meta-hide" type="checkbox" id="forum_meta-hide" value="forum_meta" checked="checked"><?php esc_html_e(
                                 'Forum Meta',
                                 'wpforo'
                         ); ?></label>
                     <br class="clear">
                 </div>
-                <h5 class="screen-layout"><?php _e( 'Screen Layout', 'wpforo' ); ?></h5>
-                <div class="columns-prefs"><?php _e( 'Number of Columns', 'wpforo' ); ?>:
+                <h5 class="screen-layout"><?php esc_html_e( 'Screen Layout', 'wpforo' ); ?></h5>
+                <div class="columns-prefs"><?php esc_html_e( 'Number of Columns', 'wpforo' ); ?>:
                     <label class="columns-prefs-1"><input type="radio" name="screen_columns" value="1">1</label>
                     <label class="columns-prefs-2"><input type="radio" name="screen_columns" value="2" checked="checked">2</label>
                 </div>
@@ -41,7 +42,7 @@ $action = wpfval( $_GET, 'action' );
 
     <div id="screen-meta-links">
         <div id="screen-options-link-wrap" class="hide-if-no-js screen-meta-toggle" style="">
-            <button aria-expanded="true" aria-controls="screen-options-wrap" class="button show-settings screen-meta-active" id="show-settings-link" type="button"><?php _e(
+            <button aria-expanded="true" aria-controls="screen-options-wrap" class="button show-settings screen-meta-active" id="show-settings-link" type="button"><?php esc_html_e(
                         'Screen Options',
                         'wpforo'
                 ); ?></button>
@@ -55,8 +56,8 @@ $action = wpfval( $_GET, 'action' );
 <div id="wpf-admin-wrap" class="wrap">
 
     <h2 style="padding:30px 0 10px; line-height: 20px;">
-        <?php _e( 'Categories and Forums', 'wpforo' ); ?> &nbsp;
-        <a href="<?php echo admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'forums' ) . '&action=add' ) ?>" class="add-new-h2"><?php _e( 'Add New', 'wpforo' ); ?></a>
+        <?php esc_html_e( 'Categories and Forums', 'wpforo' ); ?> &nbsp;
+        <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'forums' ) . '&action=add' ) ) ?>" class="add-new-h2"><?php esc_html_e( 'Add New', 'wpforo' ); ?></a>
     </h2>
 
     <?php WPF()->notice->show() ?>
@@ -67,19 +68,19 @@ $action = wpfval( $_GET, 'action' );
 
             <div class="wpf-info-bar"
                  style="line-height: 1em; clear:both; padding: 5px 50px; box-sizing: border-box; font-size:15px; display:block; box-shadow:none; margin: 20px 0 10px 0; font-style: italic; background: #FFFFFF; width:100%; position: relative;">
-                <a href="https://wpforo.com/docs/wpforo-v3/categories-and-forums/forum-manager/" title="<?php _e( 'Read the documentation', 'wpforo' ) ?>" target="_blank"
+                <a href="https://wpforo.com/docs/wpforo-v3/categories-and-forums/forum-manager/" title="<?php esc_html_e( 'Read the documentation', 'wpforo' ) ?>" target="_blank"
                    style="font-size: 16px; position: absolute; right: 15px; top: 15px;"><i class="far fa-question-circle"></i></a>
                 <ul style="list-style-type: disc; line-height:18px;">
-                    <li style="list-style:none; margin-left:-17px; font-style:normal; font-weight:bold; padding-bottom: 5px;"><i class="fas fa-info-circle" aria-hidden="true"></i>&nbsp; <?php _e(
+                    <li style="list-style:none; margin-left:-17px; font-style:normal; font-weight:bold; padding-bottom: 5px;"><i class="fas fa-info-circle" aria-hidden="true"></i>&nbsp; <?php esc_html_e(
                                 'Important Tips',
                                 'wpforo'
                         ); ?></li>
-                    <li><?php _e( 'Please drag and drop forum panels to set parent-child hierarchy.', 'wpforo' ); ?></li>
-                    <li><?php _e(
+                    <li><?php esc_html_e( 'Please drag and drop forum panels to set parent-child hierarchy.', 'wpforo' ); ?></li>
+                    <li><?php esc_html_e(
                                 'If a category (blue panels) does not have forums (grey panels) it will not be displayed on front-end. Each category should contain at least one forum.',
                                 'wpforo'
                         ); ?></li>
-                    <li><?php _e(
+                    <li><?php esc_html_e(
                                 'Forums can be displayed with different layouts (Extended, Simplified, Q&A, Threaded), just edit the top (blue panels) category and set the layout you want. Child forums\' layout depends on the top category (blue panels) layout. They cannot have a different layout.',
                                 'wpforo'
                         ); ?></li>
@@ -100,7 +101,7 @@ $action = wpfval( $_GET, 'action' );
                 <br/>
                 <div class="major-publishing-actions">
                     <div class="publishing-action"><input id="save_menu_footer" class="button button-primary menu-save" name="save_menu"
-                                                          value="<?php _e( 'Save forums order and hierarchy', 'wpforo' ); ?>" onclick="get_forums_hierarchy()" type="button"></div>
+                                                          value="<?php esc_html_e( 'Save forums order and hierarchy', 'wpforo' ); ?>" onclick="get_forums_hierarchy()" type="button"></div>
                 </div>
             </form>
         <?php endif; ?><!--checking edit forum permission-->
@@ -115,10 +116,10 @@ $action = wpfval( $_GET, 'action' );
         $disabled_forumid = 0;
         $selected_forumid = 0;
         if( ! empty( $_GET['id'] ) ) {
-            $disabled_forumid = [ $_GET['id'] ];
-            if( $data = WPF()->forum->get_forum( [ 'forumid' => $_GET['id'] ] ) ) $selected_forumid = $data['parentid'];
+            $disabled_forumid = [ sanitize_key( $_GET['id'] ) ];
+            if( $data = WPF()->forum->get_forum( [ 'forumid' => sanitize_key( $_GET['id'] ) ] ) ) $selected_forumid = $data['parentid'];
         }
-        if( ! empty( $_GET['parentid'] ) ) $selected_forumid = $_GET['parentid'];
+        if( ! empty( $_GET['parentid'] ) ) $selected_forumid = sanitize_key( $_GET['parentid'] );
         $color = wpfval( $data, 'color' ) ? $data['color'] : wpforo_random_colors();
         $is_boxed_layout = (int) wpfval( $data, 'layout' ) === 5;
         ?>
@@ -282,7 +283,7 @@ $action = wpfval( $_GET, 'action' );
                                 <div id="titlediv">
                                     <div id="titlewrap">
                                         <input id="title" name="forum[title]" type="text" value="<?php echo esc_attr( isset( $data['title'] ) ? $data['title'] : '' ) ?>" size="40" autocomplete="off"
-                                               required="TRUE" placeholder="<?php _e( 'Enter forum title here', 'wpforo' ); ?>"/>
+                                               required="TRUE" placeholder="<?php esc_html_e( 'Enter forum title here', 'wpforo' ); ?>"/>
                                     </div>
                                 </div>
                                 <p>&nbsp;</p>
@@ -298,7 +299,7 @@ $action = wpfval( $_GET, 'action' );
                                             'textarea_name'  => 'forum[description]',
                                     ] );
                                     ?>
-                                    <p><?php _e( 'This is a forum description. This content will be displayed under forum title on the forum list.', 'wpforo' ); ?></p>
+                                    <p><?php esc_html_e( 'This is a forum description. This content will be displayed under forum title on the forum list.', 'wpforo' ); ?></p>
                                 </div>
                             </div>
                         </div>
@@ -307,27 +308,27 @@ $action = wpfval( $_GET, 'action' );
                     <div id="postbox-container-1" class="postbox-container">
                         <div id="side-sortables" class="meta-box-sortables ui-sortable">
                             <div id="forum_cat" class="postbox">
-                                <h3 class="wpf-box-header"><span><?php _e( 'Forum Options', 'wpforo' ); ?> &nbsp;<a
+                                <h3 class="wpf-box-header"><span><?php esc_html_e( 'Forum Options', 'wpforo' ); ?> &nbsp;<a
                                                 href="https://wpforo.com/docs/wpforo-v3/categories-and-forums/forum-manager/add-new-forum/#forum-options"
-                                                title="<?php _e( 'Read the documentation', 'wpforo' ) ?>" target="_blank" style="font-size: 14px;"><i class="far fa-question-circle"></i></a></span>
+                                                title="<?php esc_html_e( 'Read the documentation', 'wpforo' ) ?>" target="_blank" style="font-size: 14px;"><i class="far fa-question-circle"></i></a></span>
                                 </h3>
                                 <div class="inside">
                                     <div class="form-field">
-                                        <p><strong><?php _e( 'Parent Forum', 'wpforo' ); ?></strong></p>
+                                        <p><strong><?php esc_html_e( 'Parent Forum', 'wpforo' ); ?></strong></p>
                                         <p>
                                             <select id="parent" name="forum[parentid]" class="postform" <?php echo( isset( $data['is_cat'] ) && $data['is_cat'] == 1 ? 'disabled' : '' ) ?>>
-                                                <option value="0"><?php _e( 'No parent', 'wpforo' ); ?></option>
+                                                <option value="0"><?php esc_html_e( 'No parent', 'wpforo' ); ?></option>
                                                 <?php WPF()->forum->tree( 'select_box', true, $selected_forumid, false, $disabled_forumid ); ?>
                                             </select>
                                         </p>
                                         <p class="form-field">
-                                            <label for="use_us_cat"><?php _e( 'Use as Category', 'wpforo' ); ?> &nbsp;<input id="use_us_cat"
+                                            <label for="use_us_cat"><?php esc_html_e( 'Use as Category', 'wpforo' ); ?> &nbsp;<input id="use_us_cat"
                                                                                                                              onclick="document.getElementById('parent').disabled = this.checked; document.getElementById('layout').disabled = !this.checked;"
                                                                                                                              type="checkbox" name="forum[is_cat]"
                                                                                                                              value="1" <?php echo( isset( $data['is_cat'] ) && $data['is_cat'] == 1 ? 'checked' : '' ) ?>/>
                                             </label>
                                         </p>
-                                        <p><strong><?php _e( 'Category Layout', 'wpforo' ); ?></strong></p>
+                                        <p><strong><?php esc_html_e( 'Category Layout', 'wpforo' ); ?></strong></p>
                                         <p>
                                             <?php $layouts = WPF()->tpl->find_layouts(); ?>
                                             <?php if( ! empty( $layouts ) ): ?>
@@ -336,7 +337,7 @@ $action = wpfval( $_GET, 'action' );
                                                     <?php WPF()->tpl->show_layout_selectbox( $data['layout'] ); ?>
                                                 </select>
                                             <?php else: ?>
-                                        <p><?php _e( 'No layout found.', 'wpforo' ); ?></p>
+                                        <p><?php esc_html_e( 'No layout found.', 'wpforo' ); ?></p>
                                         <?php endif; ?>
                                         </p>
                                     </div>
@@ -344,22 +345,22 @@ $action = wpfval( $_GET, 'action' );
                             </div>
 
                             <div id="submitdiv" class="postbox">
-                                <h3 class="wpf-box-header"><span><?php _e( 'Publish', 'wpforo' ); ?></span></h3>
+                                <h3 class="wpf-box-header"><span><?php esc_html_e( 'Publish', 'wpforo' ); ?></span></h3>
                                 <div class="inside">
                                     <div id="major-publishing-actions" style="text-align:right;">
                                         <?php if( $action === 'edit' ) : ?>
-                                            <a class="wpf-delete button" href="?page=<?php echo wpforo_prefix_slug( 'forums' ) ?>&id=<?php echo intval( wpfval( $data, 'forumid' ) ) ?>&action=del"
-                                               onclick="if (!confirm('<?php _e( 'Are you sure you want to delete this forum?', 'wpforo' ); ?>')) { return false; }"><?php _e(
+                                            <a class="wpf-delete button" href="?page=<?php echo esc_attr( wpforo_prefix_slug( 'forums' ) ) ?>&id=<?php echo intval( wpfval( $data, 'forumid' ) ) ?>&action=del"
+                                               onclick="if (!confirm('<?php echo esc_js( __( 'Are you sure you want to delete this forum?', 'wpforo' ) ); ?>')) { return false; }"><?php esc_html_e(
                                                         'Delete',
                                                         'wpforo'
                                                 ); ?></a> &nbsp;
-                                            <a class="preview button" href="<?php echo wpforo_home_url( ( isset( $data['slug'] ) ? $data['slug'] : '' ) ) ?>" target="wp-preview" id="post-preview"
-                                               style="display:inline-block;float:none;"><?php _e( 'View', 'wpforo' ); ?></a> &nbsp;
+                                            <a class="preview button" href="<?php echo esc_url( wpforo_home_url( ( isset( $data['slug'] ) ? $data['slug'] : '' ) ) ) ?>" target="wp-preview" id="post-preview"
+                                               style="display:inline-block;float:none;"><?php esc_html_e( 'View', 'wpforo' ); ?></a> &nbsp;
                                             <input type="submit" name="forum[save_edit]" class="button button-primary forum_submit" style="display:inline-block;float:none;"
-                                                   value="<?php _e( 'Update', 'wpforo' ); ?>">
+                                                   value="<?php esc_html_e( 'Update', 'wpforo' ); ?>">
                                         <?php else: ?>
                                             <input type="submit" name="forum[save_edit]" class="button button-primary forum_submit" style="display:inline-block;float:none;"
-                                                   value="<?php _e( 'Publish', 'wpforo' ); ?>">
+                                                   value="<?php esc_html_e( 'Publish', 'wpforo' ); ?>">
                                         <?php endif; ?>
                                         <div class="clear"></div>
                                     </div>
@@ -368,9 +369,9 @@ $action = wpfval( $_GET, 'action' );
 
 
                             <div id="forum_permissions" class="postbox">
-                                <h3 class="wpf-box-header"><span><?php _e( 'Forum Permissions', 'wpforo' ); ?> &nbsp;<a
+                                <h3 class="wpf-box-header"><span><?php esc_html_e( 'Forum Permissions', 'wpforo' ); ?> &nbsp;<a
                                                 href="https://wpforo.com/docs/wpforo-v3/categories-and-forums/forum-manager/add-new-forum/#forum-permissions"
-                                                title="<?php _e( 'Read the documentation', 'wpforo' ) ?>" target="_blank" style="font-size: 14px;"><i class="far fa-question-circle"></i></a></span>
+                                                title="<?php esc_html_e( 'Read the documentation', 'wpforo' ) ?>" target="_blank" style="font-size: 14px;"><i class="far fa-question-circle"></i></a></span>
                                 </h3>
                                 <div class="inside">
                                     <table>
@@ -380,10 +381,10 @@ $action = wpfval( $_GET, 'action' );
                             </div>
 
                             <div id="forum_color" class="postbox">
-                                <h3 class="wpf-box-header"><span><?php _e( 'Additional Options', 'wpforo' ); ?> &nbsp;</span></h3>
+                                <h3 class="wpf-box-header"><span><?php esc_html_e( 'Additional Options', 'wpforo' ); ?> &nbsp;</span></h3>
                                 <div class="inside">
                                     <div class="wpf-forum-additional-options">
-                                        <div style="float: left; padding: 2px 10px 0 0;"><?php _e( 'Forum Color', 'wpforo' ) ?></div>
+                                        <div style="float: left; padding: 2px 10px 0 0;"><?php esc_html_e( 'Forum Color', 'wpforo' ) ?></div>
                                         <div class="wpforo-style-field">
                                             <input class="wpforo-color-field" name="forum[color]" type="text" value="<?php wpfo( strtoupper( (string) $color ) ); ?>"
                                                    title="<?php wpfo( strtoupper( (string) $color ) ); ?>"/>
@@ -393,12 +394,12 @@ $action = wpfval( $_GET, 'action' );
                                     <div id="wpf-private-topics-option" class="wpf-forum-additional-options" style="margin-top: 15px;<?php echo ( isset( $data['is_cat'] ) && $data['is_cat'] == 1 ) ? ' display: none;' : ''; ?>">
                                         <p class="form-field" style="margin: 0;">
                                             <label for="make_topics_private" style="cursor: pointer;">
-                                                <?php _e( 'Make All Topics Private', 'wpforo' ); ?>
+                                                <?php esc_html_e( 'Make All Topics Private', 'wpforo' ); ?>
                                                 <input id="make_topics_private" type="checkbox" name="forum[type]" value="ticket_forum" <?php echo ( wpfval( $data, 'type' ) === 'ticket_forum' ) ? 'checked' : ''; ?> />
                                             </label>
                                         </p>
                                         <p class="description" style="margin: 5px 0 0 0; font-style: italic; color: #666;">
-                                            <?php _e( 'When enabled, all topics in this forum will be created as private by default. Users cannot make topics public.', 'wpforo' ); ?>
+                                            <?php esc_html_e( 'When enabled, all topics in this forum will be created as private by default. Users cannot make topics public.', 'wpforo' ); ?>
                                         </p>
                                     </div>
                                 </div>
@@ -416,14 +417,14 @@ $action = wpfval( $_GET, 'action' );
                                         <span>
                                             <?php if( wpfkey( $data, 'is_cat' ) ): ?>
                                                 <?php if( wpfval( $data, 'is_cat' ) ): ?>
-                                                    <?php _e( 'Current layout and cover image of this category', 'wpforo' ); ?>
+                                                    <?php esc_html_e( 'Current layout and cover image of this category', 'wpforo' ); ?>
                                                 <?php else: ?>
-                                                    <?php _e( 'Current layout of this forum (inherited from parent category)', 'wpforo' ); ?>
+                                                    <?php esc_html_e( 'Current layout of this forum (inherited from parent category)', 'wpforo' ); ?>
                                                 <?php endif; ?>
                                             <?php else: ?>
-                                                <?php _e( 'Category layout and cover image', 'wpforo' ); ?>
+                                                <?php esc_html_e( 'Category layout and cover image', 'wpforo' ); ?>
                                             <?php endif; ?>
-                                            &nbsp;<a href="https://wpforo.com/docs/wpforo-v3/categories-and-forums/forum-layouts/" title="<?php _e( 'Read the documentation', 'wpforo' ) ?>"
+                                            &nbsp;<a href="https://wpforo.com/docs/wpforo-v3/categories-and-forums/forum-layouts/" title="<?php esc_html_e( 'Read the documentation', 'wpforo' ) ?>"
                                                      target="_blank" style="font-size: 14px;"><i class="far fa-question-circle"></i></a>
                                         </span>
                                 </h3>
@@ -436,16 +437,16 @@ $action = wpfval( $_GET, 'action' );
                                             <div id="wpfl-<?php echo intval( $layout['id'] ) ?>" data-layout="<?php echo intval( $layout['id'] ) ?>"
                                                  class="wpf-fl-box <?php if( wpfkey( $data, 'is_cat' ) && $layout['id'] == $data['layout'] ) echo 'wpf-fl-active' ?>">
                                                 <a href="#img1<?php echo intval( $layout['id'] ); ?>"><img
-                                                            src="<?php echo WPFORO_URL ?>/themes/<?php echo esc_attr( $theme ) ?>/layouts/<?php echo intval( $layout['id'] ); ?>/view-forums.png"
+                                                            src="<?php echo esc_url( WPFORO_URL ) ?>/themes/<?php echo esc_attr( $theme ) ?>/layouts/<?php echo intval( $layout['id'] ); ?>/view-forums.png"
                                                             style="height: 100px;"/></a>
                                                 <a href="#_" class="wpf-lightbox" id="img1<?php echo intval( $layout['id'] ); ?>"><img
-                                                            src="<?php echo WPFORO_URL ?>/themes/<?php echo esc_attr( $theme ) ?>/layouts/<?php echo intval( $layout['id'] ); ?>/view-forums.png"/></a>
+                                                            src="<?php echo esc_url( WPFORO_URL ) ?>/themes/<?php echo esc_attr( $theme ) ?>/layouts/<?php echo intval( $layout['id'] ); ?>/view-forums.png"/></a>
                                                 <hr style="height: 1px; background-color: #666; width: 100%;" />
                                                 <a href="#img2<?php echo intval( $layout['id'] ); ?>"><img
-                                                            src="<?php echo WPFORO_URL ?>/themes/<?php echo esc_attr( $theme ) ?>/layouts/<?php echo intval( $layout['id'] ); ?>/view-posts.png"
+                                                            src="<?php echo esc_url( WPFORO_URL ) ?>/themes/<?php echo esc_attr( $theme ) ?>/layouts/<?php echo intval( $layout['id'] ); ?>/view-posts.png"
                                                             style="height: 100px;"/></a>
                                                 <a href="#_" class="wpf-lightbox" id="img2<?php echo intval( $layout['id'] ); ?>"><img
-                                                            src="<?php echo WPFORO_URL ?>/themes/<?php echo esc_attr( $theme ) ?>/layouts/<?php echo intval( $layout['id'] ); ?>/view-posts.png"/></a>
+                                                            src="<?php echo esc_url( WPFORO_URL ) ?>/themes/<?php echo esc_attr( $theme ) ?>/layouts/<?php echo intval( $layout['id'] ); ?>/view-posts.png"/></a>
                                                 <h4><?php echo esc_html( $layout['name'] ) ?><!-- <input type="radio" name="forum[layout]" value="<?php echo esc_attr(
                                                             trim( (string) $layout['id'] )
                                                     ) ?>" <?php echo( $layout['id'] == $data['layout'] ? ' checked="checked" ' : '' ); ?> /> --></h4>
@@ -453,7 +454,7 @@ $action = wpfval( $_GET, 'action' );
                                         <?php endforeach; endif; ?>
                                     </div>
                                     <p style="font-style: italic; padding: 0 10px 5px; margin: 10px 0;"><i class="fas fa-info-circle"
-                                                                                                           style="color: #777777; font-size: 14px; padding-right: 3px;"></i> <?php _e(
+                                                                                                           style="color: #777777; font-size: 14px; padding-right: 3px;"></i> <?php esc_html_e(
                                                 'Forums can be displayed with different layouts (Extended, Simplified, Q&A, Threaded). Use the "Category Layout" dropdown located on the top right section to set the layout you want. This option is only available for Categories (top parent forums). Other forums and sub-forums inherit it. They cannot have a different layout, therefore the layout dropdown option becomes disabled if this forum is not a Category.',
                                                 'wpforo'
                                         ); ?></p>
@@ -461,20 +462,20 @@ $action = wpfval( $_GET, 'action' );
 
                                     <?php $show_cover_field = ! (int) wpfval( $data, 'forumid' ) || (int) wpfval( $data, 'is_cat' ) || $is_boxed_layout; ?>
                                     <div id="wpf_forum_cover_field" style="padding: 10px; <?php echo( $show_cover_field ? 'display: block' : 'display: none' ) ?>">
-                                        <h3 style="font-size: 15px;"><?php _e( 'Category Cover Image', 'wpforo' ) ?></h3>
+                                        <h3 style="font-size: 15px;"><?php esc_html_e( 'Category Cover Image', 'wpforo' ) ?></h3>
                                         <div id="wpf-forum-cover" style="background-image: url('<?php echo esc_url_raw( (string) wpfval( $data, 'cover_url' ) ) ?>')">
                                             <?php
                                             if( wpfval( $data, 'cover_url' ) ) {
-                                                echo '<a href="#" id="wpf-forum-cover-upload" class="wpf-cat-cover-upl button button-secondary" style="display:none">' . __(
+                                                echo '<a href="#" id="wpf-forum-cover-upload" class="wpf-cat-cover-upl button button-secondary" style="display:none">' . esc_html__(
                                                                 'Upload image',
                                                                 'wpforo'
                                                         ) . '</a>
-				                                      <a href="#" id="wpf-forum-cover-remove" class="wpf-cat-cover-rmv button button-secondary">' . __( 'Remove image', 'wpforo' ) . '</a>
-                                                      <input id="wpf-forum-cover-filed" type="hidden" name="forum[cover]" value="' . $data['cover'] . '">';
+				                                      <a href="#" id="wpf-forum-cover-remove" class="wpf-cat-cover-rmv button button-secondary">' . esc_html__( 'Remove image', 'wpforo' ) . '</a>
+                                                      <input id="wpf-forum-cover-filed" type="hidden" name="forum[cover]" value="' . esc_attr( $data['cover'] ) . '">';
 
                                             } else {
-                                                echo '<a href="#" id="wpf-forum-cover-upload" class="wpf-cat-cover-upl button button-secondary">' . __( 'Upload image', 'wpforo' ) . '</a>
-                                                      <a href="#" id="wpf-forum-cover-remove" class="wpf-cat-cover-rmv button button-secondary" style="display:none">' . __(
+                                                echo '<a href="#" id="wpf-forum-cover-upload" class="wpf-cat-cover-upl button button-secondary">' . esc_html__( 'Upload image', 'wpforo' ) . '</a>
+                                                      <a href="#" id="wpf-forum-cover-remove" class="wpf-cat-cover-rmv button button-secondary" style="display:none">' . esc_html__(
                                                                 'Remove image',
                                                                 'wpforo'
                                                         ) . '</a>
@@ -491,9 +492,9 @@ $action = wpfval( $_GET, 'action' );
 												e.preventDefault();
 												var button          = $(this),
 													custom_uploader = wp.media({
-														title: '<?php echo __( 'Insert image', 'wpforo' ) ?>',
+														title: '<?php echo esc_js( __( 'Insert image', 'wpforo' ) ) ?>',
 														library: { type: 'image' },
-														button: { text: '<?php echo __( 'Use this image', 'wpforo' ) ?>' },
+														button: { text: '<?php echo esc_js( __( 'Use this image', 'wpforo' ) ) ?>' },
 														multiple: false,
 													}).on('select', function () { // it also has "open" and "close" events
 														var attachment = custom_uploader.state().get('selection').first().toJSON();
@@ -518,40 +519,40 @@ $action = wpfval( $_GET, 'action' );
                             </div>
 
                             <div id="forum_slug" class="postbox">
-                                <h3 class="wpf-box-header"><span><?php _e( 'Forum Slug', 'wpforo' ); ?> &nbsp;<a
+                                <h3 class="wpf-box-header"><span><?php esc_html_e( 'Forum Slug', 'wpforo' ); ?> &nbsp;<a
                                                 href="https://wpforo.com/docs/wpforo-v3/categories-and-forums/forum-manager/add-new-forum/#forum-slug"
-                                                title="<?php _e( 'Read the documentation', 'wpforo' ) ?>" target="_blank" style="font-size: 14px;"><i class="far fa-question-circle"></i></a></span>
+                                                title="<?php esc_html_e( 'Read the documentation', 'wpforo' ) ?>" target="_blank" style="font-size: 14px;"><i class="far fa-question-circle"></i></a></span>
                                 </h3>
                                 <div class="inside">
                                     <input name="forum[slug]" type="text" value="<?php echo esc_attr( isset( $data['slug'] ) ? $data['slug'] : '' ) ?>" size="40"/>
-                                    <p><?php _e( 'The "slug" is the URL-friendly version of the name. It is usually all lowercase and contains only letters, numbers, and hyphens.', 'wpforo' ); ?> </p>
+                                    <p><?php esc_html_e( 'The "slug" is the URL-friendly version of the name. It is usually all lowercase and contains only letters, numbers, and hyphens.', 'wpforo' ); ?> </p>
                                     <br/>
                                 </div>
                             </div>
 
                             <div id="forum_icon" class="postbox">
-                                <h3 class="wpf-box-header"><span><?php _e( 'Forum Icon', 'wpforo' ); ?> &nbsp;<a
+                                <h3 class="wpf-box-header"><span><?php esc_html_e( 'Forum Icon', 'wpforo' ); ?> &nbsp;<a
                                                 href="https://wpforo.com/docs/wpforo-v3/categories-and-forums/forum-manager/add-new-forum/#forum-icon"
-                                                title="<?php _e( 'Read the documentation', 'wpforo' ) ?>" target="_blank" style="font-size: 14px;"><i class="far fa-question-circle"></i></a></span>
+                                                title="<?php esc_html_e( 'Read the documentation', 'wpforo' ) ?>" target="_blank" style="font-size: 14px;"><i class="far fa-question-circle"></i></a></span>
                                 </h3>
                                 <div class="inside" style="padding-top:10px;">
                                     <div class="form-field">
-                                        <label for="tag-icon" style="display:block; padding-bottom:5px;"><?php _e( 'Font-awesome Icon', 'wpforo' ); ?>:</label>
+                                        <label for="tag-icon" style="display:block; padding-bottom:5px;"><?php esc_html_e( 'Font-awesome Icon', 'wpforo' ); ?>:</label>
                                         <div><input name="forum[icon]" value="<?php echo ( isset( $data['icon'] ) && $data['icon'] ) ? esc_attr( $data['icon'] ) : 'fas fa-comments'; ?>" type="text">
                                         </div>
-                                        <p style="margin-bottom:0; margin-top:5px;"><?php _e( 'You can find all icons', 'wpforo' ); ?> <a href="http://fontawesome.io/icons/" target="_blank"><?php _e(
+                                        <p style="margin-bottom:0; margin-top:5px;"><?php esc_html_e( 'You can find all icons', 'wpforo' ); ?> <a href="http://fontawesome.io/icons/" target="_blank"><?php esc_html_e(
                                                         'here',
                                                         'wpforo'
-                                                ); ?>.</a> <?php _e( 'Make sure you insert a class of font-awesome icon, it should start with fa- prefix like &quot;fas fa-comments&quot;.', '' ) ?></p>
+                                                ); ?>.</a> <?php esc_html_e( 'Make sure you insert a class of font-awesome icon, it should start with fa- prefix like &quot;fas fa-comments&quot;.', 'wpforo' ) ?></p>
                                     </div>
                                 </div>
                             </div>
 
                             <div id="forum_meta" class="postbox">
-                                <h3 class="wpf-box-header"><span><?php _e( 'Forum SEO Description', 'wpforo' ); ?></span></h3>
+                                <h3 class="wpf-box-header"><span><?php esc_html_e( 'Forum SEO Description', 'wpforo' ); ?></span></h3>
                                 <div class="inside" style="padding-top:10px;">
                                     <div class="form-field">
-                                        <label for="tag-description" style="display:block; padding-bottom:5px;"><?php _e( 'Meta Description', 'wpforo' ); ?>:</label>
+                                        <label for="tag-description" style="display:block; padding-bottom:5px;"><?php esc_html_e( 'Meta Description', 'wpforo' ); ?>:</label>
                                         <textarea name="forum[meta_desc]" rows="3" cols="40"><?php echo esc_html( isset( $data['meta_desc'] ) ? $data['meta_desc'] : '' ) ?></textarea>
                                     </div>
                                 </div>
@@ -581,7 +582,7 @@ $action = wpfval( $_GET, 'action' );
                         <table class="wpforo_settings_table">
                             <tr>
                                 <td style="width:50%;">
-                                    <label for="delete_forum" class="menu_delete" style="color: red; font-size:13px; line-height:18px;"><?php _e(
+                                    <label for="delete_forum" class="menu_delete" style="color: red; font-size:13px; line-height:18px;"><?php esc_html_e(
                                                 'This action will also delete all sub-forums, topics and replies.',
                                                 'wpforo'
                                         ); ?></label>
@@ -592,7 +593,7 @@ $action = wpfval( $_GET, 'action' );
                             </tr>
                             <tr>
                                 <td>
-                                    <label for="marge" style="font-size:13px; line-height:18px;"><?php _e(
+                                    <label for="marge" style="font-size:13px; line-height:18px;"><?php esc_html_e(
                                                 'If you want to delete this forum and keep its sub-forums, topics and replies, please select a new target forum in dropdown below',
                                                 'wpforo'
                                         ); ?></label>
@@ -604,7 +605,7 @@ $action = wpfval( $_GET, 'action' );
                                     <select id="forum_select" name="forum[mergeid]" class="postform" disabled="">
                                         <?php WPF()->forum->tree( 'select_box', false ); ?>
                                     </select>
-                                    <p><?php _e( 'All sub-forums, topics and replies will be attached to selected forum. Layout will be inherited from this forum.', 'wpforo' ); ?></p>
+                                    <p><?php esc_html_e( 'All sub-forums, topics and replies will be attached to selected forum. Layout will be inherited from this forum.', 'wpforo' ); ?></p>
                                 </td>
                             </tr>
                             <tr>

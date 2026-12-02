@@ -27,12 +27,12 @@ if( ! wpforo_setting( 'forums', 'layout_threaded_display_subforums' ) ) {
 $childs = apply_filters( 'wpforo_forum_list_threaded_layout', $childs );
 ?>
 
-<div id="wpf-cat-<?php echo $cat['forumid'] ?>" class="wpfl-4 wpforo-section">
+<div id="wpf-cat-<?php echo esc_attr( $cat['forumid'] ) ?>" class="wpfl-4 wpforo-section">
     <div class="wpforo-category">
-        <div class="cat-title" title="<?php echo esc_attr( strip_tags( $cat['description'] ) ); ?>"><?php echo esc_html( $cat['title'] ); ?></div>
+        <div class="cat-title" title="<?php echo esc_attr( wp_strip_all_tags( $cat['description'] ) ); ?>"><?php echo esc_html( $cat['title'] ); ?></div>
     </div>
     <div class="wpf-head-bar">
-        <div id="wpf-buttons-<?php echo $cat['forumid'] ?>" class="wpf-head-bar-left wpf-load-threads">
+        <div id="wpf-buttons-<?php echo esc_attr( $cat['forumid'] ) ?>" class="wpf-head-bar-left wpf-load-threads">
             <span class="wpf-forums"><i class="fas <?php echo( wpforo_setting( 'forums', 'layout_threaded_intro_topics_toggle' ) ? 'fa-chevron-up' : 'fa-chevron-down' ) ?>"></i> <?php wpforo_phrase(
 					'Forums'
 				) ?></span>
@@ -53,25 +53,25 @@ $childs = apply_filters( 'wpforo_forum_list_threaded_layout', $childs );
 	
 	<?php wpforo_template_topic_portable_form( $cat['forumid'] ); ?>
 
-    <div id="wpf-forums-<?php echo $cat['forumid'] ?>" class="wpf-cat-forums" style="display: <?php echo( wpforo_setting( 'forums', 'layout_threaded_intro_topics_toggle' ) ? 'block' : 'none' ) ?>;">
+    <div id="wpf-forums-<?php echo esc_attr( $cat['forumid'] ) ?>" class="wpf-cat-forums" style="display: <?php echo( wpforo_setting( 'forums', 'layout_threaded_intro_topics_toggle' ) ? 'block' : 'none' ) ?>;">
         <div class="wpf-cat-forum-list">
 			<?php if( ! empty( $childs ) ): ?>
 				<?php foreach( $childs as $child ) : ?>
 					<?php if( $child == $cat['forumid'] || ! WPF()->perm->forum_can( 'vf', $child ) ) continue;
 					$forum = wpforo_forum( $child ); ?>
                     <div class="wpf-forum-item <?php wpforo_unread( $child, 'forum' ); ?>">
-                        <span class="wpf-circle wpf-s" style="border: 1px dashed <?php echo $forum['color'] ?>; color: <?php echo $forum['color'] ?>; display: inline-flex;">
-                            <i class="<?php echo $forum['icon'] ?>"></i>
+                        <span class="wpf-circle wpf-s" style="border: 1px dashed <?php echo esc_attr( $forum['color'] ) ?>; color: <?php echo esc_attr( $forum['color'] ) ?>; display: inline-flex;">
+                            <i class="<?php echo esc_attr( $forum['icon'] ) ?>"></i>
                         </span>
 						<?php $forum_description = ( wpfval( $forum, 'description' ) ) ? 'wpf-tooltip="' . esc_attr(
-								strip_tags( (string) $forum['description'] )
+								wp_strip_all_tags( (string) $forum['description'] )
 							) . '"  wpf-tooltip-size="long"' : ''; ?>
-                        <a href="<?php echo esc_url( (string) $forum['url'] ); ?>" <?php echo $forum_description ?>>
+                        <a href="<?php echo esc_url( (string) $forum['url'] ); ?>" <?php echo $forum_description // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Tooltip attributes built above with esc_attr(). ?>>
 							<?php echo esc_html( $forum['title'] ); ?>
                         </a>
-                        <span class="wpf-forum-item-stat">&nbsp;<?php echo '<span wpf-tooltip="' . esc_attr( wpforo_phrase( 'Threads', false ) ) . '">' . wpforo_print_number(
+                        <span class="wpf-forum-item-stat">&nbsp;<?php echo '<span wpf-tooltip="' . esc_attr( wpforo_phrase( 'Threads', false ) ) . '">' . esc_html( wpforo_print_number(
 									$forum['topics']
-								) . '</span> <sep>/</sep> <span wpf-tooltip="' . esc_attr( wpforo_phrase( 'Posts', false ) ) . '">' . wpforo_print_number( $forum['posts'] ) . '</span>' ?></span>
+								) ) . '</span> <sep>/</sep> <span wpf-tooltip="' . esc_attr( wpforo_phrase( 'Posts', false ) ) . '">' . esc_html( wpforo_print_number( $forum['posts'] ) ) . '</span>' ?></span>
                     </div>
 				<?php endforeach; ?>
 			<?php else: ?>

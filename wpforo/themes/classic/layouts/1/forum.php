@@ -15,7 +15,7 @@ if( ! defined( 'ABSPATH' ) ) exit;
 
 <div class="wpfl-1 wpforo-section">
     <div class="wpforo-category">
-        <div class="cat-title" title="<?php echo esc_attr( strip_tags( $cat['description'] ) ); ?>"><?php echo esc_html( $cat['title'] ); ?></div>
+        <div class="cat-title" title="<?php echo esc_attr( wp_strip_all_tags( $cat['description'] ) ); ?>"><?php echo esc_html( $cat['title'] ); ?></div>
         <div class="cat-stat-posts"><?php wpforo_phrase( 'Posts' ); ?></div>
         <div class="cat-stat-topics"><?php wpforo_phrase( 'Topics' ); ?></div>
         <br class="wpf-clear"/>
@@ -44,7 +44,7 @@ if( ! defined( 'ABSPATH' ) ) exit;
 		}
 		$forum_icon = ( ! empty( $forum['icon'] ) ) ? $forum['icon'] : 'fas fa-comments';
 		?>
-        <div id="wpf-forum-<?php echo $forum['forumid'] ?>" class="forum-wrap <?php wpforo_unread( $forum['forumid'], 'forum' ) ?>">
+        <div id="wpf-forum-<?php echo esc_attr( $forum['forumid'] ) ?>" class="forum-wrap <?php wpforo_unread( $forum['forumid'], 'forum' ) ?>">
             <div class="wpforo-forum">
                 <div class="wpforo-forum-icon"><i class="<?php echo esc_attr( $forum_icon ) ?> wpfcl-0"></i></div>
                 <div class="wpforo-forum-info">
@@ -88,8 +88,8 @@ if( ! defined( 'ABSPATH' ) ) exit;
 
                 </div><!-- wpforo-forum-info -->
 
-                <div class="wpforo-forum-stat-posts"><?php echo wpforo_print_number( $counts['posts'] ) ?></div>
-                <div class="wpforo-forum-stat-topics"><?php echo wpforo_print_number( $counts['topics'] ) ?></div>
+                <div class="wpforo-forum-stat-posts"><?php echo esc_html( wpforo_print_number( $counts['posts'] ) ) ?></div>
+                <div class="wpforo-forum-stat-topics"><?php echo esc_html( wpforo_print_number( $counts['topics'] ) ) ?></div>
 
                 <br class="wpf-clear"/>
             </div><!-- wpforo-forum -->

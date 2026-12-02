@@ -13,12 +13,25 @@ if( ! defined( 'ABSPATH' ) ) exit;
  * NEVER communicates directly with Paddle API - all requests go through the proxy.
  */
 class ApiService {
+    /**
+     * Background requests (update checks, scheduled checks, the activation gate, the plugin details popup)
+     * run inside someone's page load or in cron, where nobody asked for them: they get a short time limit,
+     * and after a failure the store is left alone for a while.
+     */
+    const BACKGROUND_TIMEOUT      = 10;
+    const BACKGROUND_TIMEOUT_CRON = 20;
+    const PAUSE_AFTER_FAILURE     = 900; // 15 minutes
+    
     private $config;
     private $proxy_url;
+    /** Time limit of a request an administrator started on the Addons page: a checkout or an activation waits for the payment provider */
     private $timeout = 30;
+    private $store_down_transient_name;
     private $products_transient_name;
     private $all_addons_transient_name;
     private $prices_transient_name;
+    /** True once an administrator's own action on the Addons page allowed store requests for this request */
+    private $user_request = false;
     
     public function __construct( Config $config ) {
         $this->config                    = $config;
@@ -26,6 +39,7 @@ class ApiService {
         $this->products_transient_name   = $this->config->get_core_plugin_slug() . '_gvectors_products';
         $this->all_addons_transient_name = $this->config->get_core_plugin_slug() . '_gvectors_all_addons';
         $this->prices_transient_name     = $this->config->get_core_plugin_slug() . '_gvectors_prices_';
+        $this->store_down_transient_name = $this->config->get_core_plugin_slug() . '_gvectors_store_down';
     }
     
     /**
@@ -77,20 +91,74 @@ class ApiService {
     }
     
     /**
-     * Make an authenticated request to the proxy server
+     * An administrator is using the Addons page (the AJAX handlers call this after the capability and nonce
+     * checks), or a checkout they started is being followed up: requests to the store are allowed for the
+     * rest of this request, whether or not the site has a store footprint yet.
      */
-    private function request( string $endpoint, array $body = [], string $method = 'POST' ): array {
+    public function allow_user_requests(): void {
+        $this->user_request = true;
+    }
+    
+    /**
+     * Make an authenticated request to the proxy server
+     *
+     * @param bool $awaited WordPress is installing an addon update right now and waits for this answer. Like an
+     *                      administrator's own action, the request is not held back by the pause after a store
+     *                      failure and gets the longer time limit. The store-footprint check stays as it is.
+     */
+    private function request( string $endpoint, array $body = [], string $method = 'POST', bool $awaited = false ): array {
+        // A site that never used the store stays silent: without an administrator's own action, the store is
+        // contacted only when the site has a store footprint (a license, a checkout, an installed store addon).
+        // The answer is the one a failed connection gives, so every caller keeps its local state untouched.
+        if( ! $this->user_request && ! LicenseModule::has_store_footprint( $this->config->get_core_plugin_slug() ) ) {
+            return [
+                'success' => false,
+                'error'   => 'This site does not use the gVectors store',
+                'code'    => 'wp_error',
+                'reason'  => 'no_store_footprint',
+            ];
+        }
+        
+        // The store didn't answer a moment ago: background work doesn't try again for 15 minutes, so a store
+        // outage can't slow wp-admin down request after request. An administrator's own action always tries,
+        // and so does the download of an update WordPress is installing.
+        $background = ! $this->user_request && ! $awaited;
+        $paused     = [
+            'success' => false,
+            'error'   => 'The gVectors store did not answer; background requests are paused for a few minutes',
+            'code'    => 'wp_error',
+            'reason'  => 'store_paused',
+        ];
+        if( $background && get_transient( $this->store_down_transient_name ) ) return $paused;
+        
+        // A site token anyone can compute (sample salts in wp-config.php) is replaced by a random one, with the
+        // store's agreement, before it is presented again. Sites with real salts send nothing here
+        $store_failed = false;
+        LicenseModule::replace_weak_site_token( function( string $current_token, string $new_token ) use ( &$store_failed ): array {
+            $answer       = $this->send_token_replacement( $current_token, $new_token );
+            $store_failed = $answer['code'] === 0 || $answer['code'] >= 500;
+            
+            return $answer;
+        } );
+        // The store did not answer that question: the pause it started counts for this request too
+        if( $background && $store_failed ) return $paused;
+        
         $url = $this->proxy_url . ltrim( $endpoint, '/' );
         
-        $body['site_domain']  = LicenseModule::get_site_domain();
-        $body['site_token']   = LicenseModule::get_site_token();
+        // The site identity travels in the X-gVectors-* headers below, which the store reads first.
+        // A GET request has only its URL to carry the body, and a URL ends up in server and proxy logs,
+        // so the token never goes there
+        if( $method !== 'GET' ) {
+            $body['site_domain'] = LicenseModule::get_site_domain();
+            $body['site_token']  = LicenseModule::get_site_token();
+        }
         $body['wp_version']   = get_bloginfo( 'version' );
         $body['core_slug']    = $this->config->get_core_plugin_slug();
         $body['core_version'] = $this->config->get_core_plugin_slug() . '-' . $this->config->get_core_plugin_version();
         $body['php_version']  = phpversion();
         
         $args = [
-            'timeout'   => $this->timeout,
+            'timeout'   => $background ? ( wp_doing_cron() ? self::BACKGROUND_TIMEOUT_CRON : self::BACKGROUND_TIMEOUT ) : $this->timeout,
             'sslverify' => true,
             'headers'   => [
                 'Content-Type'     => 'application/json',
@@ -111,6 +179,8 @@ class ApiService {
         }
         
         if( is_wp_error( $response ) ) {
+            $this->pause_background_requests();
+            
             return [
                 'success' => false,
                 'error'   => $response->get_error_message(),
@@ -123,6 +193,9 @@ class ApiService {
         $data = json_decode( $body, true );
         
         if( $code < 200 || $code >= 300 ) {
+            // 5xx: the store is in trouble. A 4xx is an answer (unknown key, refused request): no pause
+            if( $code >= 500 ) $this->pause_background_requests();
+            
             return [
                 'success' => false,
                 'error'   => $data['error'] ?? 'HTTP Error ' . $code,
@@ -132,6 +205,9 @@ class ApiService {
         }
         
         if( ! is_array( $data ) ) {
+            // Something else answered in the store's place (a maintenance or error page)
+            $this->pause_background_requests();
+            
             return [
                 'success' => false,
                 'error'   => 'Invalid response from server',
@@ -139,7 +215,53 @@ class ApiService {
             ];
         }
         
+        // The store answered an administrator's request or an update download: it is back, background work may go on
+        if( ! $background && get_transient( $this->store_down_transient_name ) ) {
+            delete_transient( $this->store_down_transient_name );
+        }
+        
         return $data;
+    }
+    
+    /**
+     * Ask the store to register a new token for this site (POST site/rotate-token). The request is signed
+     * with the token given here, not with the saved one: LicenseModule::replace_weak_site_token() decides
+     * which token proves what, this method only carries the question.
+     *
+     * @return array [ 'code' => HTTP status, 0 when the store did not answer, 'data' => the decoded answer or null ]
+     */
+    private function send_token_replacement( string $current_token, string $new_token ): array {
+        $response = wp_remote_post( $this->proxy_url . 'site/rotate-token', [
+            'timeout'   => wp_doing_cron() ? self::BACKGROUND_TIMEOUT_CRON : self::BACKGROUND_TIMEOUT,
+            'sslverify' => true,
+            'headers'   => [
+                'Content-Type'     => 'application/json',
+                'Accept'           => 'application/json',
+                'X-gVectors-Site'  => LicenseModule::get_site_domain(),
+                'X-gVectors-Token' => $current_token,
+            ],
+            'body'      => wp_json_encode( [ 'new_token' => $new_token ] ),
+        ] );
+        
+        if( is_wp_error( $response ) ) {
+            $this->pause_background_requests();
+            
+            return [ 'code' => 0, 'data' => null ];
+        }
+        
+        $code = (int) wp_remote_retrieve_response_code( $response );
+        if( $code >= 500 ) $this->pause_background_requests();
+        $data = json_decode( wp_remote_retrieve_body( $response ), true );
+        
+        return [ 'code' => $code, 'data' => is_array( $data ) ? $data : null ];
+    }
+    
+    /**
+     * The store could not be reached or failed: background requests are skipped for PAUSE_AFTER_FAILURE.
+     * Their callers get the answer of a failed connection, which changes nothing locally.
+     */
+    private function pause_background_requests(): void {
+        set_transient( $this->store_down_transient_name, time(), self::PAUSE_AFTER_FAILURE );
     }
     
     /**
@@ -395,12 +517,25 @@ class ApiService {
     
     /**
      * Get a signed download URL for an addon
+     *
+     * @param bool $awaited WordPress is installing an update of this addon right now — see request()
      */
-    public function get_addon_download_url( string $product_id, string $license_key ): array {
+    public function get_addon_download_url( string $product_id, string $license_key, bool $awaited = false ): array {
         return $this->request( 'addon/download-url', [
             'product_id'  => $product_id,
             'license_key' => $license_key,
-        ] );
+        ], 'POST', $awaited );
+    }
+    
+    /**
+     * The same for an update of an addon covered by an old-store license: there is no license key, the
+     * store finds the license by plugin slug and site. A store that doesn't have this endpoint yet
+     * answers with code 404.
+     */
+    public function get_legacy_addon_download_url( string $plugin_slug ): array {
+        return $this->request( 'addon/legacy-download-url', [
+            'plugin_slug' => $plugin_slug,
+        ], 'POST', true );
     }
     
     // ==========================================
@@ -435,6 +570,7 @@ class ApiService {
         delete_transient( $this->all_addons_transient_name );
         
         global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Removes the cached price transients by name prefix; WordPress has no function to delete transients by prefix.
         $wpdb->query(
             $wpdb->prepare(
                 "DELETE FROM $wpdb->options WHERE option_name LIKE %s OR option_name LIKE %s",

@@ -12,7 +12,7 @@ if( ! defined( 'ABSPATH' ) ) exit;
     </div>
 
     <div class="wpf-search-bar" style="margin-top: 10px;">
-        <form action="<?php echo wpforo_home_url() ?>" method="get">
+        <form action="<?php echo esc_url( wpforo_home_url() ) ?>" method="get">
 			<?php wpforo_make_hidden_fields_from_url( wpforo_home_url() ) ?>
             <div class="wpforo-table">
                 <div class="wpforo-tr">
@@ -45,7 +45,7 @@ if( ! defined( 'ABSPATH' ) ) exit;
 		<?php if( wpforo_is_module_enabled( 'tags' ) ): ?>
 			<?php if( $tags = WPF()->current_object['tags'] ): ?>
 				<?php foreach( $tags as $tag ): ?>
-                    <tag><a href="<?php echo esc_url( wpforo_home_url() . '?wpfin=tag&wpfs=' . urlencode( $tag['tag'] ) ) ?>"><?php echo esc_html( $tag['tag'] ); ?><?php if( $tag['count'] ) echo ' &nbsp;[' . $tag['count'] . ']&nbsp;'; ?></a></tag>
+                    <tag><a href="<?php echo esc_url( wpforo_home_url() . '?wpfin=tag&wpfs=' . urlencode( $tag['tag'] ) ) ?>"><?php echo esc_html( $tag['tag'] ); ?><?php if( $tag['count'] ) echo ' &nbsp;[' . esc_html( $tag['count'] ) . ']&nbsp;'; ?></a></tag>
 				<?php endforeach ?>
 			<?php else: ?>
                 <p class="wpf-p-error"><?php wpforo_phrase( 'No tags found' ) ?>  </p>

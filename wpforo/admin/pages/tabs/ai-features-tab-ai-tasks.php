@@ -27,11 +27,11 @@ function wpforo_ai_render_ai_tasks_tab( $is_connected, $status ) {
 			<div class="wpforo-ai-box-body">
 				<div class="wpforo-ai-status-badge status-warning">
 					<span class="dashicons dashicons-warning"></span>
-					<?php _e( 'Not Connected', 'wpforo' ); ?>
+					<?php esc_html_e( 'Not Connected', 'wpforo' ); ?>
 				</div>
-				<p><?php _e( 'Please connect to wpForo AI API first in the Overview tab to enable AI Tasks.', 'wpforo' ); ?></p>
+				<p><?php esc_html_e( 'Please connect to wpForo AI API first in the Overview tab to enable AI Tasks.', 'wpforo' ); ?></p>
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=wpforo-ai&tab=overview' ) ); ?>" class="button button-primary">
-					<?php _e( 'Go to Overview', 'wpforo' ); ?>
+					<?php esc_html_e( 'Go to Overview', 'wpforo' ); ?>
 				</a>
 			</div>
 		</div>
@@ -50,19 +50,19 @@ function wpforo_ai_render_ai_tasks_tab( $is_connected, $status ) {
 			<div class="wpforo-ai-box-body">
 				<div class="wpforo-ai-status-badge status-info">
 					<span class="dashicons dashicons-lock"></span>
-					<?php _e( 'Upgrade to Professional Plan to Unlock', 'wpforo' ); ?>&nbsp;
+					<?php esc_html_e( 'Upgrade to Professional Plan to Unlock', 'wpforo' ); ?>&nbsp;
 				</div>
-				<h3><?php _e( 'AI Tasks and Automations', 'wpforo' ); ?></h3>
-				<p><?php _e( 'AI Tasks (Topic Generation, Reply Generation, and Tag Moderation) are available on Professional, Business, and Enterprise plans.', 'wpforo' ); ?></p>
+				<h3><?php esc_html_e( 'AI Tasks and Automations', 'wpforo' ); ?></h3>
+				<p><?php esc_html_e( 'AI Tasks (Topic Generation, Reply Generation, and Tag Moderation) are available on Professional, Business, and Enterprise plans.', 'wpforo' ); ?></p>
 				<ul class="wpforo-ai-feature-list">
-					<li><span class="dashicons dashicons-yes-alt"></span> <?php _e( 'Generate new topics automatically on schedule', 'wpforo' ); ?></li>
-					<li><span class="dashicons dashicons-yes-alt"></span> <?php _e( 'Reply to discussions to boost engagement', 'wpforo' ); ?></li>
-					<li><span class="dashicons dashicons-yes-alt"></span> <?php _e( 'Automatically manage topic tags', 'wpforo' ); ?></li>
-					<li><span class="dashicons dashicons-yes-alt"></span> <?php _e( 'Flexible scheduling (hourly, daily, weekly)', 'wpforo' ); ?></li>
+					<li><span class="dashicons dashicons-yes-alt"></span> <?php esc_html_e( 'Generate new topics automatically on schedule', 'wpforo' ); ?></li>
+					<li><span class="dashicons dashicons-yes-alt"></span> <?php esc_html_e( 'Reply to discussions to boost engagement', 'wpforo' ); ?></li>
+					<li><span class="dashicons dashicons-yes-alt"></span> <?php esc_html_e( 'Automatically manage topic tags', 'wpforo' ); ?></li>
+					<li><span class="dashicons dashicons-yes-alt"></span> <?php esc_html_e( 'Flexible scheduling (hourly, daily, weekly)', 'wpforo' ); ?></li>
 				</ul>
 				<p>
 					<a href="<?php echo esc_url( admin_url( 'admin.php?page=wpforo-ai&tab=overview#wpforo-ai-plans' ) ); ?>" class="button button-primary">
-						<?php _e( 'Upgrade to Professional', 'wpforo' ); ?>
+						<?php esc_html_e( 'Upgrade to Professional', 'wpforo' ); ?>
 					</a>
 				</p>
 			</div>
@@ -73,7 +73,7 @@ function wpforo_ai_render_ai_tasks_tab( $is_connected, $status ) {
 
 	// Get all boards and determine current board
 	$boards = WPF()->board->get_boards();
-	$current_boardid = isset( $_GET['boardid'] ) ? intval( $_GET['boardid'] ) : 0;
+	$current_boardid = isset( $_GET['boardid'] ) ? intval( $_GET['boardid'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 
 	// Validate boardid exists (use strict comparison for type safety)
 	$valid_boardids = array_map( 'intval', array_column( $boards, 'boardid' ) );
@@ -99,7 +99,7 @@ function wpforo_ai_render_ai_tasks_tab( $is_connected, $status ) {
 		?>
 		<div class="wpforo-ai-board-tabs">
 			<div class="wpforo-ai-board-current">
-				<?php echo esc_html__( 'Board:', 'wpforo' ); ?> <strong><?php echo $current_board_title; ?></strong>
+				<?php echo esc_html__( 'Board:', 'wpforo' ); ?> <strong><?php echo esc_html( $current_board_title ); ?></strong>
 			</div>
 			<div class="wpforo-ai-board-tabs-list">
 				<?php foreach ( $boards as $board ) :
@@ -114,7 +114,7 @@ function wpforo_ai_render_ai_tasks_tab( $is_connected, $status ) {
 					?>
 					<a href="<?php echo esc_url( $tab_url ); ?>" class="wpforo-ai-board-tab <?php echo esc_attr( $active_class ); ?>">
 						<span class="dashicons dashicons-category"></span>
-						<?php echo $board_label; ?>
+						<?php echo esc_html( $board_label ); ?>
 					</a>
 				<?php endforeach; ?>
 			</div>
@@ -139,31 +139,31 @@ function wpforo_ai_render_ai_tasks_tab( $is_connected, $status ) {
 					<div class="wpforo-ai-tasks-info">
 						<h2>
 							<span class="dashicons dashicons-clock"></span>
-							<?php _e( 'AI Tasks', 'wpforo' ); ?>
+							<?php esc_html_e( 'AI Tasks', 'wpforo' ); ?>
 						</h2>
 						<p class="wpforo-ai-description">
-							<?php _e( 'Automate your forum with scheduled AI tasks. Create topics, generate replies, and keep your community active 24/7.', 'wpforo' ); ?>
+							<?php esc_html_e( 'Automate your forum with scheduled AI tasks. Create topics, generate replies, and keep your community active 24/7.', 'wpforo' ); ?>
 						</p>
 						<ul class="wpforo-ai-tasks-features">
-							<li><span class="dashicons dashicons-yes-alt"></span> <?php _e( 'Generate new topics automatically on schedule', 'wpforo' ); ?></li>
-							<li><span class="dashicons dashicons-yes-alt"></span> <?php _e( 'Reply to discussions to boost engagement', 'wpforo' ); ?></li>
-							<li><span class="dashicons dashicons-yes-alt"></span> <?php _e( 'Flexible scheduling (hourly, daily, weekly)', 'wpforo' ); ?></li>
-							<li><span class="dashicons dashicons-yes-alt"></span> <?php _e( 'Credit usage controls and limits', 'wpforo' ); ?></li>
+							<li><span class="dashicons dashicons-yes-alt"></span> <?php esc_html_e( 'Generate new topics automatically on schedule', 'wpforo' ); ?></li>
+							<li><span class="dashicons dashicons-yes-alt"></span> <?php esc_html_e( 'Reply to discussions to boost engagement', 'wpforo' ); ?></li>
+							<li><span class="dashicons dashicons-yes-alt"></span> <?php esc_html_e( 'Flexible scheduling (hourly, daily, weekly)', 'wpforo' ); ?></li>
+							<li><span class="dashicons dashicons-yes-alt"></span> <?php esc_html_e( 'Credit usage controls and limits', 'wpforo' ); ?></li>
 						</ul>
 						<div class="wpforo-ai-credit-notice wpforo-ai-notice-warning">
 							<span class="dashicons dashicons-warning"></span>
-							<p><?php _e( 'Tasks consume AI credits. Monitor usage carefully to avoid unexpected costs.', 'wpforo' ); ?></p>
+							<p><?php esc_html_e( 'Tasks consume AI credits. Monitor usage carefully to avoid unexpected costs.', 'wpforo' ); ?></p>
 						</div>
 					</div>
 					<div class="wpforo-ai-tasks-action">
 						<button type="button" class="button button-primary button-hero wpforo-ai-create-task-btn" id="wpforo-ai-create-task-btn">
 							<span class="dashicons dashicons-plus-alt2"></span>
-							<?php _e( 'Create AI Task', 'wpforo' ); ?>
+							<?php esc_html_e( 'Create AI Task', 'wpforo' ); ?>
 						</button>
 						<p class="wpforo-ai-credits-info">
 							<span class="dashicons dashicons-database"></span>
 							<?php printf(
-								__( '%s credits available', 'wpforo' ),
+								/* translators: %s: HTML strong tag */ esc_html__( '%s credits available', 'wpforo' ),
 								'<strong>' . number_format( $credits_remaining ) . '</strong>'
 							); ?>
 						</p>
@@ -177,11 +177,11 @@ function wpforo_ai_render_ai_tasks_tab( $is_connected, $status ) {
 			<div class="wpforo-ai-box-header">
 				<h2>
 					<span class="dashicons dashicons-plus-alt2"></span>
-					<span id="wpforo-ai-task-form-title"><?php _e( 'Create New Task', 'wpforo' ); ?></span>
+					<span id="wpforo-ai-task-form-title"><?php esc_html_e( 'Create New Task', 'wpforo' ); ?></span>
 				</h2>
 				<button type="button" class="button button-secondary wpforo-ai-cancel-task-btn">
 					<span class="dashicons dashicons-no-alt"></span>
-					<?php _e( 'Cancel', 'wpforo' ); ?>
+					<?php esc_html_e( 'Cancel', 'wpforo' ); ?>
 				</button>
 			</div>
 			<div class="wpforo-ai-box-body">
@@ -193,55 +193,55 @@ function wpforo_ai_render_ai_tasks_tab( $is_connected, $status ) {
 
 					<!-- Basic Information Section -->
 					<div class="wpforo-ai-form-section">
-						<h3 class="wpforo-ai-form-section-title"><?php _e( 'Basic Information', 'wpforo' ); ?></h3>
+						<h3 class="wpforo-ai-form-section-title"><?php esc_html_e( 'Basic Information', 'wpforo' ); ?></h3>
 
 						<div class="wpforo-ai-form-row">
 							<div class="wpforo-ai-form-field wpforo-ai-form-field-half">
-								<label for="wpforo-ai-task-type"><?php _e( 'Task Type', 'wpforo' ); ?> <span class="required">*</span></label>
+								<label for="wpforo-ai-task-type"><?php esc_html_e( 'Task Type', 'wpforo' ); ?> <span class="required">*</span></label>
 								<select id="wpforo-ai-task-type" name="task_type" required>
-									<option value=""><?php _e( 'Select task type...', 'wpforo' ); ?></option>
-									<option value="topic_generator"><?php _e( 'AI Topic Generator', 'wpforo' ); ?></option>
-									<option value="reply_generator"><?php _e( 'AI Reply Generator', 'wpforo' ); ?></option>
-									<option value="tag_maintenance"><?php _e( 'AI Topic Tag Generator and Cleaning', 'wpforo' ); ?></option>
+									<option value=""><?php esc_html_e( 'Select task type...', 'wpforo' ); ?></option>
+									<option value="topic_generator"><?php esc_html_e( 'AI Topic Generator', 'wpforo' ); ?></option>
+									<option value="reply_generator"><?php esc_html_e( 'AI Reply Generator', 'wpforo' ); ?></option>
+									<option value="tag_maintenance"><?php esc_html_e( 'AI Topic Tag Generator and Cleaning', 'wpforo' ); ?></option>
 								</select>
-								<p class="description"><?php _e( 'Choose what this task will do', 'wpforo' ); ?></p>
+								<p class="description"><?php esc_html_e( 'Choose what this task will do', 'wpforo' ); ?></p>
 							</div>
 
 							<div class="wpforo-ai-form-field wpforo-ai-form-field-half">
-								<label for="wpforo-ai-task-name"><?php _e( 'Task Name', 'wpforo' ); ?> <span class="required">*</span></label>
+								<label for="wpforo-ai-task-name"><?php esc_html_e( 'Task Name', 'wpforo' ); ?> <span class="required">*</span></label>
 								<input type="text" id="wpforo-ai-task-name" name="task_name" maxlength="100" required placeholder="<?php esc_attr_e( 'e.g., Daily Tech Topics', 'wpforo' ); ?>">
-								<p class="description"><?php _e( 'A descriptive name for this task (3-100 characters)', 'wpforo' ); ?></p>
+								<p class="description"><?php esc_html_e( 'A descriptive name for this task (3-100 characters)', 'wpforo' ); ?></p>
 							</div>
 						</div>
 
 						<div class="wpforo-ai-form-row">
 							<div class="wpforo-ai-form-field wpforo-ai-form-field-half">
-								<label><?php _e( 'Status', 'wpforo' ); ?></label>
+								<label><?php esc_html_e( 'Status', 'wpforo' ); ?></label>
 								<div class="wpforo-ai-radio-group">
 									<label class="wpforo-ai-radio-item">
 										<input type="radio" name="status" value="active">
 										<span class="wpforo-ai-radio-label">
-											<?php _e( 'Active', 'wpforo' ); ?>
+											<?php esc_html_e( 'Active', 'wpforo' ); ?>
 										</span>
 									</label>
 									<label class="wpforo-ai-radio-item">
 										<input type="radio" name="status" value="paused" checked>
 										<span class="wpforo-ai-radio-label">
-											<?php _e( 'Paused', 'wpforo' ); ?>
+											<?php esc_html_e( 'Paused', 'wpforo' ); ?>
 										</span>
 									</label>
 								</div>
-								<p class="description"><?php _e( 'Set to Paused to configure before activating', 'wpforo' ); ?></p>
+								<p class="description"><?php esc_html_e( 'Set to Paused to configure before activating', 'wpforo' ); ?></p>
 							</div>
 
 							<div class="wpforo-ai-form-field wpforo-ai-form-field-half">
-								<label for="wpforo-ai-task-language"><?php _e( 'Generated Content Language', 'wpforo' ); ?></label>
+								<label for="wpforo-ai-task-language"><?php esc_html_e( 'Generated Content Language', 'wpforo' ); ?></label>
 								<select id="wpforo-ai-task-language" name="response_language">
 									<?php foreach ( WPF()->settings->get_variants_ai_languages() as $lang ) : ?>
 										<option value="<?php echo esc_attr( $lang['value'] ); ?>"><?php echo esc_html( $lang['label'] ); ?></option>
 									<?php endforeach; ?>
 								</select>
-								<p class="description"><?php _e( 'Language for AI-generated content', 'wpforo' ); ?></p>
+								<p class="description"><?php esc_html_e( 'Language for AI-generated content', 'wpforo' ); ?></p>
 							</div>
 						</div>
 					</div>
@@ -254,11 +254,11 @@ function wpforo_ai_render_ai_tasks_tab( $is_connected, $status ) {
 					<!-- Form Actions -->
 					<div class="wpforo-ai-form-actions">
 						<button type="button" class="button button-secondary wpforo-ai-cancel-task-btn">
-							<?php _e( 'Cancel', 'wpforo' ); ?>
+							<?php esc_html_e( 'Cancel', 'wpforo' ); ?>
 						</button>
 						<button type="submit" class="button button-primary button-large" id="wpforo-ai-save-task-btn">
 							<span class="dashicons dashicons-saved"></span>
-							<?php _e( 'Save Task', 'wpforo' ); ?>
+							<?php esc_html_e( 'Save Task', 'wpforo' ); ?>
 						</button>
 					</div>
 				</form>
@@ -268,19 +268,19 @@ function wpforo_ai_render_ai_tasks_tab( $is_connected, $status ) {
 		<!-- Task List Table -->
 		<div class="wpforo-ai-box wpforo-ai-tasks-list-box">
 			<div class="wpforo-ai-box-header">
-				<h2><?php _e( 'Your Tasks', 'wpforo' ); ?> <span class="wpforo-ai-task-count">(<?php echo $task_count; ?>)</span></h2>
+				<h2><?php esc_html_e( 'Your Tasks', 'wpforo' ); ?> <span class="wpforo-ai-task-count">(<?php echo esc_html( $task_count ); ?>)</span></h2>
 				<div class="wpforo-ai-tasks-filters" style="display: flex; justify-content: flex-end; align-content: center;">
 					<select id="wpforo-ai-tasks-filter-type" class="wpforo-ai-tasks-filter wpforo-ai-filter-type">
-						<option value=""><?php _e( 'All Types', 'wpforo' ); ?></option>
-						<option value="topic_generator"><?php _e( 'Topic Generator', 'wpforo' ); ?></option>
-						<option value="reply_generator"><?php _e( 'Reply Generator', 'wpforo' ); ?></option>
-						<option value="tag_maintenance"><?php _e( 'Tag Maintenance', 'wpforo' ); ?></option>
+						<option value=""><?php esc_html_e( 'All Types', 'wpforo' ); ?></option>
+						<option value="topic_generator"><?php esc_html_e( 'Topic Generator', 'wpforo' ); ?></option>
+						<option value="reply_generator"><?php esc_html_e( 'Reply Generator', 'wpforo' ); ?></option>
+						<option value="tag_maintenance"><?php esc_html_e( 'Tag Maintenance', 'wpforo' ); ?></option>
 					</select>
 					<select id="wpforo-ai-tasks-filter-status" class="wpforo-ai-tasks-filter wpforo-ai-filter-status">
-						<option value=""><?php _e( 'All Status', 'wpforo' ); ?></option>
-						<option value="active"><?php _e( 'Active', 'wpforo' ); ?></option>
-						<option value="paused"><?php _e( 'Paused', 'wpforo' ); ?></option>
-						<option value="error"><?php _e( 'Error', 'wpforo' ); ?></option>
+						<option value=""><?php esc_html_e( 'All Status', 'wpforo' ); ?></option>
+						<option value="active"><?php esc_html_e( 'Active', 'wpforo' ); ?></option>
+						<option value="paused"><?php esc_html_e( 'Paused', 'wpforo' ); ?></option>
+						<option value="error"><?php esc_html_e( 'Error', 'wpforo' ); ?></option>
 					</select>
 					<input type="text" id="wpforo-ai-tasks-search" class="wpforo-ai-tasks-search wpforo-ai-search-tasks" placeholder="<?php esc_attr_e( 'Search tasks...', 'wpforo' ); ?>">
 				</div>
@@ -290,13 +290,13 @@ function wpforo_ai_render_ai_tasks_tab( $is_connected, $status ) {
 					<!-- Bulk Actions -->
 					<div class="wpforo-ai-tasks-bulk-actions">
 						<select id="wpforo-ai-tasks-bulk-action" class="wpforo-ai-bulk-action-select">
-							<option value=""><?php _e( 'Bulk Actions', 'wpforo' ); ?></option>
-							<option value="activate"><?php _e( 'Activate Selected', 'wpforo' ); ?></option>
-							<option value="pause"><?php _e( 'Pause Selected', 'wpforo' ); ?></option>
-							<option value="delete"><?php _e( 'Delete Selected', 'wpforo' ); ?></option>
+							<option value=""><?php esc_html_e( 'Bulk Actions', 'wpforo' ); ?></option>
+							<option value="activate"><?php esc_html_e( 'Activate Selected', 'wpforo' ); ?></option>
+							<option value="pause"><?php esc_html_e( 'Pause Selected', 'wpforo' ); ?></option>
+							<option value="delete"><?php esc_html_e( 'Delete Selected', 'wpforo' ); ?></option>
 						</select>
 						<button type="button" class="button wpforo-ai-bulk-apply" id="wpforo-ai-tasks-bulk-apply">
-							<?php _e( 'Apply', 'wpforo' ); ?>
+							<?php esc_html_e( 'Apply', 'wpforo' ); ?>
 						</button>
 					</div>
 
@@ -307,13 +307,13 @@ function wpforo_ai_render_ai_tasks_tab( $is_connected, $status ) {
 								<th class="check-column">
 									<input type="checkbox" id="wpforo-ai-tasks-select-all" class="wpforo-ai-select-all-tasks">
 								</th>
-								<th class="column-name sortable" data-sort="name"><?php _e( 'Task Name', 'wpforo' ); ?></th>
-								<th class="column-type"><?php _e( 'Type', 'wpforo' ); ?></th>
-								<th class="column-status sortable" data-sort="status"><?php _e( 'Status', 'wpforo' ); ?></th>
-								<th class="column-schedule"><?php _e( 'Schedule', 'wpforo' ); ?></th>
-								<th class="column-run-times sortable" data-sort="last_run"><?php _e( 'Next / Last Run', 'wpforo' ); ?></th>
-								<th class="column-stats"><?php _e( 'Stats', 'wpforo' ); ?></th>
-								<th class="column-actions" style="width: 80px"><?php _e( 'Actions', 'wpforo' ); ?></th>
+								<th class="column-name sortable" data-sort="name"><?php esc_html_e( 'Task Name', 'wpforo' ); ?></th>
+								<th class="column-type"><?php esc_html_e( 'Type', 'wpforo' ); ?></th>
+								<th class="column-status sortable" data-sort="status"><?php esc_html_e( 'Status', 'wpforo' ); ?></th>
+								<th class="column-schedule"><?php esc_html_e( 'Schedule', 'wpforo' ); ?></th>
+								<th class="column-run-times sortable" data-sort="last_run"><?php esc_html_e( 'Next / Last Run', 'wpforo' ); ?></th>
+								<th class="column-stats"><?php esc_html_e( 'Stats', 'wpforo' ); ?></th>
+								<th class="column-actions" style="width: 80px"><?php esc_html_e( 'Actions', 'wpforo' ); ?></th>
 							</tr>
 						</thead>
 						<tbody id="wpforo-ai-tasks-tbody">
@@ -332,8 +332,8 @@ function wpforo_ai_render_ai_tasks_tab( $is_connected, $status ) {
 					<!-- Empty State -->
 					<div class="wpforo-ai-tasks-empty">
 						<span class="dashicons dashicons-schedule"></span>
-						<h3><?php _e( 'No AI Tasks Yet', 'wpforo' ); ?></h3>
-						<p><?php _e( 'Create your first AI task to automate forum content generation.', 'wpforo' ); ?></p>
+						<h3><?php esc_html_e( 'No AI Tasks Yet', 'wpforo' ); ?></h3>
+						<p><?php esc_html_e( 'Create your first AI task to automate forum content generation.', 'wpforo' ); ?></p>
 					</div>
 				<?php endif; ?>
 			</div>
@@ -368,6 +368,7 @@ function wpforo_ai_get_tasks( $board_id = 0 ) {
 	$table = WPF()->tables->ai_tasks;
 
 	// Check if table exists
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Checks that wpForo's AI tasks table exists before it is read.
 	$table_exists = $wpdb->get_var( $wpdb->prepare(
 		"SHOW TABLES LIKE %s",
 		$table
@@ -377,12 +378,11 @@ function wpforo_ai_get_tasks( $board_id = 0 ) {
 		return [];
 	}
 
-	$sql = $wpdb->prepare(
-		"SELECT * FROM `{$table}` WHERE board_id = %d ORDER BY created_at DESC",
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Reads wpForo's own AI tasks table, which has no WordPress API, for the admin task list that shows the current state.
+	$tasks = $wpdb->get_results( $wpdb->prepare(
+		"SELECT * FROM `" . esc_sql( $table ) . "` WHERE board_id = %d ORDER BY created_at DESC",
 		$board_id
-	);
-
-	$tasks = $wpdb->get_results( $sql, ARRAY_A );
+	), ARRAY_A );
 
 	return $tasks ? $tasks : [];
 }
@@ -482,44 +482,44 @@ function wpforo_ai_render_task_row( $task ) {
 	}
 
 	?>
-	<tr data-task-id="<?php echo $task_id; ?>" data-task-type="<?php echo esc_attr( $task_type ); ?>" data-status="<?php echo esc_attr( $status ); ?>">
+	<tr data-task-id="<?php echo esc_attr( $task_id ); ?>" data-task-type="<?php echo esc_attr( $task_type ); ?>" data-status="<?php echo esc_attr( $status ); ?>">
 		<td class="check-column">
-			<input type="checkbox" name="task_ids[]" value="<?php echo $task_id; ?>" class="wpforo-ai-task-checkbox">
+			<input type="checkbox" name="task_ids[]" value="<?php echo esc_attr( $task_id ); ?>" class="wpforo-ai-task-checkbox">
 		</td>
 		<td class="column-name">
-			<strong class="wpforo-ai-task-name"><?php echo $task_name; ?></strong>
+			<strong class="wpforo-ai-task-name"><?php echo esc_html( $task_name ); ?></strong>
 			<div class="row-actions" style="display: none;">
 				<span class="edit">
-					<a href="#" class="wpforo-ai-task-edit" data-task-id="<?php echo $task_id; ?>"><?php _e( 'Edit', 'wpforo' ); ?></a> |
+					<a href="#" class="wpforo-ai-task-edit" data-task-id="<?php echo esc_attr( $task_id ); ?>"><?php esc_html_e( 'Edit', 'wpforo' ); ?></a> |
 				</span>
 				<span class="run">
-					<a href="#" class="wpforo-ai-task-run" data-task-id="<?php echo $task_id; ?>"><?php _e( 'Run Now', 'wpforo' ); ?></a> |
+					<a href="#" class="wpforo-ai-task-run" data-task-id="<?php echo esc_attr( $task_id ); ?>"><?php esc_html_e( 'Run Now', 'wpforo' ); ?></a> |
 				</span>
 				<span class="logs">
-					<a href="#" class="wpforo-ai-task-logs" data-task-id="<?php echo $task_id; ?>"><?php _e( 'View Logs', 'wpforo' ); ?></a> |
+					<a href="#" class="wpforo-ai-task-logs" data-task-id="<?php echo esc_attr( $task_id ); ?>"><?php esc_html_e( 'View Logs', 'wpforo' ); ?></a> |
 				</span>
 				<span class="delete">
-					<a href="#" class="wpforo-ai-task-delete" data-task-id="<?php echo $task_id; ?>"><?php _e( 'Delete', 'wpforo' ); ?></a>
+					<a href="#" class="wpforo-ai-task-delete" data-task-id="<?php echo esc_attr( $task_id ); ?>"><?php esc_html_e( 'Delete', 'wpforo' ); ?></a>
 				</span>
 			</div>
 		</td>
 		<td class="column-type">
 			<span class="wpforo-ai-task-type-badge">
-				<?php echo $type_icon; ?>
-				<?php echo $type_label; ?>
+				<?php echo $type_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static inline SVG icon defined in code. ?>
+				<?php echo esc_html( $type_label ); ?>
 			</span>
 		</td>
 		<td class="column-status">
 			<span class="wpforo-ai-task-status <?php echo esc_attr( $status_class ); ?>">
-				<?php echo $status_label; ?>
+				<?php echo esc_html( $status_label ); ?>
 			</span>
 		</td>
 		<td class="column-schedule">
-			<?php echo $run_on_approval ? '—' : $frequency_label; ?>
+			<?php echo $run_on_approval ? '—' : esc_html( $frequency_label ); ?>
 		</td>
 		<td class="column-run-times <?php echo esc_attr( $last_run_status_class ); ?> <?php echo esc_attr( $next_run_class ); ?>">
 			<div class="wpforo-ai-next-run"><?php echo esc_html( $next_run_display ); ?></div>
-			<div class="wpforo-ai-last-run"><?php echo $last_run_display; ?></div>
+			<div class="wpforo-ai-last-run"><?php echo esc_html( $last_run_display ); ?></div>
 		</td>
 		<td class="column-stats">
 			<span class="wpforo-ai-task-stat" title="<?php esc_attr_e( 'Total Runs', 'wpforo' ); ?>">
@@ -541,41 +541,41 @@ function wpforo_ai_render_task_row( $task ) {
 					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12,8a4,4,0,1,0,4,4A4,4,0,0,0,12,8Zm0,6a2,2,0,1,1,2-2A2,2,0,0,1,12,14Z"/><path d="M21.294,13.9l-.444-.256a9.1,9.1,0,0,0,0-3.29l.444-.256a3,3,0,1,0-3-5.2l-.445.257A8.977,8.977,0,0,0,15,3.513V3A3,3,0,0,0,9,3v.513A8.977,8.977,0,0,0,6.152,5.159L5.705,4.9a3,3,0,0,0-3,5.2l.444.256a9.1,9.1,0,0,0,0,3.29l-.444.256a3,3,0,1,0,3,5.2l.445-.257A8.977,8.977,0,0,0,9,20.487V21a3,3,0,0,0,6,0v-.513a8.977,8.977,0,0,0,2.848-1.646l.447.258a3,3,0,0,0,3-5.2Zm-2.548-3.776a7.048,7.048,0,0,1,0,3.75,1,1,0,0,0,.464,1.133l1.084.626a1,1,0,0,1-1,1.733l-1.086-.628a1,1,0,0,0-1.215.165,6.984,6.984,0,0,1-3.243,1.875,1,1,0,0,0-.751.969V21a1,1,0,0,1-2,0V19.748a1,1,0,0,0-.751-.969A6.984,6.984,0,0,1,7.006,16.9a1,1,0,0,0-1.215-.165l-1.084.627a1,1,0,1,1-1-1.732l1.084-.626a1,1,0,0,0,.464-1.133,7.048,7.048,0,0,1,0-3.75A1,1,0,0,0,4.79,8.992L3.706,8.366a1,1,0,0,1,1-1.733l1.086.628A1,1,0,0,0,7.006,7.1a6.984,6.984,0,0,1,3.243-1.875A1,1,0,0,0,11,4.252V3a1,1,0,0,1,2,0V4.252a1,1,0,0,0,.751.969A6.984,6.984,0,0,1,16.994,7.1a1,1,0,0,0,1.215.165l1.084-.627a1,1,0,1,1,1,1.732l-1.084.626A1,1,0,0,0,18.746,10.125Z"/></svg>
 				</button>
 				<div class="wpforo-ai-task-actions-menu">
-					<a href="#" class="wpforo-ai-task-run" data-task-id="<?php echo $task_id; ?>">
+					<a href="#" class="wpforo-ai-task-run" data-task-id="<?php echo esc_attr( $task_id ); ?>">
 						<span class="dashicons dashicons-controls-play"></span>
-						<?php _e( 'Run Now', 'wpforo' ); ?>
+						<?php esc_html_e( 'Run Now', 'wpforo' ); ?>
 					</a>
 					<?php if ( $status === 'active' ) : ?>
-						<a href="#" class="wpforo-ai-task-pause" data-task-id="<?php echo $task_id; ?>">
+						<a href="#" class="wpforo-ai-task-pause" data-task-id="<?php echo esc_attr( $task_id ); ?>">
 							<span class="dashicons dashicons-controls-pause"></span>
-							<?php _e( 'Pause', 'wpforo' ); ?>
+							<?php esc_html_e( 'Pause', 'wpforo' ); ?>
 						</a>
 					<?php else : ?>
-						<a href="#" class="wpforo-ai-task-activate" data-task-id="<?php echo $task_id; ?>">
+						<a href="#" class="wpforo-ai-task-activate" data-task-id="<?php echo esc_attr( $task_id ); ?>">
 							<span class="dashicons dashicons-controls-play"></span>
-							<?php _e( 'Activate', 'wpforo' ); ?>
+							<?php esc_html_e( 'Activate', 'wpforo' ); ?>
 						</a>
 					<?php endif; ?>
-					<a href="#" class="wpforo-ai-task-edit" data-task-id="<?php echo $task_id; ?>">
+					<a href="#" class="wpforo-ai-task-edit" data-task-id="<?php echo esc_attr( $task_id ); ?>">
 						<span class="dashicons dashicons-edit"></span>
-						<?php _e( 'Edit', 'wpforo' ); ?>
+						<?php esc_html_e( 'Edit', 'wpforo' ); ?>
 					</a>
-					<a href="#" class="wpforo-ai-task-duplicate" data-task-id="<?php echo $task_id; ?>">
+					<a href="#" class="wpforo-ai-task-duplicate" data-task-id="<?php echo esc_attr( $task_id ); ?>">
 						<span class="dashicons dashicons-admin-page"></span>
-						<?php _e( 'Duplicate', 'wpforo' ); ?>
+						<?php esc_html_e( 'Duplicate', 'wpforo' ); ?>
 					</a>
-					<a href="#" class="wpforo-ai-task-stats" data-task-id="<?php echo $task_id; ?>">
+					<a href="#" class="wpforo-ai-task-stats" data-task-id="<?php echo esc_attr( $task_id ); ?>">
 						<span class="dashicons dashicons-chart-bar"></span>
-						<?php _e( 'View Stats', 'wpforo' ); ?>
+						<?php esc_html_e( 'View Stats', 'wpforo' ); ?>
 					</a>
-					<a href="#" class="wpforo-ai-task-logs" data-task-id="<?php echo $task_id; ?>">
+					<a href="#" class="wpforo-ai-task-logs" data-task-id="<?php echo esc_attr( $task_id ); ?>">
 						<span class="dashicons dashicons-list-view"></span>
-						<?php _e( 'View Logs', 'wpforo' ); ?>
+						<?php esc_html_e( 'View Logs', 'wpforo' ); ?>
 					</a>
 					<hr>
-					<a href="#" class="wpforo-ai-task-delete" data-task-id="<?php echo $task_id; ?>">
+					<a href="#" class="wpforo-ai-task-delete" data-task-id="<?php echo esc_attr( $task_id ); ?>">
 						<span class="dashicons dashicons-trash"></span>
-						<?php _e( 'Delete', 'wpforo' ); ?>
+						<?php esc_html_e( 'Delete', 'wpforo' ); ?>
 					</a>
 				</div>
 			</div>
@@ -650,14 +650,14 @@ function wpforo_ai_render_topic_generator_config( $forums ) {
 	<div class="wpforo-ai-form-section">
 		<h3 class="wpforo-ai-form-section-title">
 			<span class="dashicons dashicons-edit-page"></span>
-			<?php _e( 'Content Settings', 'wpforo' ); ?>
+			<?php esc_html_e( 'Content Settings', 'wpforo' ); ?>
 		</h3>
 
 		<div class="wpforo-ai-two-column-layout">
 			<!-- Left Column: Target Forums -->
 			<div class="wpforo-ai-column wpforo-ai-column-left">
 				<div class="wpforo-ai-form-field">
-					<label><?php _e( 'Target Forums', 'wpforo' ); ?> <span class="required">*</span></label>
+					<label><?php esc_html_e( 'Target Forums', 'wpforo' ); ?> <span class="required">*</span></label>
 					<div class="wpforo-ai-forum-checklist">
 						<?php foreach ( $forums as $forum ) :
 							$forum_id = (int) $forum['forumid'];
@@ -673,130 +673,130 @@ function wpforo_ai_render_topic_generator_config( $forums ) {
 								<?php if ( $is_cat ) : ?>
 								<input type="checkbox"
 									class="forum-checkbox forum-parent-toggle"
-									data-forum-id="<?php echo $forum_id; ?>"
-									data-parent-id="<?php echo $parent_id; ?>"
+									data-forum-id="<?php echo esc_attr( $forum_id ); ?>"
+									data-parent-id="<?php echo esc_attr( $parent_id ); ?>"
 									data-is-category="1">
 								<?php else : ?>
 								<input type="checkbox"
 									name="config[target_forum_ids][]"
-									value="<?php echo $forum_id; ?>"
+									value="<?php echo esc_attr( $forum_id ); ?>"
 									class="forum-checkbox"
-									data-forum-id="<?php echo $forum_id; ?>"
-									data-parent-id="<?php echo $parent_id; ?>"
+									data-forum-id="<?php echo esc_attr( $forum_id ); ?>"
+									data-parent-id="<?php echo esc_attr( $parent_id ); ?>"
 									data-is-category="0">
 								<?php endif; ?>
-								<?php echo $forum_title; ?>
+								<?php echo esc_html( $forum_title ); ?>
 							</label>
 						<?php endforeach; ?>
 					</div>
 					<div class="wpforo-ai-forum-actions">
 						<button type="button" class="button button-small wpforo-ai-select-all-forums">
-							<?php _e( 'Select All', 'wpforo' ); ?>
+							<?php esc_html_e( 'Select All', 'wpforo' ); ?>
 						</button>
 						<button type="button" class="button button-small wpforo-ai-deselect-all-forums">
-							<?php _e( 'Deselect All', 'wpforo' ); ?>
+							<?php esc_html_e( 'Deselect All', 'wpforo' ); ?>
 						</button>
 					</div>
-					<p class="description"><?php _e( 'Select forums where new topics will be created', 'wpforo' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Select forums where new topics will be created', 'wpforo' ); ?></p>
 				</div>
 			</div>
 
 			<!-- Right Column: Topic Settings -->
 			<div class="wpforo-ai-column wpforo-ai-column-right">
 				<div class="wpforo-ai-form-field">
-					<label for="wpforo-ai-config-topic_theme"><?php _e( 'Topic Theme/Focus', 'wpforo' ); ?></label>
+					<label for="wpforo-ai-config-topic_theme"><?php esc_html_e( 'Topic Theme/Focus', 'wpforo' ); ?></label>
 					<div class="wpforo-ai-textarea-with-counter">
 						<textarea id="wpforo-ai-config-topic_theme" name="config[topic_theme]" rows="3" maxlength="120" placeholder="<?php esc_attr_e( 'e.g., Web development tutorials, JavaScript tips...', 'wpforo' ); ?>" data-char-limit="120"></textarea>
 						<span class="wpforo-ai-char-counter"><span class="current">0</span>/120</span>
 					</div>
-					<p class="description"><?php _e( 'Brief theme to guide topic creation (max 120 characters)', 'wpforo' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Brief theme to guide topic creation (max 120 characters)', 'wpforo' ); ?></p>
 				</div>
 
 				<div class="wpforo-ai-form-field">
-					<label for="wpforo-ai-config-topic_style"><?php _e( 'Topic Style', 'wpforo' ); ?></label>
+					<label for="wpforo-ai-config-topic_style"><?php esc_html_e( 'Topic Style', 'wpforo' ); ?></label>
 					<select id="wpforo-ai-config-topic_style" name="config[topic_style]" required>
-						<option value="neutral" selected="selected"><?php _e( 'Neutral - Let custom instructions decide', 'wpforo' ); ?></option>
-						<option value="tutorial"><?php _e( 'Tutorial - Step-by-step guide', 'wpforo' ); ?></option>
-						<option value="question"><?php _e( 'Question - Asking for help/opinions', 'wpforo' ); ?></option>
-						<option value="discussion"><?php _e( 'Discussion - Open conversation starter', 'wpforo' ); ?></option>
-						<option value="news"><?php _e( 'News - Updates and announcements', 'wpforo' ); ?></option>
-						<option value="tips"><?php _e( 'Tips & Tricks - Quick helpful hints', 'wpforo' ); ?></option>
-						<option value="how_to"><?php _e( 'How-To Guide - Practical instructions', 'wpforo' ); ?></option>
-						<option value="review"><?php _e( 'Review - Product/service evaluation', 'wpforo' ); ?></option>
-						<option value="comparison"><?php _e( 'Comparison - Comparing options', 'wpforo' ); ?></option>
-						<option value="case_study"><?php _e( 'Case Study - Real-world example', 'wpforo' ); ?></option>
-						<option value="opinion"><?php _e( 'Opinion Piece - Personal perspective', 'wpforo' ); ?></option>
-						<option value="problem_solution"><?php _e( 'Problem/Solution - Issues and fixes', 'wpforo' ); ?></option>
-						<option value="listicle"><?php _e( 'List/Roundup - Curated collection', 'wpforo' ); ?></option>
-						<option value="interview"><?php _e( 'Interview Style - Q&A format', 'wpforo' ); ?></option>
-						<option value="beginners_guide"><?php _e( 'Beginner\'s Guide - Introductory content', 'wpforo' ); ?></option>
-						<option value="deep_dive"><?php _e( 'Deep Dive - In-depth analysis', 'wpforo' ); ?></option>
-						<option value="best_practices"><?php _e( 'Best Practices - Recommended approaches', 'wpforo' ); ?></option>
-						<option value="troubleshooting"><?php _e( 'Troubleshooting - Fixing common issues', 'wpforo' ); ?></option>
-						<option value="resources"><?php _e( 'Resource Collection - Useful links/tools', 'wpforo' ); ?></option>
-						<option value="myth_busting"><?php _e( 'Myth Busting - Correcting misconceptions', 'wpforo' ); ?></option>
-						<option value="success_story"><?php _e( 'Success Story - Sharing achievements', 'wpforo' ); ?></option>
-						<option value="challenge"><?php _e( 'Challenge/Exercise - Interactive content', 'wpforo' ); ?></option>
-						<option value="faq"><?php _e( 'FAQ - Frequently asked questions', 'wpforo' ); ?></option>
+						<option value="neutral" selected="selected"><?php esc_html_e( 'Neutral - Let custom instructions decide', 'wpforo' ); ?></option>
+						<option value="tutorial"><?php esc_html_e( 'Tutorial - Step-by-step guide', 'wpforo' ); ?></option>
+						<option value="question"><?php esc_html_e( 'Question - Asking for help/opinions', 'wpforo' ); ?></option>
+						<option value="discussion"><?php esc_html_e( 'Discussion - Open conversation starter', 'wpforo' ); ?></option>
+						<option value="news"><?php esc_html_e( 'News - Updates and announcements', 'wpforo' ); ?></option>
+						<option value="tips"><?php esc_html_e( 'Tips & Tricks - Quick helpful hints', 'wpforo' ); ?></option>
+						<option value="how_to"><?php esc_html_e( 'How-To Guide - Practical instructions', 'wpforo' ); ?></option>
+						<option value="review"><?php esc_html_e( 'Review - Product/service evaluation', 'wpforo' ); ?></option>
+						<option value="comparison"><?php esc_html_e( 'Comparison - Comparing options', 'wpforo' ); ?></option>
+						<option value="case_study"><?php esc_html_e( 'Case Study - Real-world example', 'wpforo' ); ?></option>
+						<option value="opinion"><?php esc_html_e( 'Opinion Piece - Personal perspective', 'wpforo' ); ?></option>
+						<option value="problem_solution"><?php esc_html_e( 'Problem/Solution - Issues and fixes', 'wpforo' ); ?></option>
+						<option value="listicle"><?php esc_html_e( 'List/Roundup - Curated collection', 'wpforo' ); ?></option>
+						<option value="interview"><?php esc_html_e( 'Interview Style - Q&A format', 'wpforo' ); ?></option>
+						<option value="beginners_guide"><?php esc_html_e( 'Beginner\'s Guide - Introductory content', 'wpforo' ); ?></option>
+						<option value="deep_dive"><?php esc_html_e( 'Deep Dive - In-depth analysis', 'wpforo' ); ?></option>
+						<option value="best_practices"><?php esc_html_e( 'Best Practices - Recommended approaches', 'wpforo' ); ?></option>
+						<option value="troubleshooting"><?php esc_html_e( 'Troubleshooting - Fixing common issues', 'wpforo' ); ?></option>
+						<option value="resources"><?php esc_html_e( 'Resource Collection - Useful links/tools', 'wpforo' ); ?></option>
+						<option value="myth_busting"><?php esc_html_e( 'Myth Busting - Correcting misconceptions', 'wpforo' ); ?></option>
+						<option value="success_story"><?php esc_html_e( 'Success Story - Sharing achievements', 'wpforo' ); ?></option>
+						<option value="challenge"><?php esc_html_e( 'Challenge/Exercise - Interactive content', 'wpforo' ); ?></option>
+						<option value="faq"><?php esc_html_e( 'FAQ - Frequently asked questions', 'wpforo' ); ?></option>
 					</select>
 				</div>
 
 				<div class="wpforo-ai-form-field">
-					<label for="wpforo-ai-config-topic_tone"><?php _e( 'Topic Tone', 'wpforo' ); ?></label>
+					<label for="wpforo-ai-config-topic_tone"><?php esc_html_e( 'Topic Tone', 'wpforo' ); ?></label>
 					<select id="wpforo-ai-config-topic_tone" name="config[topic_tone]" required>
-						<option value="neutral" selected="selected"><?php _e( 'Neutral - Let custom instructions decide', 'wpforo' ); ?></option>
-						<option value="professional"><?php _e( 'Professional - Business-like and formal', 'wpforo' ); ?></option>
-						<option value="friendly"><?php _e( 'Friendly - Warm and approachable', 'wpforo' ); ?></option>
-						<option value="casual"><?php _e( 'Casual - Relaxed and informal', 'wpforo' ); ?></option>
-						<option value="technical"><?php _e( 'Technical - Detailed and precise', 'wpforo' ); ?></option>
-						<option value="enthusiastic"><?php _e( 'Enthusiastic - Excited and energetic', 'wpforo' ); ?></option>
-						<option value="helpful"><?php _e( 'Helpful - Supportive and guiding', 'wpforo' ); ?></option>
-						<option value="authoritative"><?php _e( 'Authoritative - Expert and confident', 'wpforo' ); ?></option>
-						<option value="conversational"><?php _e( 'Conversational - Like chatting with a friend', 'wpforo' ); ?></option>
-						<option value="educational"><?php _e( 'Educational - Teaching and informative', 'wpforo' ); ?></option>
-						<option value="inspirational"><?php _e( 'Inspirational - Motivating and uplifting', 'wpforo' ); ?></option>
-						<option value="humorous"><?php _e( 'Humorous - Light-hearted and witty', 'wpforo' ); ?></option>
-						<option value="serious"><?php _e( 'Serious - Focused and earnest', 'wpforo' ); ?></option>
-						<option value="encouraging"><?php _e( 'Encouraging - Positive and supportive', 'wpforo' ); ?></option>
-						<option value="warm"><?php _e( 'Warm - Caring and compassionate', 'wpforo' ); ?></option>
-						<option value="direct"><?php _e( 'Direct - Straightforward and to the point', 'wpforo' ); ?></option>
-						<option value="thoughtful"><?php _e( 'Thoughtful - Considerate and reflective', 'wpforo' ); ?></option>
-						<option value="empathetic"><?php _e( 'Empathetic - Understanding and relatable', 'wpforo' ); ?></option>
-						<option value="confident"><?php _e( 'Confident - Self-assured and decisive', 'wpforo' ); ?></option>
-						<option value="curious"><?php _e( 'Curious - Inquisitive and engaging', 'wpforo' ); ?></option>
-						<option value="playful"><?php _e( 'Playful - Fun and lighthearted', 'wpforo' ); ?></option>
-						<option value="sincere"><?php _e( 'Sincere - Genuine and honest', 'wpforo' ); ?></option>
+						<option value="neutral" selected="selected"><?php esc_html_e( 'Neutral - Let custom instructions decide', 'wpforo' ); ?></option>
+						<option value="professional"><?php esc_html_e( 'Professional - Business-like and formal', 'wpforo' ); ?></option>
+						<option value="friendly"><?php esc_html_e( 'Friendly - Warm and approachable', 'wpforo' ); ?></option>
+						<option value="casual"><?php esc_html_e( 'Casual - Relaxed and informal', 'wpforo' ); ?></option>
+						<option value="technical"><?php esc_html_e( 'Technical - Detailed and precise', 'wpforo' ); ?></option>
+						<option value="enthusiastic"><?php esc_html_e( 'Enthusiastic - Excited and energetic', 'wpforo' ); ?></option>
+						<option value="helpful"><?php esc_html_e( 'Helpful - Supportive and guiding', 'wpforo' ); ?></option>
+						<option value="authoritative"><?php esc_html_e( 'Authoritative - Expert and confident', 'wpforo' ); ?></option>
+						<option value="conversational"><?php esc_html_e( 'Conversational - Like chatting with a friend', 'wpforo' ); ?></option>
+						<option value="educational"><?php esc_html_e( 'Educational - Teaching and informative', 'wpforo' ); ?></option>
+						<option value="inspirational"><?php esc_html_e( 'Inspirational - Motivating and uplifting', 'wpforo' ); ?></option>
+						<option value="humorous"><?php esc_html_e( 'Humorous - Light-hearted and witty', 'wpforo' ); ?></option>
+						<option value="serious"><?php esc_html_e( 'Serious - Focused and earnest', 'wpforo' ); ?></option>
+						<option value="encouraging"><?php esc_html_e( 'Encouraging - Positive and supportive', 'wpforo' ); ?></option>
+						<option value="warm"><?php esc_html_e( 'Warm - Caring and compassionate', 'wpforo' ); ?></option>
+						<option value="direct"><?php esc_html_e( 'Direct - Straightforward and to the point', 'wpforo' ); ?></option>
+						<option value="thoughtful"><?php esc_html_e( 'Thoughtful - Considerate and reflective', 'wpforo' ); ?></option>
+						<option value="empathetic"><?php esc_html_e( 'Empathetic - Understanding and relatable', 'wpforo' ); ?></option>
+						<option value="confident"><?php esc_html_e( 'Confident - Self-assured and decisive', 'wpforo' ); ?></option>
+						<option value="curious"><?php esc_html_e( 'Curious - Inquisitive and engaging', 'wpforo' ); ?></option>
+						<option value="playful"><?php esc_html_e( 'Playful - Fun and lighthearted', 'wpforo' ); ?></option>
+						<option value="sincere"><?php esc_html_e( 'Sincere - Genuine and honest', 'wpforo' ); ?></option>
 					</select>
 				</div>
 
 				<div class="wpforo-ai-form-field">
-					<label for="wpforo-ai-config-content_length"><?php _e( 'Content Length', 'wpforo' ); ?></label>
+					<label for="wpforo-ai-config-content_length"><?php esc_html_e( 'Content Length', 'wpforo' ); ?></label>
 					<select id="wpforo-ai-config-content_length" name="config[content_length]" required>
-						<option value="brief"><?php _e( 'Brief (100-200 words)', 'wpforo' ); ?></option>
-						<option value="medium" selected="selected"><?php _e( 'Medium (200-400 words)', 'wpforo' ); ?></option>
-						<option value="detailed"><?php _e( 'Detailed (400-800 words)', 'wpforo' ); ?></option>
-						<option value="comprehensive"><?php _e( 'Comprehensive (800-1200 words)', 'wpforo' ); ?></option>
+						<option value="brief"><?php esc_html_e( 'Brief (100-200 words)', 'wpforo' ); ?></option>
+						<option value="medium" selected="selected"><?php esc_html_e( 'Medium (200-400 words)', 'wpforo' ); ?></option>
+						<option value="detailed"><?php esc_html_e( 'Detailed (400-800 words)', 'wpforo' ); ?></option>
+						<option value="comprehensive"><?php esc_html_e( 'Comprehensive (800-1200 words)', 'wpforo' ); ?></option>
 					</select>
 				</div>
 
 				<div class="wpforo-ai-form-field">
-					<label><?php _e( 'Include in Topics', 'wpforo' ); ?></label>
+					<label><?php esc_html_e( 'Include in Topics', 'wpforo' ); ?></label>
 					<div class="wpforo-ai-checkbox-group wpforo-ai-checkbox-group-inline">
 						<label class="wpforo-ai-checkbox-item">
 							<input type="checkbox" name="config[include_code]" value="1">
-							<span><?php _e( 'Code examples', 'wpforo' ); ?></span>
+							<span><?php esc_html_e( 'Code examples', 'wpforo' ); ?></span>
 						</label>
 						<label class="wpforo-ai-checkbox-item">
 							<input type="checkbox" name="config[include_links]" value="1">
-							<span><?php _e( 'External links', 'wpforo' ); ?></span>
+							<span><?php esc_html_e( 'External links', 'wpforo' ); ?></span>
 						</label>
 						<label class="wpforo-ai-checkbox-item">
 							<input type="checkbox" name="config[include_steps]" value="1">
-							<span><?php _e( 'Step-by-step instructions', 'wpforo' ); ?></span>
+							<span><?php esc_html_e( 'Step-by-step instructions', 'wpforo' ); ?></span>
 						</label>
 						<label class="wpforo-ai-checkbox-item">
 							<input type="checkbox" name="config[include_youtube]" value="1">
-							<span><?php _e( 'YouTube video URLs', 'wpforo' ); ?></span>
+							<span><?php esc_html_e( 'YouTube video URLs', 'wpforo' ); ?></span>
 						</label>
 					</div>
 				</div>
@@ -811,30 +811,30 @@ function wpforo_ai_render_topic_generator_config( $forums ) {
 			<div class="wpforo-ai-column wpforo-ai-column-left">
 				<h3 class="wpforo-ai-form-section-title">
 					<span class="dashicons dashicons-admin-users"></span>
-					<?php _e( 'Author Settings', 'wpforo' ); ?>
+					<?php esc_html_e( 'Author Settings', 'wpforo' ); ?>
 				</h3>
 
 				<div class="wpforo-ai-form-row">
 					<div class="wpforo-ai-form-field">
-						<label for="wpforo-ai-config-author_userid"><?php _e( 'Topic Author', 'wpforo' ); ?></label>
+						<label for="wpforo-ai-config-author_userid"><?php esc_html_e( 'Topic Author', 'wpforo' ); ?></label>
 						<div class="wpforo-ai-user-search-wrapper">
 							<input type="hidden" id="wpforo-ai-config-author_userid" name="config[author_userid]" class="wpforo-ai-user-id-input">
 							<input type="text" id="wpforo-ai-config-author_search" class="wpforo-ai-user-search" placeholder="<?php esc_attr_e( 'Type to search users...', 'wpforo' ); ?>" autocomplete="off">
 							<div class="wpforo-ai-user-search-results"></div>
 						</div>
-						<p class="description"><?php _e( 'Search by username, display name, or email. Only activated users are shown.', 'wpforo' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Search by username, display name, or email. Only activated users are shown.', 'wpforo' ); ?></p>
 					</div>
 				</div>
 
 				<div class="wpforo-ai-author-or-separator">
-					<span><?php _e( '-- OR --', 'wpforo' ); ?></span>
+					<span><?php esc_html_e( '-- OR --', 'wpforo' ); ?></span>
 				</div>
 
 				<div class="wpforo-ai-form-row">
 					<div class="wpforo-ai-form-field">
-						<label for="wpforo-ai-config-author_groupid"><?php _e( 'Author Usergroup', 'wpforo' ); ?></label>
+						<label for="wpforo-ai-config-author_groupid"><?php esc_html_e( 'Author Usergroup', 'wpforo' ); ?></label>
 						<select id="wpforo-ai-config-author_groupid" name="config[author_groupid]" class="wpforo-ai-author-groupid-select">
-							<option value=""><?php _e( '-- Select Usergroup --', 'wpforo' ); ?></option>
+							<option value=""><?php esc_html_e( '-- Select Usergroup --', 'wpforo' ); ?></option>
 							<?php
 							$usergroups = WPF()->usergroup->get_usergroups();
 							if ( ! empty( $usergroups ) ) :
@@ -847,7 +847,7 @@ function wpforo_ai_render_topic_generator_config( $forums ) {
 							endif;
 							?>
 						</select>
-						<p class="description"><?php _e( 'Randomly selects a user from this group for each generated topic.', 'wpforo' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Randomly selects a user from this group for each generated topic.', 'wpforo' ); ?></p>
 					</div>
 				</div>
 
@@ -855,9 +855,9 @@ function wpforo_ai_render_topic_generator_config( $forums ) {
 					<div class="wpforo-ai-form-field">
 						<label class="wpforo-ai-checkbox-item">
 							<input type="checkbox" name="config[show_ai_badge]" value="1">
-							<span><?php _e( 'Add AI disclosure notice to generated content', 'wpforo' ); ?></span>
+							<span><?php esc_html_e( 'Add AI disclosure notice to generated content', 'wpforo' ); ?></span>
 						</label>
-						<p class="description"><?php _e( 'Adds a small disclaimer line at the end of AI-generated topics indicating the content was created by AI.', 'wpforo' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Adds a small disclaimer line at the end of AI-generated topics indicating the content was created by AI.', 'wpforo' ); ?></p>
 					</div>
 				</div>
 			</div>
@@ -866,24 +866,24 @@ function wpforo_ai_render_topic_generator_config( $forums ) {
 			<div class="wpforo-ai-column wpforo-ai-column-right">
 				<h3 class="wpforo-ai-form-section-title">
 					<span class="dashicons dashicons-calendar-alt"></span>
-					<?php _e( 'Scheduling', 'wpforo' ); ?>
+					<?php esc_html_e( 'Scheduling', 'wpforo' ); ?>
 				</h3>
 
 				<div class="wpforo-ai-form-row">
 					<div class="wpforo-ai-form-field wpforo-ai-form-field-half">
-						<label for="wpforo-ai-config-frequency"><?php _e( 'Frequency', 'wpforo' ); ?> <span class="required">*</span></label>
+						<label for="wpforo-ai-config-frequency"><?php esc_html_e( 'Frequency', 'wpforo' ); ?> <span class="required">*</span></label>
 						<select id="wpforo-ai-config-frequency" name="config[frequency]" required>
-							<option value="hourly"><?php _e( 'Every Hour', 'wpforo' ); ?></option>
-							<option value="3hours"><?php _e( 'Every 3 Hours', 'wpforo' ); ?></option>
-							<option value="6hours"><?php _e( 'Every 6 Hours', 'wpforo' ); ?></option>
-							<option value="daily" selected="selected"><?php _e( 'Daily', 'wpforo' ); ?></option>
-							<option value="3days"><?php _e( 'Every 3 Days', 'wpforo' ); ?></option>
-							<option value="weekly"><?php _e( 'Weekly', 'wpforo' ); ?></option>
+							<option value="hourly"><?php esc_html_e( 'Every Hour', 'wpforo' ); ?></option>
+							<option value="3hours"><?php esc_html_e( 'Every 3 Hours', 'wpforo' ); ?></option>
+							<option value="6hours"><?php esc_html_e( 'Every 6 Hours', 'wpforo' ); ?></option>
+							<option value="daily" selected="selected"><?php esc_html_e( 'Daily', 'wpforo' ); ?></option>
+							<option value="3days"><?php esc_html_e( 'Every 3 Days', 'wpforo' ); ?></option>
+							<option value="weekly"><?php esc_html_e( 'Weekly', 'wpforo' ); ?></option>
 						</select>
 					</div>
 
 					<div class="wpforo-ai-form-field wpforo-ai-form-field-half">
-						<label for="wpforo-ai-config-topics_per_run"><?php _e( 'Topics Per Run', 'wpforo' ); ?></label>
+						<label for="wpforo-ai-config-topics_per_run"><?php esc_html_e( 'Topics Per Run', 'wpforo' ); ?></label>
 						<select id="wpforo-ai-config-topics_per_run" name="config[topics_per_run]">
 							<option value="1" selected="selected">1</option>
 							<option value="2">2</option>
@@ -896,7 +896,7 @@ function wpforo_ai_render_topic_generator_config( $forums ) {
 
 				<div class="wpforo-ai-form-row">
 					<div class="wpforo-ai-form-field">
-						<label><?php _e( 'Active Days', 'wpforo' ); ?></label>
+						<label><?php esc_html_e( 'Active Days', 'wpforo' ); ?></label>
 						<div class="wpforo-ai-checkbox-group wpforo-ai-checkbox-group-inline">
 							<?php
 							$days = [
@@ -911,12 +911,12 @@ function wpforo_ai_render_topic_generator_config( $forums ) {
 							foreach ( $days as $day_key => $day_label ) :
 								?>
 								<label class="wpforo-ai-checkbox-item">
-									<input type="checkbox" name="config[active_days][]" value="<?php echo $day_key; ?>" checked>
-									<span><?php echo $day_label; ?></span>
+									<input type="checkbox" name="config[active_days][]" value="<?php echo esc_attr( $day_key ); ?>" checked>
+									<span><?php echo esc_html( $day_label ); ?></span>
 								</label>
 							<?php endforeach; ?>
 						</div>
-						<p class="description"><?php _e( 'Task will only run on selected days', 'wpforo' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Task will only run on selected days', 'wpforo' ); ?></p>
 					</div>
 				</div>
 			</div>
@@ -930,26 +930,26 @@ function wpforo_ai_render_topic_generator_config( $forums ) {
 			<div class="wpforo-ai-column wpforo-ai-column-left">
 				<h3 class="wpforo-ai-form-section-title">
 					<span class="dashicons dashicons-admin-generic"></span>
-					<?php _e( 'AI Quality & Credits', 'wpforo' ); ?>
+					<?php esc_html_e( 'AI Quality & Credits', 'wpforo' ); ?>
 				</h3>
 
 				<div class="wpforo-ai-form-row">
 					<div class="wpforo-ai-form-field">
-						<label for="wpforo-ai-config-quality_tier"><?php _e( 'AI Quality Level', 'wpforo' ); ?> <span class="required">*</span></label>
+						<label for="wpforo-ai-config-quality_tier"><?php esc_html_e( 'AI Quality Level', 'wpforo' ); ?> <span class="required">*</span></label>
 						<select id="wpforo-ai-config-quality_tier" name="config[quality_tier]" required>
-							<option value="fast"><?php _e( 'Fast - 1 credit per topic', 'wpforo' ); ?></option>
-							<option value="balanced"><?php _e( 'Balanced - 2 credits per topic', 'wpforo' ); ?></option>
-							<option value="advanced"><?php _e( 'Advanced - 3 credits per topic', 'wpforo' ); ?></option>
-							<option value="premium" selected="selected"><?php _e( 'Premium - 4 credits per topic', 'wpforo' ); ?></option>
+							<option value="fast"><?php esc_html_e( 'Fast - 1 credit per topic', 'wpforo' ); ?></option>
+							<option value="balanced"><?php esc_html_e( 'Balanced - 2 credits per topic', 'wpforo' ); ?></option>
+							<option value="advanced"><?php esc_html_e( 'Advanced - 3 credits per topic', 'wpforo' ); ?></option>
+							<option value="premium" selected="selected"><?php esc_html_e( 'Premium - 4 credits per topic', 'wpforo' ); ?></option>
 						</select>
 					</div>
 				</div>
 
 				<div class="wpforo-ai-form-row">
 					<div class="wpforo-ai-form-field">
-						<label for="wpforo-ai-config-credit_stop_threshold"><?php _e( 'Credit Stop Threshold', 'wpforo' ); ?></label>
+						<label for="wpforo-ai-config-credit_stop_threshold"><?php esc_html_e( 'Credit Stop Threshold', 'wpforo' ); ?></label>
 						<input type="number" id="wpforo-ai-config-credit_stop_threshold" name="config[credit_stop_threshold]" min="0" value="500" placeholder="0">
-						<p class="description"><?php _e( 'Stop when credits fall below this', 'wpforo' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Stop when credits fall below this', 'wpforo' ); ?></p>
 					</div>
 				</div>
 
@@ -957,7 +957,7 @@ function wpforo_ai_render_topic_generator_config( $forums ) {
 					<div class="wpforo-ai-form-field">
 						<label class="wpforo-ai-checkbox-item">
 							<input type="checkbox" name="config[auto_pause_on_limit]" value="1" checked>
-							<span><?php _e( 'Auto-pause when limit reached', 'wpforo' ); ?></span>
+							<span><?php esc_html_e( 'Auto-pause when limit reached', 'wpforo' ); ?></span>
 						</label>
 					</div>
 				</div>
@@ -965,7 +965,7 @@ function wpforo_ai_render_topic_generator_config( $forums ) {
 				<div class="wpforo-ai-estimated-credits-notice">
 					<span class="dashicons dashicons-info-outline"></span>
 					<span class="wpforo-ai-estimated-credits-text">
-						<?php _e( 'Estimated monthly usage:', 'wpforo' ); ?>
+						<?php esc_html_e( 'Estimated monthly usage:', 'wpforo' ); ?>
 						<strong class="wpforo-ai-estimated-credits-value">~60 credits</strong>
 					</span>
 				</div>
@@ -973,9 +973,9 @@ function wpforo_ai_render_topic_generator_config( $forums ) {
 				<div class="wpforo-ai-credit-saving-notice">
 					<span class="dashicons dashicons-saved"></span>
 					<span class="wpforo-ai-credit-saving-text">
-						<strong><?php _e( 'Credit Saving Tip:', 'wpforo' ); ?></strong>
-						<?php _e( 'Manual Run is available. Create this task as paused, then manually run it whenever you want.', 'wpforo' ); ?>
-						<span class="wpforo-ai-manual-run-cost"><?php _e( 'One manual run costs:', 'wpforo' ); ?> <strong class="wpforo-ai-manual-run-cost-value">4 credits</strong></span>
+						<strong><?php esc_html_e( 'Credit Saving Tip:', 'wpforo' ); ?></strong>
+						<?php esc_html_e( 'Manual Run is available. Create this task as paused, then manually run it whenever you want.', 'wpforo' ); ?>
+						<span class="wpforo-ai-manual-run-cost"><?php esc_html_e( 'One manual run costs:', 'wpforo' ); ?> <strong class="wpforo-ai-manual-run-cost-value">4 credits</strong></span>
 					</span>
 				</div>
 			</div>
@@ -984,21 +984,21 @@ function wpforo_ai_render_topic_generator_config( $forums ) {
 			<div class="wpforo-ai-column wpforo-ai-column-right">
 				<h3 class="wpforo-ai-form-section-title">
 					<span class="dashicons dashicons-shield"></span>
-					<?php _e( 'Content Safety', 'wpforo' ); ?>
+					<?php esc_html_e( 'Content Safety', 'wpforo' ); ?>
 				</h3>
 
 				<div class="wpforo-ai-form-row">
 					<div class="wpforo-ai-form-field">
 						<label class="wpforo-ai-checkbox-item">
 							<input type="checkbox" name="config[duplicate_prevention]" value="1" checked>
-							<span><?php _e( 'Enable duplicate prevention', 'wpforo' ); ?></span>
+							<span><?php esc_html_e( 'Enable duplicate prevention', 'wpforo' ); ?></span>
 						</label>
 					</div>
 				</div>
 
 				<div class="wpforo-ai-form-row wpforo-ai-duplicate-settings">
 					<div class="wpforo-ai-form-field">
-						<label for="wpforo-ai-config-similarity_threshold"><?php _e( 'Similarity Threshold', 'wpforo' ); ?></label>
+						<label for="wpforo-ai-config-similarity_threshold"><?php esc_html_e( 'Similarity Threshold', 'wpforo' ); ?></label>
 						<input type="range" id="wpforo-ai-config-similarity_threshold" name="config[similarity_threshold]" min="0" max="100" value="75" class="wpforo-ai-range-slider">
 						<span class="wpforo-ai-range-value">75%</span>
 					</div>
@@ -1006,24 +1006,24 @@ function wpforo_ai_render_topic_generator_config( $forums ) {
 
 				<div class="wpforo-ai-form-row wpforo-ai-duplicate-settings">
 					<div class="wpforo-ai-form-field">
-						<label for="wpforo-ai-config-duplicate_check_days"><?php _e( 'Check Period', 'wpforo' ); ?></label>
+						<label for="wpforo-ai-config-duplicate_check_days"><?php esc_html_e( 'Check Period', 'wpforo' ); ?></label>
 						<input type="number" id="wpforo-ai-config-duplicate_check_days" name="config[duplicate_check_days]" min="0" max="365" value="90" style="width: 80px; display: inline-block;">
-						<span class="wpforo-ai-input-suffix"><?php _e( 'days', 'wpforo' ); ?></span>
-						<p class="description"><?php _e( '0 = check all topics, or limit to last N days', 'wpforo' ); ?></p>
+						<span class="wpforo-ai-input-suffix"><?php esc_html_e( 'days', 'wpforo' ); ?></span>
+						<p class="description"><?php esc_html_e( '0 = check all topics, or limit to last N days', 'wpforo' ); ?></p>
 					</div>
 				</div>
 
 				<div class="wpforo-ai-form-row">
 					<div class="wpforo-ai-form-field">
-						<label><?php _e( 'Topic Status', 'wpforo' ); ?></label>
+						<label><?php esc_html_e( 'Topic Status', 'wpforo' ); ?></label>
 						<div class="wpforo-ai-radio-group">
 							<label class="wpforo-ai-radio-item">
 								<input type="radio" name="config[topic_status]" value="0" checked>
-								<span class="wpforo-ai-radio-label"><?php _e( 'Published', 'wpforo' ); ?></span>
+								<span class="wpforo-ai-radio-label"><?php esc_html_e( 'Published', 'wpforo' ); ?></span>
 							</label>
 							<label class="wpforo-ai-radio-item">
 								<input type="radio" name="config[topic_status]" value="1">
-								<span class="wpforo-ai-radio-label"><?php _e( 'Unapproved', 'wpforo' ); ?></span>
+								<span class="wpforo-ai-radio-label"><?php esc_html_e( 'Unapproved', 'wpforo' ); ?></span>
 							</label>
 						</div>
 					</div>
@@ -1037,43 +1037,43 @@ function wpforo_ai_render_topic_generator_config( $forums ) {
 	<div class="wpforo-ai-form-section wpforo-ai-form-section-collapsible">
 		<h3 class="wpforo-ai-form-section-title wpforo-ai-collapsible-toggle" aria-expanded="false">
 			<span class="dashicons dashicons-admin-settings"></span>
-			<?php _e( 'Advanced Options', 'wpforo' ); ?>
+			<?php esc_html_e( 'Advanced Options', 'wpforo' ); ?>
 			<span class="dashicons dashicons-arrow-down-alt2 wpforo-ai-toggle-icon"></span>
 		</h3>
 
 		<div class="wpforo-ai-collapsible-content" style="display: none;">
 			<div class="wpforo-ai-form-row">
 				<div class="wpforo-ai-form-field wpforo-ai-form-field-half">
-					<label for="wpforo-ai-config-topic_prefix"><?php _e( 'Topic Prefix', 'wpforo' ); ?></label>
+					<label for="wpforo-ai-config-topic_prefix"><?php esc_html_e( 'Topic Prefix', 'wpforo' ); ?></label>
 					<?php if ( function_exists( 'WPF_TOPIC_PREFIX' ) ) : ?>
 						<?php
 						// wpForo Topic Prefix addon is active - show dropdown
 						$prefix_dropdown = WPF_TOPIC_PREFIX()->prefix_list( 'dropdown', 0, '', -1, false );
 						?>
 						<select id="wpforo-ai-config-topic_prefix_id" name="config[topic_prefix_id]">
-							<?php echo $prefix_dropdown; ?>
+							<?php echo $prefix_dropdown; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Option list markup returned by the Topic Prefix addon. ?>
 						</select>
 						<input type="hidden" name="config[topic_prefix]" value="">
-						<p class="description"><?php _e( 'Select a topic prefix from wpForo Topic Prefix addon', 'wpforo' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Select a topic prefix from wpForo Topic Prefix addon', 'wpforo' ); ?></p>
 					<?php else : ?>
 						<input type="text" id="wpforo-ai-config-topic_prefix" name="config[topic_prefix]" maxlength="50" placeholder="<?php esc_attr_e( 'e.g., [Tutorial]', 'wpforo' ); ?>">
 						<input type="hidden" name="config[topic_prefix_id]" value="">
-						<p class="description"><?php _e( 'Optional prefix added to topic titles', 'wpforo' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Optional prefix added to topic titles', 'wpforo' ); ?></p>
 					<?php endif; ?>
 				</div>
 
 				<div class="wpforo-ai-form-field wpforo-ai-form-field-half">
-					<label for="wpforo-ai-config-auto_tags"><?php _e( 'Auto-Tags', 'wpforo' ); ?></label>
+					<label for="wpforo-ai-config-auto_tags"><?php esc_html_e( 'Auto-Tags', 'wpforo' ); ?></label>
 					<input type="text" id="wpforo-ai-config-auto_tags" name="config[auto_tags]" placeholder="<?php esc_attr_e( 'tag1, tag2, tag3', 'wpforo' ); ?>">
-					<p class="description"><?php _e( 'Comma-separated tags to add to topics', 'wpforo' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Comma-separated tags to add to topics', 'wpforo' ); ?></p>
 				</div>
 			</div>
 
 			<div class="wpforo-ai-form-row">
 				<div class="wpforo-ai-form-field">
-					<label for="wpforo-ai-config-search_keywords"><?php _e( 'Search Keywords for Ideas', 'wpforo' ); ?></label>
+					<label for="wpforo-ai-config-search_keywords"><?php esc_html_e( 'Search Keywords for Ideas', 'wpforo' ); ?></label>
 					<input type="text" id="wpforo-ai-config-search_keywords" name="config[search_keywords]" placeholder="<?php esc_attr_e( 'e.g., javascript, react, nodejs', 'wpforo' ); ?>">
-					<p class="description"><?php _e( 'Keywords to help AI find topic inspiration from your forum content', 'wpforo' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Keywords to help AI find topic inspiration from your forum content', 'wpforo' ); ?></p>
 				</div>
 			</div>
 		</div>
@@ -1092,15 +1092,15 @@ function wpforo_ai_render_reply_generator_config( $forums ) {
 	<div class="wpforo-ai-form-section">
 		<h3 class="wpforo-ai-form-section-title">
 			<span class="dashicons dashicons-admin-comments"></span>
-			<?php _e( 'Target Settings', 'wpforo' ); ?>
+			<?php esc_html_e( 'Target Settings', 'wpforo' ); ?>
 		</h3>
-		<p class="wpforo-ai-section-description"><?php _e( 'Select forums to reply to random topics, or specify exact topic IDs. Both can be combined for random selection between them.', 'wpforo' ); ?></p>
+		<p class="wpforo-ai-section-description"><?php esc_html_e( 'Select forums to reply to random topics, or specify exact topic IDs. Both can be combined for random selection between them.', 'wpforo' ); ?></p>
 
 		<div class="wpforo-ai-two-column-layout">
 			<!-- Left Column: Forum Selection -->
 			<div class="wpforo-ai-column wpforo-ai-column-left">
 				<div class="wpforo-ai-form-field">
-					<label><?php _e( 'Target Forums', 'wpforo' ); ?></label>
+					<label><?php esc_html_e( 'Target Forums', 'wpforo' ); ?></label>
 					<div class="wpforo-ai-forum-checklist">
 						<?php foreach ( $forums as $forum ) :
 							$forum_id = (int) $forum['forumid'];
@@ -1116,76 +1116,76 @@ function wpforo_ai_render_reply_generator_config( $forums ) {
 								<?php if ( $is_cat ) : ?>
 								<input type="checkbox"
 									class="forum-checkbox forum-parent-toggle"
-									data-forum-id="<?php echo $forum_id; ?>"
-									data-parent-id="<?php echo $parent_id; ?>"
+									data-forum-id="<?php echo esc_attr( $forum_id ); ?>"
+									data-parent-id="<?php echo esc_attr( $parent_id ); ?>"
 									data-is-category="1">
 								<?php else : ?>
 								<input type="checkbox"
 									name="config[reply_target_forum_ids][]"
-									value="<?php echo $forum_id; ?>"
+									value="<?php echo esc_attr( $forum_id ); ?>"
 									class="forum-checkbox"
-									data-forum-id="<?php echo $forum_id; ?>"
-									data-parent-id="<?php echo $parent_id; ?>"
+									data-forum-id="<?php echo esc_attr( $forum_id ); ?>"
+									data-parent-id="<?php echo esc_attr( $parent_id ); ?>"
 									data-is-category="0">
 								<?php endif; ?>
-								<?php echo $forum_title; ?>
+								<?php echo esc_html( $forum_title ); ?>
 							</label>
 						<?php endforeach; ?>
 					</div>
 					<div class="wpforo-ai-forum-actions">
 						<button type="button" class="button button-small wpforo-ai-select-all-forums">
-							<?php _e( 'Select All', 'wpforo' ); ?>
+							<?php esc_html_e( 'Select All', 'wpforo' ); ?>
 						</button>
 						<button type="button" class="button button-small wpforo-ai-deselect-all-forums">
-							<?php _e( 'Deselect All', 'wpforo' ); ?>
+							<?php esc_html_e( 'Deselect All', 'wpforo' ); ?>
 						</button>
 					</div>
-					<p class="description"><?php _e( 'Random topic from selected forums (excludes private, closed, unapproved)', 'wpforo' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Random topic from selected forums (excludes private, closed, unapproved)', 'wpforo' ); ?></p>
 				</div>
 			</div>
 
 			<!-- Right Column: Topic IDs and Date Range -->
 			<div class="wpforo-ai-column wpforo-ai-column-right">
 				<div class="wpforo-ai-form-field">
-					<label for="wpforo-ai-config-target_topic_ids"><?php _e( 'Target Topic IDs', 'wpforo' ); ?></label>
+					<label for="wpforo-ai-config-target_topic_ids"><?php esc_html_e( 'Target Topic IDs', 'wpforo' ); ?></label>
 					<textarea id="wpforo-ai-config-target_topic_ids" name="config[target_topic_ids]" rows="3" placeholder="<?php esc_attr_e( 'e.g.: 123, 456, 789', 'wpforo' ); ?>"></textarea>
-					<p class="description"><?php _e( 'Specific topic IDs (any status). Separate with commas or new lines.', 'wpforo' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Specific topic IDs (any status). Separate with commas or new lines.', 'wpforo' ); ?></p>
 				</div>
 
 				<div class="wpforo-ai-form-field">
-					<label><?php _e( 'Topic Date Range Filter', 'wpforo' ); ?></label>
+					<label><?php esc_html_e( 'Topic Date Range Filter', 'wpforo' ); ?></label>
 					<div class="wpforo-ai-tasks-date-range">
 						<div class="wpforo-ai-tasks-date-field">
-							<label for="wpforo-ai-config-date_from"><?php _e( 'From', 'wpforo' ); ?></label>
+							<label for="wpforo-ai-config-date_from"><?php esc_html_e( 'From', 'wpforo' ); ?></label>
 							<input type="date" id="wpforo-ai-config-date_from" name="config[date_range_from]">
 						</div>
 						<div class="wpforo-ai-tasks-date-field">
-							<label for="wpforo-ai-config-date_to"><?php _e( 'To', 'wpforo' ); ?></label>
+							<label for="wpforo-ai-config-date_to"><?php esc_html_e( 'To', 'wpforo' ); ?></label>
 							<input type="date" id="wpforo-ai-config-date_to" name="config[date_range_to]">
 						</div>
 					</div>
-					<p class="description"><?php _e( 'Filter topics by creation date. Works alone (any forum) or with forum selection.', 'wpforo' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Filter topics by creation date. Works alone (any forum) or with forum selection.', 'wpforo' ); ?></p>
 				</div>
 
                 <div class="wpforo-ai-form-field">
                     <label class="wpforo-ai-checkbox-label">
                         <input type="checkbox" name="config[only_not_replied]" value="1">
-                        <?php _e( 'Only Not Replied Topics', 'wpforo' ); ?>
+                        <?php esc_html_e( 'Only Not Replied Topics', 'wpforo' ); ?>
                     </label>
-                    <p class="description"><?php _e( 'Only select topics that have no replies yet. Works with all filters.', 'wpforo' ); ?></p>
+                    <p class="description"><?php esc_html_e( 'Only select topics that have no replies yet. Works with all filters.', 'wpforo' ); ?></p>
                 </div>
 
 				<div class="wpforo-ai-info-box">
 					<span class="dashicons dashicons-info"></span>
 					<div>
-						<strong><?php _e( 'How targeting works:', 'wpforo' ); ?></strong>
+						<strong><?php esc_html_e( 'How targeting works:', 'wpforo' ); ?></strong>
 						<ul>
-							<li><?php _e( 'Forums only = random topic from selected forums', 'wpforo' ); ?></li>
-							<li><?php _e( 'Date range only = random topic from any forum in date range', 'wpforo' ); ?></li>
-							<li><?php _e( 'Forums + Date range = topics matching both criteria', 'wpforo' ); ?></li>
-							<li><?php _e( 'Topic IDs = always included (any status)', 'wpforo' ); ?></li>
+							<li><?php esc_html_e( 'Forums only = random topic from selected forums', 'wpforo' ); ?></li>
+							<li><?php esc_html_e( 'Date range only = random topic from any forum in date range', 'wpforo' ); ?></li>
+							<li><?php esc_html_e( 'Forums + Date range = topics matching both criteria', 'wpforo' ); ?></li>
+							<li><?php esc_html_e( 'Topic IDs = always included (any status)', 'wpforo' ); ?></li>
 						</ul>
-						<p style="margin: 8px 0 0; font-size: 11px; color: #646970;"><?php _e( 'Random selection excludes private, closed, and unapproved topics.', 'wpforo' ); ?></p>
+						<p style="margin: 8px 0 0; font-size: 11px; color: #646970;"><?php esc_html_e( 'Random selection excludes private, closed, and unapproved topics.', 'wpforo' ); ?></p>
 					</div>
 				</div>
 			</div>
@@ -1196,121 +1196,121 @@ function wpforo_ai_render_reply_generator_config( $forums ) {
 	<div class="wpforo-ai-form-section">
 		<h3 class="wpforo-ai-form-section-title">
 			<span class="dashicons dashicons-edit-page"></span>
-			<?php _e( 'Reply Content Settings', 'wpforo' ); ?>
+			<?php esc_html_e( 'Reply Content Settings', 'wpforo' ); ?>
 		</h3>
 
 		<div class="wpforo-ai-form-row">
 			<div class="wpforo-ai-form-field wpforo-ai-form-field-half">
-				<label for="wpforo-ai-config-reply_style"><?php _e( 'Reply Style', 'wpforo' ); ?> <span class="required">*</span></label>
+				<label for="wpforo-ai-config-reply_style"><?php esc_html_e( 'Reply Style', 'wpforo' ); ?> <span class="required">*</span></label>
 				<select id="wpforo-ai-config-reply_style" name="config[reply_style]" required>
-					<option value="neutral" selected="selected"><?php _e( 'Neutral - Let custom instructions decide', 'wpforo' ); ?></option>
-					<option value="helpful_answer"><?php _e( 'Helpful Answer - Direct solution', 'wpforo' ); ?></option>
-					<option value="clarifying_questions"><?php _e( 'Clarifying Questions - Ask for details', 'wpforo' ); ?></option>
-					<option value="provide_context"><?php _e( 'Provide Context - Background info', 'wpforo' ); ?></option>
-					<option value="encourage_discussion"><?php _e( 'Encourage Discussion - Promote conversation', 'wpforo' ); ?></option>
-					<option value="step_by_step"><?php _e( 'Step-by-Step Solution - Detailed guide', 'wpforo' ); ?></option>
-					<option value="quick_answer"><?php _e( 'Quick Answer - Brief response', 'wpforo' ); ?></option>
-					<option value="expert_opinion"><?php _e( 'Expert Opinion - Authoritative view', 'wpforo' ); ?></option>
-					<option value="supportive"><?php _e( 'Supportive Response - Empathetic help', 'wpforo' ); ?></option>
-					<option value="resource_sharing"><?php _e( 'Resource Sharing - Links/references', 'wpforo' ); ?></option>
-					<option value="alternatives"><?php _e( 'Alternative Solutions - Multiple options', 'wpforo' ); ?></option>
-					<option value="troubleshooting"><?php _e( 'Troubleshooting Guide - Diagnostic approach', 'wpforo' ); ?></option>
-					<option value="best_practice"><?php _e( 'Best Practice Advice - Recommended way', 'wpforo' ); ?></option>
-					<option value="experience_sharing"><?php _e( 'Experience Sharing - Personal story', 'wpforo' ); ?></option>
-					<option value="detailed_explanation"><?php _e( 'Detailed Explanation - Comprehensive answer', 'wpforo' ); ?></option>
-					<option value="summary"><?php _e( 'Summary Response - Condensed info', 'wpforo' ); ?></option>
-					<option value="follow_up"><?php _e( 'Follow-up Questions - Dig deeper', 'wpforo' ); ?></option>
-					<option value="confirmation"><?php _e( 'Confirmation - Validate understanding', 'wpforo' ); ?></option>
-					<option value="constructive_feedback"><?php _e( 'Constructive Feedback - Helpful critique', 'wpforo' ); ?></option>
-					<option value="collaborative"><?php _e( 'Collaborative - Work together approach', 'wpforo' ); ?></option>
-					<option value="educational"><?php _e( 'Educational - Teaching moment', 'wpforo' ); ?></option>
-					<option value="acknowledgment"><?php _e( 'Acknowledgment - Recognize the issue', 'wpforo' ); ?></option>
-					<option value="recommendation"><?php _e( 'Recommendation - Suggest specific action', 'wpforo' ); ?></option>
+					<option value="neutral" selected="selected"><?php esc_html_e( 'Neutral - Let custom instructions decide', 'wpforo' ); ?></option>
+					<option value="helpful_answer"><?php esc_html_e( 'Helpful Answer - Direct solution', 'wpforo' ); ?></option>
+					<option value="clarifying_questions"><?php esc_html_e( 'Clarifying Questions - Ask for details', 'wpforo' ); ?></option>
+					<option value="provide_context"><?php esc_html_e( 'Provide Context - Background info', 'wpforo' ); ?></option>
+					<option value="encourage_discussion"><?php esc_html_e( 'Encourage Discussion - Promote conversation', 'wpforo' ); ?></option>
+					<option value="step_by_step"><?php esc_html_e( 'Step-by-Step Solution - Detailed guide', 'wpforo' ); ?></option>
+					<option value="quick_answer"><?php esc_html_e( 'Quick Answer - Brief response', 'wpforo' ); ?></option>
+					<option value="expert_opinion"><?php esc_html_e( 'Expert Opinion - Authoritative view', 'wpforo' ); ?></option>
+					<option value="supportive"><?php esc_html_e( 'Supportive Response - Empathetic help', 'wpforo' ); ?></option>
+					<option value="resource_sharing"><?php esc_html_e( 'Resource Sharing - Links/references', 'wpforo' ); ?></option>
+					<option value="alternatives"><?php esc_html_e( 'Alternative Solutions - Multiple options', 'wpforo' ); ?></option>
+					<option value="troubleshooting"><?php esc_html_e( 'Troubleshooting Guide - Diagnostic approach', 'wpforo' ); ?></option>
+					<option value="best_practice"><?php esc_html_e( 'Best Practice Advice - Recommended way', 'wpforo' ); ?></option>
+					<option value="experience_sharing"><?php esc_html_e( 'Experience Sharing - Personal story', 'wpforo' ); ?></option>
+					<option value="detailed_explanation"><?php esc_html_e( 'Detailed Explanation - Comprehensive answer', 'wpforo' ); ?></option>
+					<option value="summary"><?php esc_html_e( 'Summary Response - Condensed info', 'wpforo' ); ?></option>
+					<option value="follow_up"><?php esc_html_e( 'Follow-up Questions - Dig deeper', 'wpforo' ); ?></option>
+					<option value="confirmation"><?php esc_html_e( 'Confirmation - Validate understanding', 'wpforo' ); ?></option>
+					<option value="constructive_feedback"><?php esc_html_e( 'Constructive Feedback - Helpful critique', 'wpforo' ); ?></option>
+					<option value="collaborative"><?php esc_html_e( 'Collaborative - Work together approach', 'wpforo' ); ?></option>
+					<option value="educational"><?php esc_html_e( 'Educational - Teaching moment', 'wpforo' ); ?></option>
+					<option value="acknowledgment"><?php esc_html_e( 'Acknowledgment - Recognize the issue', 'wpforo' ); ?></option>
+					<option value="recommendation"><?php esc_html_e( 'Recommendation - Suggest specific action', 'wpforo' ); ?></option>
 				</select>
 			</div>
 
 			<div class="wpforo-ai-form-field wpforo-ai-form-field-half">
-				<label for="wpforo-ai-config-reply_tone"><?php _e( 'Reply Tone', 'wpforo' ); ?> <span class="required">*</span></label>
+				<label for="wpforo-ai-config-reply_tone"><?php esc_html_e( 'Reply Tone', 'wpforo' ); ?> <span class="required">*</span></label>
 				<select id="wpforo-ai-config-reply_tone" name="config[reply_tone]" required>
-					<option value="neutral" selected="selected"><?php _e( 'Neutral - Let custom instructions decide', 'wpforo' ); ?></option>
-					<option value="professional"><?php _e( 'Professional - Business-like and formal', 'wpforo' ); ?></option>
-					<option value="friendly"><?php _e( 'Friendly - Warm and approachable', 'wpforo' ); ?></option>
-					<option value="casual"><?php _e( 'Casual - Relaxed and informal', 'wpforo' ); ?></option>
-					<option value="technical"><?php _e( 'Technical - Detailed and precise', 'wpforo' ); ?></option>
-					<option value="enthusiastic"><?php _e( 'Enthusiastic - Excited and energetic', 'wpforo' ); ?></option>
-					<option value="helpful"><?php _e( 'Helpful - Supportive and guiding', 'wpforo' ); ?></option>
-					<option value="authoritative"><?php _e( 'Authoritative - Expert and confident', 'wpforo' ); ?></option>
-					<option value="conversational"><?php _e( 'Conversational - Like chatting with a friend', 'wpforo' ); ?></option>
-					<option value="educational"><?php _e( 'Educational - Teaching and informative', 'wpforo' ); ?></option>
-					<option value="inspirational"><?php _e( 'Inspirational - Motivating and uplifting', 'wpforo' ); ?></option>
-					<option value="humorous"><?php _e( 'Humorous - Light-hearted and witty', 'wpforo' ); ?></option>
-					<option value="serious"><?php _e( 'Serious - Focused and earnest', 'wpforo' ); ?></option>
-					<option value="encouraging"><?php _e( 'Encouraging - Positive and supportive', 'wpforo' ); ?></option>
-					<option value="warm"><?php _e( 'Warm - Caring and compassionate', 'wpforo' ); ?></option>
-					<option value="direct"><?php _e( 'Direct - Straightforward and to the point', 'wpforo' ); ?></option>
-					<option value="thoughtful"><?php _e( 'Thoughtful - Considerate and reflective', 'wpforo' ); ?></option>
-					<option value="empathetic"><?php _e( 'Empathetic - Understanding and relatable', 'wpforo' ); ?></option>
-					<option value="confident"><?php _e( 'Confident - Self-assured and decisive', 'wpforo' ); ?></option>
-					<option value="curious"><?php _e( 'Curious - Inquisitive and engaging', 'wpforo' ); ?></option>
-					<option value="playful"><?php _e( 'Playful - Fun and lighthearted', 'wpforo' ); ?></option>
-					<option value="sincere"><?php _e( 'Sincere - Genuine and honest', 'wpforo' ); ?></option>
+					<option value="neutral" selected="selected"><?php esc_html_e( 'Neutral - Let custom instructions decide', 'wpforo' ); ?></option>
+					<option value="professional"><?php esc_html_e( 'Professional - Business-like and formal', 'wpforo' ); ?></option>
+					<option value="friendly"><?php esc_html_e( 'Friendly - Warm and approachable', 'wpforo' ); ?></option>
+					<option value="casual"><?php esc_html_e( 'Casual - Relaxed and informal', 'wpforo' ); ?></option>
+					<option value="technical"><?php esc_html_e( 'Technical - Detailed and precise', 'wpforo' ); ?></option>
+					<option value="enthusiastic"><?php esc_html_e( 'Enthusiastic - Excited and energetic', 'wpforo' ); ?></option>
+					<option value="helpful"><?php esc_html_e( 'Helpful - Supportive and guiding', 'wpforo' ); ?></option>
+					<option value="authoritative"><?php esc_html_e( 'Authoritative - Expert and confident', 'wpforo' ); ?></option>
+					<option value="conversational"><?php esc_html_e( 'Conversational - Like chatting with a friend', 'wpforo' ); ?></option>
+					<option value="educational"><?php esc_html_e( 'Educational - Teaching and informative', 'wpforo' ); ?></option>
+					<option value="inspirational"><?php esc_html_e( 'Inspirational - Motivating and uplifting', 'wpforo' ); ?></option>
+					<option value="humorous"><?php esc_html_e( 'Humorous - Light-hearted and witty', 'wpforo' ); ?></option>
+					<option value="serious"><?php esc_html_e( 'Serious - Focused and earnest', 'wpforo' ); ?></option>
+					<option value="encouraging"><?php esc_html_e( 'Encouraging - Positive and supportive', 'wpforo' ); ?></option>
+					<option value="warm"><?php esc_html_e( 'Warm - Caring and compassionate', 'wpforo' ); ?></option>
+					<option value="direct"><?php esc_html_e( 'Direct - Straightforward and to the point', 'wpforo' ); ?></option>
+					<option value="thoughtful"><?php esc_html_e( 'Thoughtful - Considerate and reflective', 'wpforo' ); ?></option>
+					<option value="empathetic"><?php esc_html_e( 'Empathetic - Understanding and relatable', 'wpforo' ); ?></option>
+					<option value="confident"><?php esc_html_e( 'Confident - Self-assured and decisive', 'wpforo' ); ?></option>
+					<option value="curious"><?php esc_html_e( 'Curious - Inquisitive and engaging', 'wpforo' ); ?></option>
+					<option value="playful"><?php esc_html_e( 'Playful - Fun and lighthearted', 'wpforo' ); ?></option>
+					<option value="sincere"><?php esc_html_e( 'Sincere - Genuine and honest', 'wpforo' ); ?></option>
 				</select>
 			</div>
 		</div>
 
 		<div class="wpforo-ai-form-row">
 			<div class="wpforo-ai-form-field">
-				<label for="wpforo-ai-config-response_guidelines"><?php _e( 'Response Guidelines', 'wpforo' ); ?> <span class="required">*</span></label>
+				<label for="wpforo-ai-config-response_guidelines"><?php esc_html_e( 'Response Guidelines', 'wpforo' ); ?> <span class="required">*</span></label>
 				<div class="wpforo-ai-textarea-with-counter">
 					<textarea id="wpforo-ai-config-response_guidelines" name="config[response_guidelines]" rows="3" maxlength="120" required placeholder="<?php esc_attr_e( 'e.g., Be helpful, include links when useful, ask follow-up questions...', 'wpforo' ); ?>" data-char-limit="120"></textarea>
 					<span class="wpforo-ai-char-counter"><span class="current">0</span>/120</span>
 				</div>
-				<p class="description"><?php _e( 'Brief guidelines for AI responses (max 120 characters)', 'wpforo' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Brief guidelines for AI responses (max 120 characters)', 'wpforo' ); ?></p>
 			</div>
 		</div>
 
 		<div class="wpforo-ai-form-row">
 			<div class="wpforo-ai-form-field wpforo-ai-form-field-half">
-				<label for="wpforo-ai-config-reply_length"><?php _e( 'Reply Length', 'wpforo' ); ?></label>
+				<label for="wpforo-ai-config-reply_length"><?php esc_html_e( 'Reply Length', 'wpforo' ); ?></label>
 				<select id="wpforo-ai-config-reply_length" name="config[reply_length]">
-					<option value="brief" selected="selected"><?php _e( 'Brief (100-200 words)', 'wpforo' ); ?></option>
-					<option value="medium"><?php _e( 'Medium (200-400 words)', 'wpforo' ); ?></option>
-					<option value="detailed"><?php _e( 'Detailed (400-800 words)', 'wpforo' ); ?></option>
+					<option value="brief" selected="selected"><?php esc_html_e( 'Brief (100-200 words)', 'wpforo' ); ?></option>
+					<option value="medium"><?php esc_html_e( 'Medium (200-400 words)', 'wpforo' ); ?></option>
+					<option value="detailed"><?php esc_html_e( 'Detailed (400-800 words)', 'wpforo' ); ?></option>
 				</select>
                 <div>&nbsp;</div>
                 <div class="wpforo-ai-form-field wpforo-ai-form-field-half">
-                    <label for="wpforo-ai-config-max_replies_per_topic"><?php _e( 'Max Replies Per Topic', 'wpforo' ); ?></label>
+                    <label for="wpforo-ai-config-max_replies_per_topic"><?php esc_html_e( 'Max Replies Per Topic', 'wpforo' ); ?></label>
                     <input type="number" id="wpforo-ai-config-max_replies_per_topic" name="config[max_replies_per_topic]" min="1" max="10" value="1">
-                    <p class="description"><?php _e( 'Maximum AI replies allowed per topic', 'wpforo' ); ?></p>
+                    <p class="description"><?php esc_html_e( 'Maximum AI replies allowed per topic', 'wpforo' ); ?></p>
                 </div>
 			</div>
 
 			<div class="wpforo-ai-form-field wpforo-ai-form-field-half">
-				<label><?php _e( 'Include in Replies', 'wpforo' ); ?></label>
+				<label><?php esc_html_e( 'Include in Replies', 'wpforo' ); ?></label>
 				<div class="wpforo-ai-checkbox-group wpforo-ai-checkbox-group-vertical">
 					<label class="wpforo-ai-checkbox-item">
 						<input type="checkbox" name="config[reply_include_code]" value="1">
-						<span><?php _e( 'Code examples', 'wpforo' ); ?></span>
+						<span><?php esc_html_e( 'Code examples', 'wpforo' ); ?></span>
 					</label>
 					<label class="wpforo-ai-checkbox-item">
 						<input type="checkbox" name="config[reply_include_links]" value="1">
-						<span><?php _e( 'Links to documentation', 'wpforo' ); ?></span>
+						<span><?php esc_html_e( 'Links to documentation', 'wpforo' ); ?></span>
 					</label>
 					<label class="wpforo-ai-checkbox-item">
 						<input type="checkbox" name="config[reply_include_steps]" value="1">
-						<span><?php _e( 'Step-by-step solutions', 'wpforo' ); ?></span>
+						<span><?php esc_html_e( 'Step-by-step solutions', 'wpforo' ); ?></span>
 					</label>
 					<label class="wpforo-ai-checkbox-item">
 						<input type="checkbox" name="config[reply_include_followup]" value="1" checked>
-						<span><?php _e( 'Follow-up questions', 'wpforo' ); ?></span>
+						<span><?php esc_html_e( 'Follow-up questions', 'wpforo' ); ?></span>
 					</label>
 					<label class="wpforo-ai-checkbox-item">
 						<input type="checkbox" name="config[reply_include_youtube]" value="1">
-						<span><?php _e( 'YouTube video URLs', 'wpforo' ); ?></span>
+						<span><?php esc_html_e( 'YouTube video URLs', 'wpforo' ); ?></span>
 					</label>
 					<label class="wpforo-ai-checkbox-item">
 						<input type="checkbox" name="config[reply_include_greeting]" value="1" checked>
-						<span><?php _e( 'Personalized greeting (e.g., "Hi John")', 'wpforo' ); ?></span>
+						<span><?php esc_html_e( 'Personalized greeting (e.g., "Hi John")', 'wpforo' ); ?></span>
 					</label>
 				</div>
 			</div>
@@ -1321,27 +1321,27 @@ function wpforo_ai_render_reply_generator_config( $forums ) {
 	<div class="wpforo-ai-form-section">
 		<h3 class="wpforo-ai-form-section-title">
 			<span class="dashicons dashicons-database"></span>
-			<?php _e( 'Knowledge Source', 'wpforo' ); ?>
+			<?php esc_html_e( 'Knowledge Source', 'wpforo' ); ?>
 		</h3>
 
 		<div class="wpforo-ai-form-row">
 			<div class="wpforo-ai-form-field wpforo-ai-form-field-half">
-				<label for="wpforo-ai-config-knowledge_source"><?php _e( 'Knowledge Source', 'wpforo' ); ?></label>
+				<label for="wpforo-ai-config-knowledge_source"><?php esc_html_e( 'Knowledge Source', 'wpforo' ); ?></label>
 				<select id="wpforo-ai-config-knowledge_source" name="config[knowledge_source]">
-					<option value="forum_only"><?php _e( 'Forum content only (RAG)', 'wpforo' ); ?></option>
-					<option value="forum_and_ai" selected="selected"><?php _e( 'Forum + AI general knowledge', 'wpforo' ); ?></option>
-					<option value="forum_and_web"><?php _e( 'Forum + Web Search', 'wpforo' ); ?></option>
-					<option value="forum_and_web_and_ai"><?php _e( 'Forum + Web Search + AI knowledge', 'wpforo' ); ?></option>
-					<option value="ai_only"><?php _e( 'AI general knowledge only', 'wpforo' ); ?></option>
+					<option value="forum_only"><?php esc_html_e( 'Forum content only (RAG)', 'wpforo' ); ?></option>
+					<option value="forum_and_ai" selected="selected"><?php esc_html_e( 'Forum + AI general knowledge', 'wpforo' ); ?></option>
+					<option value="forum_and_web"><?php esc_html_e( 'Forum + Web Search', 'wpforo' ); ?></option>
+					<option value="forum_and_web_and_ai"><?php esc_html_e( 'Forum + Web Search + AI knowledge', 'wpforo' ); ?></option>
+					<option value="ai_only"><?php esc_html_e( 'AI general knowledge only', 'wpforo' ); ?></option>
 				</select>
 			</div>
 
 			<div class="wpforo-ai-form-field wpforo-ai-form-field-half">
-				<label for="wpforo-ai-config-no_content_action"><?php _e( 'If No Relevant Content in Forum Found', 'wpforo' ); ?></label>
+				<label for="wpforo-ai-config-no_content_action"><?php esc_html_e( 'If No Relevant Content in Forum Found', 'wpforo' ); ?></label>
 				<select id="wpforo-ai-config-no_content_action" name="config[no_content_action]">
-					<option value="use_other_sources" selected="selected"><?php _e( 'Use other knowledge sources', 'wpforo' ); ?></option>
-					<option value="skip"><?php _e( 'Skip this topic', 'wpforo' ); ?></option>
-					<option value="ask_details"><?php _e( 'Ask for more details', 'wpforo' ); ?></option>
+					<option value="use_other_sources" selected="selected"><?php esc_html_e( 'Use other knowledge sources', 'wpforo' ); ?></option>
+					<option value="skip"><?php esc_html_e( 'Skip this topic', 'wpforo' ); ?></option>
+					<option value="ask_details"><?php esc_html_e( 'Ask for more details', 'wpforo' ); ?></option>
 				</select>
 			</div>
 		</div>
@@ -1354,30 +1354,30 @@ function wpforo_ai_render_reply_generator_config( $forums ) {
 			<div class="wpforo-ai-column wpforo-ai-column-left">
 				<h3 class="wpforo-ai-form-section-title">
 					<span class="dashicons dashicons-admin-users"></span>
-					<?php _e( 'Author Settings', 'wpforo' ); ?>
+					<?php esc_html_e( 'Author Settings', 'wpforo' ); ?>
 				</h3>
 
 				<div class="wpforo-ai-form-row">
 					<div class="wpforo-ai-form-field">
-						<label for="wpforo-ai-config-reply-author_userid"><?php _e( 'Reply Author', 'wpforo' ); ?></label>
+						<label for="wpforo-ai-config-reply-author_userid"><?php esc_html_e( 'Reply Author', 'wpforo' ); ?></label>
 						<div class="wpforo-ai-user-search-wrapper">
 							<input type="hidden" id="wpforo-ai-config-reply-author_userid" name="config[author_userid]" class="wpforo-ai-user-id-input">
 							<input type="text" id="wpforo-ai-config-reply-author_search" class="wpforo-ai-user-search" placeholder="<?php esc_attr_e( 'Type to search users...', 'wpforo' ); ?>" autocomplete="off">
 							<div class="wpforo-ai-user-search-results"></div>
 						</div>
-						<p class="description"><?php _e( 'Search by username, display name, or email. Only activated users are shown.', 'wpforo' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Search by username, display name, or email. Only activated users are shown.', 'wpforo' ); ?></p>
 					</div>
 				</div>
 
 				<div class="wpforo-ai-author-or-separator">
-					<span><?php _e( '-- OR --', 'wpforo' ); ?></span>
+					<span><?php esc_html_e( '-- OR --', 'wpforo' ); ?></span>
 				</div>
 
 				<div class="wpforo-ai-form-row">
 					<div class="wpforo-ai-form-field">
-						<label for="wpforo-ai-config-reply-author_groupid"><?php _e( 'Author Usergroup', 'wpforo' ); ?></label>
+						<label for="wpforo-ai-config-reply-author_groupid"><?php esc_html_e( 'Author Usergroup', 'wpforo' ); ?></label>
 						<select id="wpforo-ai-config-reply-author_groupid" name="config[author_groupid]" class="wpforo-ai-author-groupid-select">
-							<option value=""><?php _e( '-- Select Usergroup --', 'wpforo' ); ?></option>
+							<option value=""><?php esc_html_e( '-- Select Usergroup --', 'wpforo' ); ?></option>
 							<?php
 							$usergroups = WPF()->usergroup->get_usergroups();
 							if ( ! empty( $usergroups ) ) :
@@ -1390,7 +1390,7 @@ function wpforo_ai_render_reply_generator_config( $forums ) {
 							endif;
 							?>
 						</select>
-						<p class="description"><?php _e( 'Randomly selects a user from this group for each reply (avoids replying as the topic author).', 'wpforo' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Randomly selects a user from this group for each reply (avoids replying as the topic author).', 'wpforo' ); ?></p>
 					</div>
 				</div>
 
@@ -1398,9 +1398,9 @@ function wpforo_ai_render_reply_generator_config( $forums ) {
 					<div class="wpforo-ai-form-field">
 						<label class="wpforo-ai-checkbox-item">
 							<input type="checkbox" name="config[show_ai_badge]" value="1">
-							<span><?php _e( 'Add AI disclosure notice to generated content', 'wpforo' ); ?></span>
+							<span><?php esc_html_e( 'Add AI disclosure notice to generated content', 'wpforo' ); ?></span>
 						</label>
-						<p class="description"><?php _e( 'Adds a small disclaimer line at the end of AI-generated replies indicating the content was created by AI.', 'wpforo' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Adds a small disclaimer line at the end of AI-generated replies indicating the content was created by AI.', 'wpforo' ); ?></p>
 					</div>
 				</div>
 			</div>
@@ -1409,35 +1409,35 @@ function wpforo_ai_render_reply_generator_config( $forums ) {
 			<div class="wpforo-ai-column wpforo-ai-column-right">
 			<h3 class="wpforo-ai-form-section-title">
 				<span class="dashicons dashicons-calendar-alt"></span>
-				<?php _e( 'Scheduling', 'wpforo' ); ?>
+				<?php esc_html_e( 'Scheduling', 'wpforo' ); ?>
 			</h3>
 
 			<div class="wpforo-ai-form-row">
 				<div class="wpforo-ai-form-field">
 					<label class="wpforo-ai-auto-index-toggle wpforo-ai-run-on-approval-toggle">
-						<span class="wpforo-ai-auto-index-label"><?php _e( 'Run on each approved post', 'wpforo' ); ?></span>
+						<span class="wpforo-ai-auto-index-label"><?php esc_html_e( 'Run on each approved post', 'wpforo' ); ?></span>
 						<div class="wpforo-ai-switch">
 							<input type="checkbox" id="wpforo-ai-config-reply-run_on_approval" name="config[run_on_approval]" value="1" class="wpforo-ai-run-on-approval-checkbox" data-task-type="reply_generator">
 							<span class="wpforo-ai-switch-slider"></span>
 						</div>
 					</label>
-					<p class="description"><?php _e( 'When enabled, task runs automatically when a new post is approved (instead of scheduled cron)', 'wpforo' ); ?></p>
+					<p class="description"><?php esc_html_e( 'When enabled, task runs automatically when a new post is approved (instead of scheduled cron)', 'wpforo' ); ?></p>
 				</div>
 			</div>
 
 			<div class="wpforo-ai-form-row wpforo-ai-scheduled-options">
 				<div class="wpforo-ai-form-field wpforo-ai-form-field-half">
-					<label for="wpforo-ai-config-reply-frequency"><?php _e( 'Frequency', 'wpforo' ); ?> <span class="required">*</span></label>
+					<label for="wpforo-ai-config-reply-frequency"><?php esc_html_e( 'Frequency', 'wpforo' ); ?> <span class="required">*</span></label>
 					<select id="wpforo-ai-config-reply-frequency" name="config[frequency]" required>
-						<option value="hourly"><?php _e( 'Every Hour', 'wpforo' ); ?></option>
-						<option value="3hours"><?php _e( 'Every 3 Hours', 'wpforo' ); ?></option>
-						<option value="6hours"><?php _e( 'Every 6 Hours', 'wpforo' ); ?></option>
-						<option value="daily" selected="selected"><?php _e( 'Daily', 'wpforo' ); ?></option>
+						<option value="hourly"><?php esc_html_e( 'Every Hour', 'wpforo' ); ?></option>
+						<option value="3hours"><?php esc_html_e( 'Every 3 Hours', 'wpforo' ); ?></option>
+						<option value="6hours"><?php esc_html_e( 'Every 6 Hours', 'wpforo' ); ?></option>
+						<option value="daily" selected="selected"><?php esc_html_e( 'Daily', 'wpforo' ); ?></option>
 					</select>
 				</div>
 
 				<div class="wpforo-ai-form-field wpforo-ai-form-field-half">
-					<label for="wpforo-ai-config-replies_per_run"><?php _e( 'Replies Per Run', 'wpforo' ); ?></label>
+					<label for="wpforo-ai-config-replies_per_run"><?php esc_html_e( 'Replies Per Run', 'wpforo' ); ?></label>
 					<select id="wpforo-ai-config-replies_per_run" name="config[replies_per_run]">
 						<option value="1" selected="selected">1</option>
 						<option value="2">2</option>
@@ -1450,7 +1450,7 @@ function wpforo_ai_render_reply_generator_config( $forums ) {
 
 			<div class="wpforo-ai-form-row wpforo-ai-scheduled-options">
 				<div class="wpforo-ai-form-field">
-					<label><?php _e( 'Active Days', 'wpforo' ); ?></label>
+					<label><?php esc_html_e( 'Active Days', 'wpforo' ); ?></label>
 					<div class="wpforo-ai-checkbox-group wpforo-ai-checkbox-group-inline">
 						<?php
 						$days = [
@@ -1465,12 +1465,12 @@ function wpforo_ai_render_reply_generator_config( $forums ) {
 						foreach ( $days as $day_key => $day_label ) :
 							?>
 							<label class="wpforo-ai-checkbox-item">
-								<input type="checkbox" name="config[active_days][]" value="<?php echo $day_key; ?>" checked>
-								<span><?php echo $day_label; ?></span>
+								<input type="checkbox" name="config[active_days][]" value="<?php echo esc_attr( $day_key ); ?>" checked>
+								<span><?php echo esc_html( $day_label ); ?></span>
 							</label>
 						<?php endforeach; ?>
 					</div>
-					<p class="description"><?php _e( 'Task will only run on selected days', 'wpforo' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Task will only run on selected days', 'wpforo' ); ?></p>
 				</div>
 			</div>
 			</div>
@@ -1484,26 +1484,26 @@ function wpforo_ai_render_reply_generator_config( $forums ) {
 			<div class="wpforo-ai-column wpforo-ai-column-left">
 				<h3 class="wpforo-ai-form-section-title">
 					<span class="dashicons dashicons-admin-generic"></span>
-					<?php _e( 'AI Quality & Credits', 'wpforo' ); ?>
+					<?php esc_html_e( 'AI Quality & Credits', 'wpforo' ); ?>
 				</h3>
 
 				<div class="wpforo-ai-form-row">
 					<div class="wpforo-ai-form-field">
-						<label for="wpforo-ai-config-reply-quality_tier"><?php _e( 'AI Quality Level', 'wpforo' ); ?> <span class="required">*</span></label>
+						<label for="wpforo-ai-config-reply-quality_tier"><?php esc_html_e( 'AI Quality Level', 'wpforo' ); ?> <span class="required">*</span></label>
 						<select id="wpforo-ai-config-reply-quality_tier" name="config[quality_tier]" required>
-							<option value="fast"><?php _e( 'Fast - 1 credit per reply', 'wpforo' ); ?></option>
-							<option value="balanced"><?php _e( 'Balanced - 2 credits per reply', 'wpforo' ); ?></option>
-							<option value="advanced"><?php _e( 'Advanced - 3 credits per reply', 'wpforo' ); ?></option>
-							<option value="premium" selected="selected"><?php _e( 'Premium - 4 credits per reply', 'wpforo' ); ?></option>
+							<option value="fast"><?php esc_html_e( 'Fast - 1 credit per reply', 'wpforo' ); ?></option>
+							<option value="balanced"><?php esc_html_e( 'Balanced - 2 credits per reply', 'wpforo' ); ?></option>
+							<option value="advanced"><?php esc_html_e( 'Advanced - 3 credits per reply', 'wpforo' ); ?></option>
+							<option value="premium" selected="selected"><?php esc_html_e( 'Premium - 4 credits per reply', 'wpforo' ); ?></option>
 						</select>
 					</div>
 				</div>
 
 				<div class="wpforo-ai-form-row">
 					<div class="wpforo-ai-form-field">
-						<label for="wpforo-ai-config-reply-credit_stop_threshold"><?php _e( 'Credit Stop Threshold', 'wpforo' ); ?></label>
+						<label for="wpforo-ai-config-reply-credit_stop_threshold"><?php esc_html_e( 'Credit Stop Threshold', 'wpforo' ); ?></label>
 						<input type="number" id="wpforo-ai-config-reply-credit_stop_threshold" name="config[credit_stop_threshold]" min="0" value="500" placeholder="0">
-						<p class="description"><?php _e( 'Stop when credits fall below this', 'wpforo' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Stop when credits fall below this', 'wpforo' ); ?></p>
 					</div>
 				</div>
 
@@ -1511,7 +1511,7 @@ function wpforo_ai_render_reply_generator_config( $forums ) {
 					<div class="wpforo-ai-form-field">
 						<label class="wpforo-ai-checkbox-item">
 							<input type="checkbox" name="config[auto_pause_on_limit]" value="1" checked>
-							<span><?php _e( 'Auto-pause when limit reached', 'wpforo' ); ?></span>
+							<span><?php esc_html_e( 'Auto-pause when limit reached', 'wpforo' ); ?></span>
 						</label>
 					</div>
 				</div>
@@ -1519,7 +1519,7 @@ function wpforo_ai_render_reply_generator_config( $forums ) {
 				<div class="wpforo-ai-estimated-credits-notice">
 					<span class="dashicons dashicons-info-outline"></span>
 					<span class="wpforo-ai-estimated-credits-text">
-						<?php _e( 'Estimated monthly usage:', 'wpforo' ); ?>
+						<?php esc_html_e( 'Estimated monthly usage:', 'wpforo' ); ?>
 						<strong class="wpforo-ai-estimated-credits-value">~180 credits</strong>
 					</span>
 				</div>
@@ -1527,9 +1527,9 @@ function wpforo_ai_render_reply_generator_config( $forums ) {
 				<div class="wpforo-ai-credit-saving-notice">
 					<span class="dashicons dashicons-saved"></span>
 					<span class="wpforo-ai-credit-saving-text">
-						<strong><?php _e( 'Credit Saving Tip:', 'wpforo' ); ?></strong>
-						<?php _e( 'Manual Run is available. Create this task as paused, then manually run it whenever you want.', 'wpforo' ); ?>
-						<span class="wpforo-ai-manual-run-cost"><?php _e( 'One manual run costs:', 'wpforo' ); ?> <strong class="wpforo-ai-manual-run-cost-value">4 credits</strong></span>
+						<strong><?php esc_html_e( 'Credit Saving Tip:', 'wpforo' ); ?></strong>
+						<?php esc_html_e( 'Manual Run is available. Create this task as paused, then manually run it whenever you want.', 'wpforo' ); ?>
+						<span class="wpforo-ai-manual-run-cost"><?php esc_html_e( 'One manual run costs:', 'wpforo' ); ?> <strong class="wpforo-ai-manual-run-cost-value">4 credits</strong></span>
 					</span>
 				</div>
 			</div>
@@ -1538,21 +1538,21 @@ function wpforo_ai_render_reply_generator_config( $forums ) {
 			<div class="wpforo-ai-column wpforo-ai-column-right">
 				<h3 class="wpforo-ai-form-section-title">
 					<span class="dashicons dashicons-shield"></span>
-					<?php _e( 'Content Safety', 'wpforo' ); ?>
+					<?php esc_html_e( 'Content Safety', 'wpforo' ); ?>
 				</h3>
 
 				<div class="wpforo-ai-form-row">
 					<div class="wpforo-ai-form-field">
 						<label class="wpforo-ai-checkbox-item">
 							<input type="checkbox" name="config[duplicate_prevention]" value="1" checked>
-							<span><?php _e( 'Enable duplicate prevention', 'wpforo' ); ?></span>
+							<span><?php esc_html_e( 'Enable duplicate prevention', 'wpforo' ); ?></span>
 						</label>
 					</div>
 				</div>
 
 				<div class="wpforo-ai-form-row wpforo-ai-duplicate-settings">
 					<div class="wpforo-ai-form-field">
-						<label for="wpforo-ai-reply-config-similarity_threshold"><?php _e( 'Similarity Threshold', 'wpforo' ); ?></label>
+						<label for="wpforo-ai-reply-config-similarity_threshold"><?php esc_html_e( 'Similarity Threshold', 'wpforo' ); ?></label>
 						<input type="range" id="wpforo-ai-reply-config-similarity_threshold" name="config[similarity_threshold]" min="0" max="100" value="75" class="wpforo-ai-range-slider">
 						<span class="wpforo-ai-range-value">75%</span>
 					</div>
@@ -1560,23 +1560,23 @@ function wpforo_ai_render_reply_generator_config( $forums ) {
 
 				<div class="wpforo-ai-form-row wpforo-ai-duplicate-settings">
 					<div class="wpforo-ai-form-field">
-						<label for="wpforo-ai-reply-config-duplicate_check_days"><?php _e( 'Check Period', 'wpforo' ); ?></label>
+						<label for="wpforo-ai-reply-config-duplicate_check_days"><?php esc_html_e( 'Check Period', 'wpforo' ); ?></label>
 						<input type="number" id="wpforo-ai-reply-config-duplicate_check_days" name="config[duplicate_check_days]" min="0" max="365" value="90" style="width: 80px; display: inline-block;">
-						<span class="wpforo-ai-input-suffix"><?php _e( 'days.', 'wpforo' ); ?> (<?php _e( 'Set 0 to check all replies, or limit to last N days.', 'wpforo' ); ?>)</span>
+						<span class="wpforo-ai-input-suffix"><?php esc_html_e( 'days.', 'wpforo' ); ?> (<?php esc_html_e( 'Set 0 to check all replies, or limit to last N days.', 'wpforo' ); ?>)</span>
 					</div>
 				</div>
 
 				<div class="wpforo-ai-form-row">
 					<div class="wpforo-ai-form-field">
-						<label><?php _e( 'Reply Status', 'wpforo' ); ?></label>
+						<label><?php esc_html_e( 'Reply Status', 'wpforo' ); ?></label>
 						<div class="wpforo-ai-radio-group">
 							<label class="wpforo-ai-radio-item">
 								<input type="radio" name="config[reply_status]" value="0" checked>
-								<span class="wpforo-ai-radio-label"><?php _e( 'Published', 'wpforo' ); ?></span>
+								<span class="wpforo-ai-radio-label"><?php esc_html_e( 'Published', 'wpforo' ); ?></span>
 							</label>
 							<label class="wpforo-ai-radio-item">
 								<input type="radio" name="config[reply_status]" value="1">
-								<span class="wpforo-ai-radio-label"><?php _e( 'Unapproved', 'wpforo' ); ?></span>
+								<span class="wpforo-ai-radio-label"><?php esc_html_e( 'Unapproved', 'wpforo' ); ?></span>
 							</label>
 						</div>
 					</div>
@@ -1584,17 +1584,17 @@ function wpforo_ai_render_reply_generator_config( $forums ) {
 
 				<div class="wpforo-ai-form-row">
 					<div class="wpforo-ai-form-field">
-						<label for="reply_strategy"><?php _e( 'Reply Strategy', 'wpforo' ); ?></label>
+						<label for="reply_strategy"><?php esc_html_e( 'Reply Strategy', 'wpforo' ); ?></label>
 						<select name="config[reply_strategy]" id="reply_strategy" class="wpforo-ai-select">
-							<option value="first_post"><?php _e( 'Reply to first post', 'wpforo' ); ?></option>
-							<option value="whole_topic"><?php _e( 'Reply to whole topic', 'wpforo' ); ?></option>
-							<option value="last_post"><?php _e( 'Reply to last post', 'wpforo' ); ?></option>
+							<option value="first_post"><?php esc_html_e( 'Reply to first post', 'wpforo' ); ?></option>
+							<option value="whole_topic"><?php esc_html_e( 'Reply to whole topic', 'wpforo' ); ?></option>
+							<option value="last_post"><?php esc_html_e( 'Reply to last post', 'wpforo' ); ?></option>
 						</select>
-						<p class="description"><?php _e( 'Choose how AI generates replies:', 'wpforo' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Choose how AI generates replies:', 'wpforo' ); ?></p>
 						<ul class="description" style="margin-top: 5px; margin-left: 20px; list-style-type: disc;">
-							<li style="margin-bottom: 0px;"><?php _e( '<strong>Reply to first post</strong> - Generates a reply based only on the first post content', 'wpforo' ); ?></li>
-							<li style="margin-bottom: 0px;"><?php _e( '<strong>Reply to whole topic</strong> - Considers the topic first post and all replies for context', 'wpforo' ); ?></li>
-							<li style="margin-bottom: 0px;"><?php _e( '<strong>Reply to last post</strong> - Responds to the last post while understanding the sub-thread context', 'wpforo' ); ?></li>
+							<li style="margin-bottom: 0px;"><?php echo wp_kses_post( __( '<strong>Reply to first post</strong> - Generates a reply based only on the first post content', 'wpforo' ) ); ?></li>
+							<li style="margin-bottom: 0px;"><?php echo wp_kses_post( __( '<strong>Reply to whole topic</strong> - Considers the topic first post and all replies for context', 'wpforo' ) ); ?></li>
+							<li style="margin-bottom: 0px;"><?php echo wp_kses_post( __( '<strong>Reply to last post</strong> - Responds to the last post while understanding the sub-thread context', 'wpforo' ) ); ?></li>
 						</ul>
 					</div>
 				</div>
@@ -1606,7 +1606,7 @@ function wpforo_ai_render_reply_generator_config( $forums ) {
 	<div class="wpforo-ai-form-section wpforo-ai-form-section-collapsible" style="display: none;">
 		<h3 class="wpforo-ai-form-section-title wpforo-ai-collapsible-toggle" aria-expanded="false">
 			<span class="dashicons dashicons-admin-settings"></span>
-			<?php _e( 'Advanced Options', 'wpforo' ); ?>
+			<?php esc_html_e( 'Advanced Options', 'wpforo' ); ?>
 			<span class="dashicons dashicons-arrow-down-alt2 wpforo-ai-toggle-icon"></span>
 		</h3>
 		<div class="wpforo-ai-collapsible-content" style="display: none;">
@@ -1626,15 +1626,15 @@ function wpforo_ai_render_tag_maintenance_config( $forums ) {
 	<div class="wpforo-ai-form-section">
 		<h3 class="wpforo-ai-form-section-title">
 			<span class="dashicons dashicons-tag"></span>
-			<?php _e( 'Target Settings', 'wpforo' ); ?>
+			<?php esc_html_e( 'Target Settings', 'wpforo' ); ?>
 		</h3>
-		<p class="wpforo-ai-section-description"><?php _e( 'Select forums to process topic tags, or specify exact topic IDs. Both can be combined.', 'wpforo' ); ?></p>
+		<p class="wpforo-ai-section-description"><?php esc_html_e( 'Select forums to process topic tags, or specify exact topic IDs. Both can be combined.', 'wpforo' ); ?></p>
 
 		<div class="wpforo-ai-two-column-layout">
 			<!-- Left Column: Forum Selection -->
 			<div class="wpforo-ai-column wpforo-ai-column-left">
 				<div class="wpforo-ai-form-field">
-					<label><?php _e( 'Target Forums', 'wpforo' ); ?></label>
+					<label><?php esc_html_e( 'Target Forums', 'wpforo' ); ?></label>
 					<div class="wpforo-ai-forum-checklist">
 						<?php foreach ( $forums as $forum ) :
 							$forum_id = (int) $forum['forumid'];
@@ -1650,74 +1650,74 @@ function wpforo_ai_render_tag_maintenance_config( $forums ) {
 								<?php if ( $is_cat ) : ?>
 								<input type="checkbox"
 									class="forum-checkbox forum-parent-toggle"
-									data-forum-id="<?php echo $forum_id; ?>"
-									data-parent-id="<?php echo $parent_id; ?>"
+									data-forum-id="<?php echo esc_attr( $forum_id ); ?>"
+									data-parent-id="<?php echo esc_attr( $parent_id ); ?>"
 									data-is-category="1">
 								<?php else : ?>
 								<input type="checkbox"
 									name="config[tag_target_forum_ids][]"
-									value="<?php echo $forum_id; ?>"
+									value="<?php echo esc_attr( $forum_id ); ?>"
 									class="forum-checkbox"
-									data-forum-id="<?php echo $forum_id; ?>"
-									data-parent-id="<?php echo $parent_id; ?>"
+									data-forum-id="<?php echo esc_attr( $forum_id ); ?>"
+									data-parent-id="<?php echo esc_attr( $parent_id ); ?>"
 									data-is-category="0">
 								<?php endif; ?>
-								<?php echo $forum_title; ?>
+								<?php echo esc_html( $forum_title ); ?>
 							</label>
 						<?php endforeach; ?>
 					</div>
 					<div class="wpforo-ai-forum-actions">
 						<button type="button" class="button button-small wpforo-ai-select-all-forums">
-							<?php _e( 'Select All', 'wpforo' ); ?>
+							<?php esc_html_e( 'Select All', 'wpforo' ); ?>
 						</button>
 						<button type="button" class="button button-small wpforo-ai-deselect-all-forums">
-							<?php _e( 'Deselect All', 'wpforo' ); ?>
+							<?php esc_html_e( 'Deselect All', 'wpforo' ); ?>
 						</button>
 					</div>
-					<p class="description"><?php _e( 'Topics from selected forums (excludes private, closed, unapproved)', 'wpforo' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Topics from selected forums (excludes private, closed, unapproved)', 'wpforo' ); ?></p>
 				</div>
 			</div>
 
 			<!-- Right Column: Topic IDs and Date Range -->
 			<div class="wpforo-ai-column wpforo-ai-column-right">
 				<div class="wpforo-ai-form-field">
-					<label for="wpforo-ai-tag-config-target_topic_ids"><?php _e( 'Target Topic IDs', 'wpforo' ); ?></label>
+					<label for="wpforo-ai-tag-config-target_topic_ids"><?php esc_html_e( 'Target Topic IDs', 'wpforo' ); ?></label>
 					<textarea id="wpforo-ai-tag-config-target_topic_ids" name="config[target_topic_ids]" rows="3" placeholder="<?php esc_attr_e( 'e.g.: 123, 456, 789', 'wpforo' ); ?>"></textarea>
-					<p class="description"><?php _e( 'Specific topic IDs (any status). Separate with commas or new lines.', 'wpforo' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Specific topic IDs (any status). Separate with commas or new lines.', 'wpforo' ); ?></p>
 				</div>
 
 				<div class="wpforo-ai-form-field">
-					<label><?php _e( 'Topic Date Range Filter', 'wpforo' ); ?></label>
+					<label><?php esc_html_e( 'Topic Date Range Filter', 'wpforo' ); ?></label>
 					<div class="wpforo-ai-tasks-date-range">
 						<div class="wpforo-ai-tasks-date-field">
-							<label for="wpforo-ai-tag-config-date_from"><?php _e( 'From', 'wpforo' ); ?></label>
+							<label for="wpforo-ai-tag-config-date_from"><?php esc_html_e( 'From', 'wpforo' ); ?></label>
 							<input type="date" id="wpforo-ai-tag-config-date_from" name="config[date_range_from]">
 						</div>
 						<div class="wpforo-ai-tasks-date-field">
-							<label for="wpforo-ai-tag-config-date_to"><?php _e( 'To', 'wpforo' ); ?></label>
+							<label for="wpforo-ai-tag-config-date_to"><?php esc_html_e( 'To', 'wpforo' ); ?></label>
 							<input type="date" id="wpforo-ai-tag-config-date_to" name="config[date_range_to]">
 						</div>
 					</div>
-					<p class="description"><?php _e( 'Filter topics by creation date. Works alone (any forum) or with forum selection.', 'wpforo' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Filter topics by creation date. Works alone (any forum) or with forum selection.', 'wpforo' ); ?></p>
 				</div>
 
 				<div class="wpforo-ai-form-field">
 					<label class="wpforo-ai-checkbox-label">
 						<input type="checkbox" name="config[only_not_tagged]" value="1">
-						<?php _e( 'Only Topics Without Tags', 'wpforo' ); ?>
+						<?php esc_html_e( 'Only Topics Without Tags', 'wpforo' ); ?>
 					</label>
-					<p class="description"><?php _e( 'Only select topics that have no tags yet. Works with all filters.', 'wpforo' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Only select topics that have no tags yet. Works with all filters.', 'wpforo' ); ?></p>
 				</div>
 
 				<div class="wpforo-ai-info-box">
 					<span class="dashicons dashicons-info"></span>
 					<div>
-						<strong><?php _e( 'How targeting works:', 'wpforo' ); ?></strong>
+						<strong><?php esc_html_e( 'How targeting works:', 'wpforo' ); ?></strong>
 						<ul>
-							<li><?php _e( 'Forums only = topics from selected forums', 'wpforo' ); ?></li>
-							<li><?php _e( 'Date range only = topics from any forum in date range', 'wpforo' ); ?></li>
-							<li><?php _e( 'Forums + Date range = topics matching both criteria', 'wpforo' ); ?></li>
-							<li><?php _e( 'Topic IDs = always included (any status)', 'wpforo' ); ?></li>
+							<li><?php esc_html_e( 'Forums only = topics from selected forums', 'wpforo' ); ?></li>
+							<li><?php esc_html_e( 'Date range only = topics from any forum in date range', 'wpforo' ); ?></li>
+							<li><?php esc_html_e( 'Forums + Date range = topics matching both criteria', 'wpforo' ); ?></li>
+							<li><?php esc_html_e( 'Topic IDs = always included (any status)', 'wpforo' ); ?></li>
 						</ul>
 					</div>
 				</div>
@@ -1729,14 +1729,14 @@ function wpforo_ai_render_tag_maintenance_config( $forums ) {
 	<div class="wpforo-ai-form-section">
 		<h3 class="wpforo-ai-form-section-title">
 			<span class="dashicons dashicons-admin-settings"></span>
-			<?php _e( 'Tag Options', 'wpforo' ); ?>
+			<?php esc_html_e( 'Tag Options', 'wpforo' ); ?>
 		</h3>
 
 		<div class="wpforo-ai-two-column-layout">
 			<!-- Left Column: Tag Generation Settings -->
 			<div class="wpforo-ai-column wpforo-ai-column-left">
 				<div class="wpforo-ai-form-field">
-					<label for="wpforo-ai-tag-config-max_tags"><?php _e( 'Maximum Tags Per Topic', 'wpforo' ); ?></label>
+					<label for="wpforo-ai-tag-config-max_tags"><?php esc_html_e( 'Maximum Tags Per Topic', 'wpforo' ); ?></label>
 					<select id="wpforo-ai-tag-config-max_tags" name="config[max_tags]">
 						<option value="1">1</option>
 						<option value="2">2</option>
@@ -1744,23 +1744,23 @@ function wpforo_ai_render_tag_maintenance_config( $forums ) {
 						<option value="4">4</option>
 						<option value="5" selected="selected">5</option>
 					</select>
-					<p class="description"><?php _e( 'Maximum number of tags to generate for each topic', 'wpforo' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Maximum number of tags to generate for each topic', 'wpforo' ); ?></p>
 				</div>
 
 				<div class="wpforo-ai-form-field">
 					<label class="wpforo-ai-checkbox-label">
 						<input type="checkbox" name="config[preserve_existing]" value="1" checked>
-						<?php _e( 'Preserve Existing Tags', 'wpforo' ); ?>
+						<?php esc_html_e( 'Preserve Existing Tags', 'wpforo' ); ?>
 					</label>
-					<p class="description"><?php _e( 'Keep existing tags and add new ones. If unchecked, existing tags will be replaced.', 'wpforo' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Keep existing tags and add new ones. If unchecked, existing tags will be replaced.', 'wpforo' ); ?></p>
 				</div>
 
 				<div class="wpforo-ai-form-field">
 					<label class="wpforo-ai-checkbox-label">
 						<input type="checkbox" name="config[maintain_vocabulary]" value="1" checked>
-						<?php _e( 'Maintain Tag Vocabulary', 'wpforo' ); ?>
+						<?php esc_html_e( 'Maintain Tag Vocabulary', 'wpforo' ); ?>
 					</label>
-					<p class="description"><?php _e( 'Prefer existing forum tags to maintain consistent vocabulary', 'wpforo' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Prefer existing forum tags to maintain consistent vocabulary', 'wpforo' ); ?></p>
 				</div>
 			</div>
 
@@ -1769,25 +1769,25 @@ function wpforo_ai_render_tag_maintenance_config( $forums ) {
 				<div class="wpforo-ai-form-field">
 					<label class="wpforo-ai-checkbox-label">
 						<input type="checkbox" name="config[remove_duplicates]" value="1" checked>
-						<?php _e( 'Remove Duplicate Tags', 'wpforo' ); ?>
+						<?php esc_html_e( 'Remove Duplicate Tags', 'wpforo' ); ?>
 					</label>
-					<p class="description"><?php _e( 'Identify and remove duplicate or near-duplicate tags', 'wpforo' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Identify and remove duplicate or near-duplicate tags', 'wpforo' ); ?></p>
 				</div>
 
 				<div class="wpforo-ai-form-field">
 					<label class="wpforo-ai-checkbox-label">
 						<input type="checkbox" name="config[remove_irrelevant]" value="1" checked>
-						<?php _e( 'Remove Irrelevant Tags', 'wpforo' ); ?>
+						<?php esc_html_e( 'Remove Irrelevant Tags', 'wpforo' ); ?>
 					</label>
-					<p class="description"><?php _e( 'Remove tags that are not relevant to the topic content', 'wpforo' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Remove tags that are not relevant to the topic content', 'wpforo' ); ?></p>
 				</div>
 
 				<div class="wpforo-ai-form-field">
 					<label class="wpforo-ai-checkbox-label">
 						<input type="checkbox" name="config[lowercase]" value="1">
-						<?php _e( 'Lowercase All Tags', 'wpforo' ); ?>
+						<?php esc_html_e( 'Lowercase All Tags', 'wpforo' ); ?>
 					</label>
-					<p class="description"><?php _e( 'Convert all tags to lowercase for consistency', 'wpforo' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Convert all tags to lowercase for consistency', 'wpforo' ); ?></p>
 				</div>
 			</div>
 		</div>
@@ -1797,43 +1797,43 @@ function wpforo_ai_render_tag_maintenance_config( $forums ) {
 	<div class="wpforo-ai-form-section">
 		<h3 class="wpforo-ai-form-section-title">
 			<span class="dashicons dashicons-calendar-alt"></span>
-			<?php _e( 'Scheduling', 'wpforo' ); ?>
+			<?php esc_html_e( 'Scheduling', 'wpforo' ); ?>
 		</h3>
 
 		<div class="wpforo-ai-form-row">
 			<div class="wpforo-ai-form-field">
 				<label class="wpforo-ai-auto-index-toggle wpforo-ai-run-on-approval-toggle">
-					<span class="wpforo-ai-auto-index-label"><?php _e( 'Run on each approved topic', 'wpforo' ); ?></span>
+					<span class="wpforo-ai-auto-index-label"><?php esc_html_e( 'Run on each approved topic', 'wpforo' ); ?></span>
 					<div class="wpforo-ai-switch">
 						<input type="checkbox" id="wpforo-ai-config-tag-run_on_approval" name="config[run_on_approval]" value="1" class="wpforo-ai-run-on-approval-checkbox" data-task-type="tag_generator">
 						<span class="wpforo-ai-switch-slider"></span>
 					</div>
 				</label>
-				<p class="description"><?php _e( 'When enabled, task runs automatically when a new topic is approved (instead of scheduled cron)', 'wpforo' ); ?></p>
+				<p class="description"><?php esc_html_e( 'When enabled, task runs automatically when a new topic is approved (instead of scheduled cron)', 'wpforo' ); ?></p>
 			</div>
 		</div>
 
 		<div class="wpforo-ai-form-row wpforo-ai-scheduled-options">
 			<div class="wpforo-ai-form-field wpforo-ai-form-field-third">
-				<label for="wpforo-ai-tag-config-frequency"><?php _e( 'Frequency', 'wpforo' ); ?> <span class="required">*</span></label>
+				<label for="wpforo-ai-tag-config-frequency"><?php esc_html_e( 'Frequency', 'wpforo' ); ?> <span class="required">*</span></label>
 				<select id="wpforo-ai-tag-config-frequency" name="config[frequency]" required>
-					<option value="hourly"><?php _e( 'Every Hour', 'wpforo' ); ?></option>
-					<option value="3hours"><?php _e( 'Every 3 Hours', 'wpforo' ); ?></option>
-					<option value="6hours"><?php _e( 'Every 6 Hours', 'wpforo' ); ?></option>
-					<option value="daily" selected="selected"><?php _e( 'Daily', 'wpforo' ); ?></option>
+					<option value="hourly"><?php esc_html_e( 'Every Hour', 'wpforo' ); ?></option>
+					<option value="3hours"><?php esc_html_e( 'Every 3 Hours', 'wpforo' ); ?></option>
+					<option value="6hours"><?php esc_html_e( 'Every 6 Hours', 'wpforo' ); ?></option>
+					<option value="daily" selected="selected"><?php esc_html_e( 'Daily', 'wpforo' ); ?></option>
 				</select>
 			</div>
 
 			<div class="wpforo-ai-form-field wpforo-ai-form-field-third">
-				<label for="wpforo-ai-tag-config-topics_per_run"><?php _e( 'Topics Per Run', 'wpforo' ); ?></label>
+				<label for="wpforo-ai-tag-config-topics_per_run"><?php esc_html_e( 'Topics Per Run', 'wpforo' ); ?></label>
 				<input type="number" id="wpforo-ai-tag-config-topics_per_run" name="config[topics_per_run]" min="1" max="50" value="20">
-				<p class="description"><?php _e( '1-50 topics processed per run', 'wpforo' ); ?></p>
+				<p class="description"><?php esc_html_e( '1-50 topics processed per run', 'wpforo' ); ?></p>
 			</div>
 		</div>
 
 		<div class="wpforo-ai-form-row wpforo-ai-scheduled-options">
 			<div class="wpforo-ai-form-field">
-				<label><?php _e( 'Active Days', 'wpforo' ); ?></label>
+				<label><?php esc_html_e( 'Active Days', 'wpforo' ); ?></label>
 				<div class="wpforo-ai-checkbox-group wpforo-ai-checkbox-group-inline">
 					<?php
 					$days = [
@@ -1848,12 +1848,12 @@ function wpforo_ai_render_tag_maintenance_config( $forums ) {
 					foreach ( $days as $day_key => $day_label ) :
 						?>
 						<label class="wpforo-ai-checkbox-item">
-							<input type="checkbox" name="config[active_days][]" value="<?php echo $day_key; ?>" checked>
-							<span><?php echo $day_label; ?></span>
+							<input type="checkbox" name="config[active_days][]" value="<?php echo esc_attr( $day_key ); ?>" checked>
+							<span><?php echo esc_html( $day_label ); ?></span>
 						</label>
 					<?php endforeach; ?>
 				</div>
-				<p class="description"><?php _e( 'Task will only run on selected days', 'wpforo' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Task will only run on selected days', 'wpforo' ); ?></p>
 			</div>
 		</div>
 	</div>
@@ -1862,25 +1862,25 @@ function wpforo_ai_render_tag_maintenance_config( $forums ) {
 	<div class="wpforo-ai-form-section">
 		<h3 class="wpforo-ai-form-section-title">
 			<span class="dashicons dashicons-admin-generic"></span>
-			<?php _e( 'AI Quality & Credits', 'wpforo' ); ?>
+			<?php esc_html_e( 'AI Quality & Credits', 'wpforo' ); ?>
 		</h3>
 
 		<div class="wpforo-ai-form-row">
 			<div class="wpforo-ai-form-field wpforo-ai-form-field-half">
-				<label for="wpforo-ai-tag-config-quality_tier"><?php _e( 'AI Quality Level', 'wpforo' ); ?> <span class="required">*</span></label>
+				<label for="wpforo-ai-tag-config-quality_tier"><?php esc_html_e( 'AI Quality Level', 'wpforo' ); ?> <span class="required">*</span></label>
 				<select id="wpforo-ai-tag-config-quality_tier" name="config[quality_tier]" required>
-					<option value="fast"><?php _e( 'Fast - 1 credit per run', 'wpforo' ); ?></option>
-					<option value="balanced"><?php _e( 'Balanced - 2 credits per run', 'wpforo' ); ?></option>
-					<option value="advanced" selected="selected"><?php _e( 'Advanced - 3 credits per run (recommended for 20+ topics)', 'wpforo' ); ?></option>
-					<option value="premium"><?php _e( 'Premium - 4 credits per run (recommended for 20+ topics)', 'wpforo' ); ?></option>
+					<option value="fast"><?php esc_html_e( 'Fast - 1 credit per run', 'wpforo' ); ?></option>
+					<option value="balanced"><?php esc_html_e( 'Balanced - 2 credits per run', 'wpforo' ); ?></option>
+					<option value="advanced" selected="selected"><?php esc_html_e( 'Advanced - 3 credits per run (recommended for 20+ topics)', 'wpforo' ); ?></option>
+					<option value="premium"><?php esc_html_e( 'Premium - 4 credits per run (recommended for 20+ topics)', 'wpforo' ); ?></option>
 				</select>
-				<p class="description"><?php _e( 'All topics in one run are processed in a single AI call', 'wpforo' ); ?></p>
+				<p class="description"><?php esc_html_e( 'All topics in one run are processed in a single AI call', 'wpforo' ); ?></p>
 			</div>
 
 			<div class="wpforo-ai-form-field wpforo-ai-form-field-half">
-				<label for="wpforo-ai-tag-config-credit_stop_threshold"><?php _e( 'Credit Stop Threshold', 'wpforo' ); ?></label>
+				<label for="wpforo-ai-tag-config-credit_stop_threshold"><?php esc_html_e( 'Credit Stop Threshold', 'wpforo' ); ?></label>
 				<input type="number" id="wpforo-ai-tag-config-credit_stop_threshold" name="config[credit_stop_threshold]" min="0" value="500" placeholder="0">
-				<p class="description"><?php _e( 'Stop when credits fall below this', 'wpforo' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Stop when credits fall below this', 'wpforo' ); ?></p>
 			</div>
 		</div>
 
@@ -1888,7 +1888,7 @@ function wpforo_ai_render_tag_maintenance_config( $forums ) {
 			<div class="wpforo-ai-form-field">
 				<label class="wpforo-ai-checkbox-item">
 					<input type="checkbox" name="config[auto_pause_on_limit]" value="1" checked>
-					<span><?php _e( 'Auto-pause when limit reached', 'wpforo' ); ?></span>
+					<span><?php esc_html_e( 'Auto-pause when limit reached', 'wpforo' ); ?></span>
 				</label>
 			</div>
 		</div>
@@ -1896,7 +1896,7 @@ function wpforo_ai_render_tag_maintenance_config( $forums ) {
 		<div class="wpforo-ai-estimated-credits-notice">
 			<span class="dashicons dashicons-info-outline"></span>
 			<span class="wpforo-ai-estimated-credits-text">
-				<?php _e( 'Estimated monthly usage:', 'wpforo' ); ?>
+				<?php esc_html_e( 'Estimated monthly usage:', 'wpforo' ); ?>
 				<strong class="wpforo-ai-estimated-credits-value">~120 credits</strong>
 			</span>
 		</div>
@@ -1904,9 +1904,9 @@ function wpforo_ai_render_tag_maintenance_config( $forums ) {
 		<div class="wpforo-ai-credit-saving-notice">
 			<span class="dashicons dashicons-saved"></span>
 			<span class="wpforo-ai-credit-saving-text">
-				<strong><?php _e( 'Credit Saving Tip:', 'wpforo' ); ?></strong>
-				<?php _e( 'Manual Run is available. Create this task as paused, then manually run it whenever you want.', 'wpforo' ); ?>
-				<span class="wpforo-ai-manual-run-cost"><?php _e( 'One manual run costs:', 'wpforo' ); ?> <strong class="wpforo-ai-manual-run-cost-value">4 credits</strong></span>
+				<strong><?php esc_html_e( 'Credit Saving Tip:', 'wpforo' ); ?></strong>
+				<?php esc_html_e( 'Manual Run is available. Create this task as paused, then manually run it whenever you want.', 'wpforo' ); ?>
+				<span class="wpforo-ai-manual-run-cost"><?php esc_html_e( 'One manual run costs:', 'wpforo' ); ?> <strong class="wpforo-ai-manual-run-cost-value">4 credits</strong></span>
 			</span>
 		</div>
 	</div>

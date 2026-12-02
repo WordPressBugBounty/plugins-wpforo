@@ -24,10 +24,10 @@ if( $display_widget ) {
     ?>
     <div id="wpf-widget-profile" class="wpforo-block-profile wpforo-widget-wrap <?php echo esc_attr( $class ); ?>">
         <?php if( wpfval( $instance, 'title' ) && is_user_logged_in() ) : ?>
-            <h3 class="widget-title"><?php echo apply_filters( 'widget_title', $instance['title'] ); ?></h3>
+            <h3 class="widget-title"><?php echo wp_kses_post( apply_filters( 'widget_title', $instance['title'] ) ); ?></h3>
         <?php elseif( ! is_user_logged_in() ) : ?>
             <?php $title_guest = wpfval( $instance, 'title_guest' ) ? wpfval( $instance, 'title_guest' ) : apply_filters( 'wpforo_profile_widget_guest_title', __( 'Join Us!', 'wpforo' ) ); ?>
-            <h3 class="widget-title"><?php echo apply_filters( 'widget_title', $title_guest ); ?></h3>
+            <h3 class="widget-title"><?php echo wp_kses_post( apply_filters( 'widget_title', $title_guest ) ); ?></h3>
         <?php endif; ?>
 
         <div class="wpforo-widget-content">
@@ -37,7 +37,7 @@ if( $display_widget ) {
                     <div class="wpf-prof-header">
                         <?php if( ! wpfval( $instance, 'hide_avatar' ) && wpforo_setting( 'profiles', 'avatars' ) ): ?>
                             <div class="wpf-prof-avatar">
-                                <?php echo wpforo_user_avatar( $member, 80 ); ?>
+                                <?php echo wpforo_user_avatar( $member, 80 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Avatar <img> markup returned by WPF()->member->get_avatar(). ?>
                             </div>
                         <?php endif; ?>
                         <?php if( ! wpfval( $instance, 'hide_name' ) ): ?>
@@ -85,7 +85,7 @@ if( $display_widget ) {
                             <div class="wpf-prof-buttons">
                                 <?php WPF()->tpl->member_buttons( $member, 'wpforo\widgets\Profile' ) ?>
                                 <?php if( ! wpforo_is_bot() ) : ?>
-                                    <a href="<?php echo wpforo_logout_url() ?>" class="wpf-logout"
+                                    <a href="<?php echo esc_url( wpforo_logout_url() ) ?>" class="wpf-logout"
                                        title="<?php wpforo_phrase( 'Logout' ) ?>">
                                         <svg height="12" width="12" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
                                             <path fill="currentColor"
@@ -97,12 +97,12 @@ if( $display_widget ) {
                         <?php endif; ?>
                     <?php elseif( ! wpforo_is_bot() ): ?>
                         <div class="wpf-prof-loginout">
-                            <a href="<?php echo wpforo_login_url(); ?>" class="wpf-button">
+                            <a href="<?php echo esc_url( wpforo_login_url() ); ?>" class="wpf-button">
                                 <svg height="12" width="12" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
                                     <path fill="currentColor"
                                           d="M416 448h-84c-6.6 0-12-5.4-12-12v-40c0-6.6 5.4-12 12-12h84c17.7 0 32-14.3 32-32V160c0-17.7-14.3-32-32-32h-84c-6.6 0-12-5.4-12-12V76c0-6.6-5.4-12-12-12h84c53 0 96 43 96 96v192c0 53-43 96-96 96zm-47-201L201 79c-15-15-41-4.5-41 17v96H24c-13.3 0-24 10.7-24 24v96c0 13.3 10.7 24 24 24h136v96c0 21.5 26 32 41 17l168-168c9.3-9.4 9.3-24.6 0-34z"/>
                                 </svg> <?php wpforo_phrase( 'Login' ) ?></a> &nbsp;
-                            <a href="<?php echo wpforo_register_url(); ?>" class="wpf-button">
+                            <a href="<?php echo esc_url( wpforo_register_url() ); ?>" class="wpf-button">
                                 <svg height="12" width="12" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512">
                                     <path fill="currentColor"
                                           d="M96 128a128 128 0 1 1 256 0A128 128 0 1 1 96 128zM0 482.3C0 383.8 79.8 304 178.3 304h91.4C368.2 304 448 383.8 448 482.3c0 16.4-13.3 29.7-29.7 29.7H29.7C13.3 512 0 498.7 0 482.3zM504 312V248H440c-13.3 0-24-10.7-24-24s10.7-24 24-24h64V136c0-13.3 10.7-24 24-24s24 10.7 24 24v64h64c13.3 0 24 10.7 24 24s-10.7 24-24 24H552v64c0 13.3-10.7 24-24 24s-24-10.7-24-24z"/>

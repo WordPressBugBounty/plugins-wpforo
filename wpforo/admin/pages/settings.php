@@ -1,8 +1,10 @@
 <?php
 // Exit if accessed directly
 if( ! defined( 'ABSPATH' ) ) exit;
+// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request parameters that select what this admin screen displays.
 if( ! WPF()->usergroup->can( 'ms' ) ) exit;
 $tab = sanitize_key( (string) wpfval( $_GET, 'wpf_tab' ) );
+$wpf_page = sanitize_key( (string) wpfval( $_GET, 'page' ) );
 WPF()->settings->init_info();
 ?>
 
@@ -40,19 +42,19 @@ WPF()->settings->init_info();
                 </div>
             </div>
             <div class="wpf-section-imp-exp">
-                <a href="<?php echo admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'settings' ) . '&wpf_settings_imp_exp=export' ); ?>">
+                <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'settings' ) . '&wpf_settings_imp_exp=export' ) ); ?>">
                     <button class="button-secondary">
                         <svg height="24" width="24" viewBox="0 0 640 512">
                             <path fill="currentColor"
                                   d="M537.6 226.6c4.1-10.7 6.4-22.4 6.4-34.6c0-53-43-96-96-96c-19.7 0-38.1 6-53.3 16.2C367 64.2 315.3 32 256 32c-88.4 0-160 71.6-160 160c0 2.7.1 5.4.2 8.1C40.2 219.8 0 273.2 0 336c0 79.5 64.5 144 144 144h368c70.7 0 128-57.3 128-128c0-61.9-44-113.6-102.4-125.4m-132.9 88.7L299.3 420.7c-6.2 6.2-16.4 6.2-22.6 0L171.3 315.3c-10.1-10.1-2.9-27.3 11.3-27.3H248V176c0-8.8 7.2-16 16-16h48c8.8 0 16 7.2 16 16v112h65.4c14.2 0 21.4 17.2 11.3 27.3"></path>
-                        </svg>&nbsp;<?php _e( 'Export', 'wpforo' ) ?></button> &nbsp;
+                        </svg>&nbsp;<?php esc_html_e( 'Export', 'wpforo' ) ?></button> &nbsp;
                 </a>
-                <a href="<?php echo admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'settings' ) . '&wpf_settings_imp_exp=import' ); ?>">
+                <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'settings' ) . '&wpf_settings_imp_exp=import' ) ); ?>">
                     <button class="button-secondary">
                         <svg height="24" width="24" viewBox="0 0 640 512">
                             <path fill="currentColor"
                                   d="M537.6 226.6c4.1-10.7 6.4-22.4 6.4-34.6c0-53-43-96-96-96c-19.7 0-38.1 6-53.3 16.2C367 64.2 315.3 32 256 32c-88.4 0-160 71.6-160 160c0 2.7.1 5.4.2 8.1C40.2 219.8 0 273.2 0 336c0 79.5 64.5 144 144 144h368c70.7 0 128-57.3 128-128c0-61.9-44-113.6-102.4-125.4M393.4 288H328v112c0 8.8-7.2 16-16 16h-48c-8.8 0-16-7.2-16-16V288h-65.4c-14.3 0-21.4-17.2-11.3-27.3l105.4-105.4c6.2-6.2 16.4-6.2 22.6 0l105.4 105.4c10.1 10.1 2.9 27.3-11.3 27.3"></path>
-                        </svg>&nbsp;<?php _e( 'Import', 'wpforo' ) ?></button>
+                        </svg>&nbsp;<?php esc_html_e( 'Import', 'wpforo' ) ?></button>
                 </a>
             </div>
 			
@@ -61,8 +63,8 @@ WPF()->settings->init_info();
                     <!-- Settings Content start -->
                     <div class="wpf-box wpf-setcon" style="width: 100%;">
                         <div class="wpf-setcon-head">
-							<?php echo esc_html( __( ucfirst( $_GET['wpf_settings_imp_exp'] ), 'wpforo' ) ); ?>
-                            <a class="wpf-back" href="<?php echo esc_url_raw( admin_url( "admin.php?page=" . wpfval( $_GET, 'page' ) ) ); ?>"><span
+							<?php echo esc_html( __( ucfirst( $imp_exp ), 'wpforo' ) ); ?>
+                            <a class="wpf-back" href="<?php echo esc_url_raw( admin_url( "admin.php?page=" . $wpf_page ) ); ?>"><span
                                         class="dashicons dashicons-arrow-left-alt2"></span><?php esc_html_e( "Back", "wpforo" ) ?></a>
                         </div>
                         <div class="wpf-setcon-body" style="padding-top: 20px;">
@@ -77,8 +79,8 @@ WPF()->settings->init_info();
                 <div class="wpf-box-wrap wpf-settings-home">
 					<?php
 					foreach( WPF()->settings->info->core as $tab_key => $setting ) {
-						if( ( $_GET['page'] === 'wpforo-base-settings' && ! $setting['base'] && is_wpforo_multiboard(
-								) ) || ( $_GET['page'] !== 'wpforo-base-settings' && $setting['base'] && is_wpforo_multiboard() ) ) {
+						if( ( $wpf_page === 'wpforo-base-settings' && ! $setting['base'] && is_wpforo_multiboard(
+								) ) || ( $wpf_page !== 'wpforo-base-settings' && $setting['base'] && is_wpforo_multiboard() ) ) {
 							continue;
 						}
 						?>
@@ -88,16 +90,16 @@ WPF()->settings->init_info();
                                 <img src="<?php echo esc_url_raw( WPFORO_URL . "/assets/images/dashboard/" . $setting["status"] . ".png" ); ?>">
                             </div>
                             <div class="wpf-box-head">
-                                <a href="<?php echo esc_url_raw( admin_url( "admin.php?page=" . $_GET['page'] . "&wpf_tab=" . $tab_key ) ); ?>"
+                                <a href="<?php echo esc_url_raw( admin_url( "admin.php?page=" . $wpf_page . "&wpf_tab=" . $tab_key ) ); ?>"
                                    title="<?php esc_attr_e( "Open Settings", "wpforo" ) ?>">
-									<?php echo $setting["icon"]; ?>
+									<?php echo $setting["icon"]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static inline SVG icon defined in code. ?>
                                 </a>
                             </div>
                             <div class="wpf-box-foot">
                                 <div class="wpf-box-title">
-                                    <a href="<?php echo esc_url_raw( admin_url( "admin.php?page=" . $_GET['page'] . "&wpf_tab=" . $tab_key ) ); ?>"
+                                    <a href="<?php echo esc_url_raw( admin_url( "admin.php?page=" . $wpf_page . "&wpf_tab=" . $tab_key ) ); ?>"
                                        title="<?php esc_attr_e( "Open Settings", "wpforo" ) ?>">
-										<?php echo $setting["title"] ?>
+										<?php echo esc_html( $setting["title"] ) ?>
                                     </a>
                                 </div>
                                 <div class="wpf-box-arrow">
@@ -119,8 +121,8 @@ WPF()->settings->init_info();
                 <!-- wpf-box-wrap start -->
                 <div class="wpf-box-wrap wpf-box-addons wpf-settings-home">
 					<?php foreach( WPF()->settings->info->addons as $addon_key => $addon ) {
-						if( ( $_GET['page'] === 'wpforo-base-settings' && ! $addon['base'] && is_wpforo_multiboard(
-								) ) || ( $_GET['page'] !== 'wpforo-base-settings' && $addon['base'] && is_wpforo_multiboard() ) ) {
+						if( ( $wpf_page === 'wpforo-base-settings' && ! $addon['base'] && is_wpforo_multiboard(
+								) ) || ( $wpf_page !== 'wpforo-base-settings' && $addon['base'] && is_wpforo_multiboard() ) ) {
 							continue;
 						}
 						?>
@@ -130,16 +132,16 @@ WPF()->settings->init_info();
                                 <img src="<?php echo esc_url_raw( WPFORO_URL . "/assets/images/dashboard/" . $addon["status"] . ".png" ); ?>" alt="">
                             </div>
                             <div class="wpf-box-head">
-                                <a href="<?php echo esc_url_raw( admin_url( "admin.php?page=" . $_GET['page'] . "&wpf_tab=" . $addon_key ) ); ?>"
+                                <a href="<?php echo esc_url_raw( admin_url( "admin.php?page=" . $wpf_page . "&wpf_tab=" . $addon_key ) ); ?>"
                                    title="<?php esc_attr_e( "Open Settings", "wpforo" ) ?>">
-									<?php echo $addon["icon"]; ?>
+									<?php echo $addon["icon"]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static inline SVG icon defined in code. ?>
                                 </a>
                             </div>
                             <div class="wpf-box-foot">
                                 <div class="wpf-box-title">
-                                    <a href="<?php echo esc_url_raw( admin_url( "admin.php?page=" . $_GET['page'] . "&wpf_tab=" . $addon_key ) ); ?>"
+                                    <a href="<?php echo esc_url_raw( admin_url( "admin.php?page=" . $wpf_page . "&wpf_tab=" . $addon_key ) ); ?>"
                                        title="<?php esc_attr_e( "Open Settings", "wpforo" ) ?>">
-										<?php echo $addon["title"] ?>
+										<?php echo esc_html( $addon["title"] ) ?>
                                     </a>
                                 </div>
                                 <div class="wpf-box-arrow">
@@ -161,7 +163,7 @@ WPF()->settings->init_info();
 						<?php $setting = ( wpfkey( WPF()->settings->info->core, $tab ) ) ? WPF()->settings->info->core[ $tab ] : WPF()->settings->info->addons[ $tab ]; ?>
                         <div class="wpf-setcon-head">
 							<?php echo esc_html( $setting["title"] ); ?>
-                            <a class="wpf-back" href="<?php echo esc_url_raw( admin_url( "admin.php?page=" . wpfval( $_GET, 'page' ) ) ); ?>"><span
+                            <a class="wpf-back" href="<?php echo esc_url_raw( admin_url( "admin.php?page=" . $wpf_page ) ); ?>"><span
                                         class="dashicons dashicons-arrow-left-alt2"></span><?php esc_html_e( "Back", "wpforo" ) ?></a>
                         </div>
                         <div class="wpf-setcon-body">
@@ -187,8 +189,8 @@ WPF()->settings->init_info();
 											<?php endif; ?>
                                         </div>
                                         <div style="order: -1;">
-                                            <input type="submit" class="button" value="<?php _e( 'Reset Options', 'wpforo' ); ?>" name="reset"
-                                                   onclick="return confirm('<?php _e( 'Do you really want to reset options?', 'wpforo' ) ?>')"/>
+                                            <input type="submit" class="button" value="<?php esc_html_e( 'Reset Options', 'wpforo' ); ?>" name="reset"
+                                                   onclick="return confirm('<?php echo esc_js( __( 'Do you really want to reset options?', 'wpforo' ) ) ?>')"/>
                                         </div>
                                     </div>
                                 </form>

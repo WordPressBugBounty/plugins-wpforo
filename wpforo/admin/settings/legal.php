@@ -10,18 +10,18 @@
             </svg>
             <div>
                 <h3 style="font-weight:600; padding:0 0 5px 0; margin:0; color:#666666; font-size: 18px;">
-					<?php _e( 'Forum Privacy Policy and GDPR compliant', 'wpforo' ) ?> &nbsp;|&nbsp; <a href="https://wpforo.com/docs/wpforo-v3/gdpr/" rel="noreferrer"
-                                                                                                        style="text-decoration: none; font-weight: normal;" target="_blank"><?php _e(
+					<?php esc_html_e( 'Forum Privacy Policy and GDPR compliant', 'wpforo' ) ?> &nbsp;|&nbsp; <a href="https://wpforo.com/docs/wpforo-v3/gdpr/" rel="noreferrer"
+                                                                                                        style="text-decoration: none; font-weight: normal;" target="_blank"><?php esc_html_e(
 							'Documentation',
 							'wpforo'
 						); ?></a>
                 </h3>
                 <p class="wpf-info">
-					<?php _e(
+					<?php esc_html_e(
 						'The General Data Protection Regulation (GDPR) (Regulation (EU) 2016/679) is a regulation by which the European Parliament, the Council of the European Union and the European Commission intend to strengthen and unify data protection for all individuals within the European Union (EU). After four years of preparation and debate the GDPR was finally approved by the EU Parliament on 14 April 2016. Enforcement date: 25 May 2018 - at which time those organizations in non-compliance may face heavy fines. More info at',
 						'wpforo'
 					); ?>
-                    <a href="https://www.eugdpr.org/key-changes.html" title="<?php _e( 'GDPR Key Changes', 'wpforo' ) ?>" target="_blank" rel="noreferrer">GDPR Portal</a>
+                    <a href="https://www.eugdpr.org/key-changes.html" title="<?php esc_html_e( 'GDPR Key Changes', 'wpforo' ) ?>" target="_blank" rel="noreferrer">GDPR Portal</a>
                 </p>
             </div>
         </div>
@@ -40,7 +40,7 @@ WPF()->settings->form_field( 'legal', 'cookies' );
 ?>
 
     <div class="wpf-subtitle">
-        <span class="dashicons dashicons-admin-users"></span> <?php _e( 'Forum Rules', 'wpforo' ) ?>
+        <span class="dashicons dashicons-admin-users"></span> <?php esc_html_e( 'Forum Rules', 'wpforo' ) ?>
     </div>
 <?php
 WPF()->settings->form_field( 'legal', 'rules_checkbox' );

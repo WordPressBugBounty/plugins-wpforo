@@ -217,7 +217,7 @@ class ActionsService {
     }
     
     private function verify_admin(): bool {
-        if( ! current_user_can( 'administrator' ) ) {
+        if( ! current_user_can( 'activate_plugins' ) ) {
             wp_send_json_error( [ 'message' => __( 'Permission denied', 'gvectors' ) ] );
             
             return false;
@@ -227,6 +227,9 @@ class ActionsService {
             
             return false;
         }
+        
+        // An administrator is using the Addons page: store requests are allowed for the rest of this request
+        $this->addonsService->licenseService->apiService->allow_user_requests();
         
         return true;
     }
@@ -238,7 +241,7 @@ class ActionsService {
     public function ajax_get_prices(): void {
         if( ! $this->verify_admin() ) return;
         
-        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( $_POST['product_id'] ) : '';
+        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( empty( $product_id ) ) {
             wp_send_json_error( [ 'message' => __( 'Product ID required', 'gvectors' ) ] );
             
@@ -254,10 +257,11 @@ class ActionsService {
     }
     
     public function ajax_check_overlap(): void {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( ! $this->verify_admin() ) return;
         
-        $price_id   = isset( $_POST['price_id'] ) ? sanitize_text_field( $_POST['price_id'] ) : '';
-        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( $_POST['product_id'] ) : '';
+        $price_id   = isset( $_POST['price_id'] ) ? sanitize_text_field( wp_unslash( $_POST['price_id'] ) ) : '';
+        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : '';
         
         if( empty( $price_id ) || empty( $product_id ) ) {
             wp_send_json_success( [ 'overlap_type' => 'none', 'message' => '', 'overlapping_licenses' => [] ] );
@@ -272,6 +276,7 @@ class ActionsService {
             $error = $response['error'] ?? __( 'Failed to check overlap', 'gvectors' );
             wp_send_json_error( [ 'message' => $error ] );
         }
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
     
     // ==========================================
@@ -279,21 +284,22 @@ class ActionsService {
     // ==========================================
     
     public function ajax_create_checkout(): void {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( ! $this->verify_admin() ) return;
         
-        $price_id = isset( $_POST['price_id'] ) ? sanitize_text_field( $_POST['price_id'] ) : '';
+        $price_id = isset( $_POST['price_id'] ) ? sanitize_text_field( wp_unslash( $_POST['price_id'] ) ) : '';
         if( empty( $price_id ) ) {
             wp_send_json_error( [ 'message' => __( 'Price ID required', 'gvectors' ) ] );
             
             return;
         }
         
-        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( $_POST['product_id'] ) : '';
+        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : '';
         
         $custom_data      = [];
         $checkout_options = null;
         if( ! empty( $_POST['checkout_options'] ) && is_array( $_POST['checkout_options'] ) ) {
-            $checkout_options = $this->sanitize_checkout_options( $_POST['checkout_options'] );
+            $checkout_options = $this->sanitize_checkout_options( wp_unslash( $_POST['checkout_options'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitised key by key in sanitize_checkout_options().
         }
         
         $response = $this->addonsService->licenseService->apiService->create_checkout( $price_id, $product_id, $custom_data, $checkout_options );
@@ -304,6 +310,7 @@ class ActionsService {
             $error = $response['error'] ?? __( 'Failed to create checkout', 'gvectors' );
             wp_send_json_error( [ 'message' => $error ] );
         }
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     /**
@@ -402,6 +409,9 @@ class ActionsService {
         if( isset( $handled[ $key ] ) ) return;
         $handled[ $key ] = true;
 
+        // Follow-up of a checkout an administrator started on the Addons page, scheduled at that moment
+        $this->addonsService->licenseService->apiService->allow_user_requests();
+
         $response = $this->addonsService->licenseService->apiService->check_abandoned( $transaction_id, $minutes );
         if( empty( $response['success'] ) ) return;
 
@@ -447,7 +457,7 @@ class ActionsService {
     public function ajax_verify_transaction(): void {
         if( ! $this->verify_admin() ) return;
         
-        $transaction_id = isset( $_POST['transaction_id'] ) ? sanitize_text_field( $_POST['transaction_id'] ) : '';
+        $transaction_id = isset( $_POST['transaction_id'] ) ? sanitize_text_field( wp_unslash( $_POST['transaction_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( empty( $transaction_id ) ) {
             wp_send_json_error( [ 'message' => __( 'Transaction ID required', 'gvectors' ) ] );
             
@@ -518,10 +528,11 @@ class ActionsService {
     // ==========================================
     
     public function ajax_activate_license(): void {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( ! $this->verify_admin() ) return;
         
-        $license_key = isset( $_POST['license_key'] ) ? sanitize_text_field( $_POST['license_key'] ) : '';
-        $product_id  = isset( $_POST['product_id'] ) ? sanitize_text_field( $_POST['product_id'] ) : '';
+        $license_key = isset( $_POST['license_key'] ) ? sanitize_text_field( wp_unslash( $_POST['license_key'] ) ) : '';
+        $product_id  = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : '';
         
         if( empty( $license_key ) ) {
             wp_send_json_error( [ 'message' => __( 'License key required', 'gvectors' ) ] );
@@ -542,13 +553,15 @@ class ActionsService {
             $error = $response['error'] ?? __( 'Failed to activate license', 'gvectors' );
             wp_send_json_error( [ 'message' => $error ] );
         }
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
     
     public function ajax_activate_by_transaction(): void {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( ! $this->verify_admin() ) return;
         
-        $transaction_id = isset( $_POST['transaction_id'] ) ? sanitize_text_field( $_POST['transaction_id'] ) : '';
-        $product_id     = isset( $_POST['product_id'] ) ? sanitize_text_field( $_POST['product_id'] ) : '';
+        $transaction_id = isset( $_POST['transaction_id'] ) ? sanitize_text_field( wp_unslash( $_POST['transaction_id'] ) ) : '';
+        $product_id     = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : '';
         
         if( empty( $transaction_id ) ) {
             wp_send_json_error( [ 'message' => __( 'Transaction ID required', 'gvectors' ) ] );
@@ -569,14 +582,16 @@ class ActionsService {
             $error = $response['error'] ?? __( 'Failed to activate licenses by transaction', 'gvectors' );
             wp_send_json_error( [ 'message' => $error ] );
         }
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
     
     public function ajax_unified_activate(): void {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( ! $this->verify_admin() ) return;
         
         // Empty key = activate-by-domain (proxy auto-detects all key types)
-        $key        = isset( $_POST['key'] ) ? sanitize_text_field( $_POST['key'] ) : '';
-        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( $_POST['product_id'] ) : '';
+        $key        = isset( $_POST['key'] ) ? sanitize_text_field( wp_unslash( $_POST['key'] ) ) : '';
+        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : '';
         
         $response = $this->addonsService->licenseService->activate_unified( $key, $product_id );
         
@@ -602,6 +617,7 @@ class ActionsService {
         }
         
         wp_send_json_error( [ 'message' => $response['error'] ?? __( 'Could not activate. Please check your key.', 'gvectors' ) ] );
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
     
     /**
@@ -636,7 +652,7 @@ class ActionsService {
     public function ajax_deactivate_license(): void {
         if( ! $this->verify_admin() ) return;
         
-        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( $_POST['product_id'] ) : '';
+        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( empty( $product_id ) ) {
             wp_send_json_error( [ 'message' => __( 'Product ID required', 'gvectors' ) ] );
             
@@ -657,7 +673,7 @@ class ActionsService {
         
         // Batch-validates ALL licenses in one API call (or uses cache).
         // product_id is optional — when omitted, returns a summary for all.
-        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( $_POST['product_id'] ) : '';
+        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         $result     = $this->addonsService->licenseService->validate_with_cache( $product_id );
         
         $all_licenses = $result['all_licenses'] ?? $this->addonsService->licenseService->get_all();
@@ -704,7 +720,7 @@ class ActionsService {
     public function ajax_install_addon(): void {
         if( ! $this->verify_admin() ) return;
         
-        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( $_POST['product_id'] ) : '';
+        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( empty( $product_id ) ) {
             wp_send_json_error( [ 'message' => __( 'Product ID required', 'gvectors' ) ] );
             
@@ -725,7 +741,7 @@ class ActionsService {
     public function ajax_activate_addon(): void {
         if( ! $this->verify_admin() ) return;
         
-        $plugin_file = isset( $_POST['plugin_file'] ) ? sanitize_text_field( $_POST['plugin_file'] ) : '';
+        $plugin_file = isset( $_POST['plugin_file'] ) ? sanitize_text_field( wp_unslash( $_POST['plugin_file'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( empty( $plugin_file ) ) {
             wp_send_json_error( [ 'message' => __( 'Plugin file required', 'gvectors' ) ] );
             
@@ -743,7 +759,7 @@ class ActionsService {
     public function ajax_deactivate_addon(): void {
         if( ! $this->verify_admin() ) return;
         
-        $plugin_file = isset( $_POST['plugin_file'] ) ? sanitize_text_field( $_POST['plugin_file'] ) : '';
+        $plugin_file = isset( $_POST['plugin_file'] ) ? sanitize_text_field( wp_unslash( $_POST['plugin_file'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( empty( $plugin_file ) ) {
             wp_send_json_error( [ 'message' => __( 'Plugin file required', 'gvectors' ) ] );
             
@@ -761,7 +777,7 @@ class ActionsService {
     public function ajax_install_activate_addon(): void {
         if( ! $this->verify_admin() ) return;
         
-        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( $_POST['product_id'] ) : '';
+        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( empty( $product_id ) ) {
             wp_send_json_error( [ 'message' => __( 'Product ID required', 'gvectors' ) ] );
             
@@ -785,7 +801,7 @@ class ActionsService {
     public function ajax_install_verified_copy(): void {
         if( ! $this->verify_admin() ) return;
         
-        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( $_POST['product_id'] ) : '';
+        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( empty( $product_id ) ) {
             wp_send_json_error( [ 'message' => __( 'Product ID required', 'gvectors' ) ] );
             
@@ -809,7 +825,7 @@ class ActionsService {
     public function ajax_download_addon(): void {
         if( ! $this->verify_admin() ) return;
         
-        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( $_POST['product_id'] ) : '';
+        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( empty( $product_id ) ) {
             wp_send_json_error( [ 'message' => __( 'Product ID required', 'gvectors' ) ] );
             
@@ -831,7 +847,7 @@ class ActionsService {
     public function ajax_cancel_subscription(): void {
         if( ! $this->verify_admin() ) return;
         
-        $subscription_id = isset( $_POST['subscription_id'] ) ? sanitize_text_field( $_POST['subscription_id'] ) : '';
+        $subscription_id = isset( $_POST['subscription_id'] ) ? sanitize_text_field( wp_unslash( $_POST['subscription_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( empty( $subscription_id ) ) {
             wp_send_json_error( [ 'message' => __( 'Subscription ID required', 'gvectors' ) ] );
             
@@ -850,7 +866,7 @@ class ActionsService {
     public function ajax_resume_subscription(): void {
         if( ! $this->verify_admin() ) return;
         
-        $subscription_id = isset( $_POST['subscription_id'] ) ? sanitize_text_field( $_POST['subscription_id'] ) : '';
+        $subscription_id = isset( $_POST['subscription_id'] ) ? sanitize_text_field( wp_unslash( $_POST['subscription_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( empty( $subscription_id ) ) {
             wp_send_json_error( [ 'message' => __( 'Subscription ID required', 'gvectors' ) ] );
             
@@ -869,7 +885,7 @@ class ActionsService {
     public function ajax_update_payment(): void {
         if( ! $this->verify_admin() ) return;
         
-        $subscription_id = isset( $_POST['subscription_id'] ) ? sanitize_text_field( $_POST['subscription_id'] ) : '';
+        $subscription_id = isset( $_POST['subscription_id'] ) ? sanitize_text_field( wp_unslash( $_POST['subscription_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( empty( $subscription_id ) ) {
             wp_send_json_error( [ 'message' => __( 'Subscription ID required', 'gvectors' ) ] );
             
@@ -888,7 +904,7 @@ class ActionsService {
     public function ajax_get_portal_url(): void {
         if( ! $this->verify_admin() ) return;
         
-        $subscription_id = isset( $_POST['subscription_id'] ) ? sanitize_text_field( $_POST['subscription_id'] ) : '';
+        $subscription_id = isset( $_POST['subscription_id'] ) ? sanitize_text_field( wp_unslash( $_POST['subscription_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( empty( $subscription_id ) ) {
             wp_send_json_error( [ 'message' => __( 'Subscription ID required', 'gvectors' ) ] );
             
@@ -911,7 +927,7 @@ class ActionsService {
     public function ajax_start_trial(): void {
         if( ! $this->verify_admin() ) return;
         
-        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( $_POST['product_id'] ) : '';
+        $product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( empty( $product_id ) ) {
             wp_send_json_error( [ 'message' => __( 'Product ID required', 'gvectors' ) ] );
             
@@ -982,7 +998,7 @@ class ActionsService {
     public function ajax_save_pending_transaction( bool $shouldClear = false ): void {
         if( ! $this->verify_admin() ) return;
         
-        $transaction_id = isset( $_POST['transaction_id'] ) ? sanitize_text_field( $_POST['transaction_id'] ) : '';
+        $transaction_id = isset( $_POST['transaction_id'] ) ? sanitize_text_field( wp_unslash( $_POST['transaction_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( empty( $transaction_id ) ) {
             wp_send_json_error( [ 'message' => __( 'Transaction ID required', 'gvectors' ) ] );
             
@@ -1009,7 +1025,7 @@ class ActionsService {
     public function ajax_get_timeline(): void {
         if( ! $this->verify_admin() ) return;
         
-        $license_key = isset( $_POST['license_key'] ) ? sanitize_text_field( $_POST['license_key'] ) : '';
+        $license_key = isset( $_POST['license_key'] ) ? sanitize_text_field( wp_unslash( $_POST['license_key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_admin().
         if( empty( $license_key ) ) {
             wp_send_json_error( [ 'message' => __( 'License key required', 'gvectors' ) ] );
             

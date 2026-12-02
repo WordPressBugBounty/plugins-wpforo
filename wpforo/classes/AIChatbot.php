@@ -395,7 +395,7 @@ class AIChatbot {
 
 		// Set title from first user message if empty (25 chars max)
 		if ( empty( $conversation['title'] ) && $conversation['message_count'] == 0 ) {
-			$title = trim( strip_tags( $message_content ) );
+			$title = trim( wp_strip_all_tags( $message_content ) );
 			$updates['title'] = mb_strlen( $title ) > 25 ? mb_substr( $title, 0, 25 ) . '...' : $title;
 			$formats[] = '%s';
 		}
@@ -574,8 +574,8 @@ class AIChatbot {
 			$custom_message = str_replace( '{add_topic_url}', esc_url( $add_topic_url ), $custom_message );
 
 			// Use custom message with HTML preserved (sanitize with allowed tags)
-			$allowed_tags = '<a><br><p><img><strong><em><ul><ol><li>';
-			return strip_tags( $custom_message, $allowed_tags );
+			$allowed_tags = [ 'a' => [ 'href' => true, 'title' => true, 'target' => true, 'rel' => true, 'class' => true ], 'br' => [], 'p' => [ 'class' => true ], 'img' => [ 'src' => true, 'alt' => true, 'title' => true, 'width' => true, 'height' => true, 'class' => true ], 'strong' => [], 'em' => [], 'ul' => [], 'ol' => [], 'li' => [] ];
+			return wp_kses( $custom_message, $allowed_tags );
 		}
 
 		// Default message if no custom message set
@@ -816,6 +816,7 @@ class AIChatbot {
 	 * AJAX: Send a chat message
 	 */
 	public function ajax_send_message() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by $this->verify_ajax_nonce().
 		$this->verify_ajax_nonce( 'wpforo_ai_chatbot', 'nonce' );
 
 		// Check rate limit (users have daily limits, moderators exempt)
@@ -836,9 +837,9 @@ class AIChatbot {
 		$local_context = [];
 		if ( ! empty( $_POST['local_context'] ) ) {
 			$local_context = [
-				'current_topic_title'   => sanitize_text_field( wpfval( $_POST['local_context'], 'topic_title' ) ),
-				'current_forum_name'    => sanitize_text_field( wpfval( $_POST['local_context'], 'forum_name' ) ),
-				'current_topic_content' => sanitize_textarea_field( wpfval( $_POST['local_context'], 'topic_content' ) ),
+				'current_topic_title'   => sanitize_text_field( wp_unslash( $_POST['local_context']['topic_title'] ?? '' ) ),
+				'current_forum_name'    => sanitize_text_field( wp_unslash( $_POST['local_context']['forum_name'] ?? '' ) ),
+				'current_topic_content' => sanitize_textarea_field( wp_unslash( $_POST['local_context']['topic_content'] ?? '' ) ),
 			];
 		}
 
@@ -849,6 +850,7 @@ class AIChatbot {
 		}
 
 		$this->send_success( $result );
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 
 	/**
@@ -877,7 +879,7 @@ class AIChatbot {
 			$this->send_error( __( 'You do not have permission to use the chatbot', 'wpforo' ), 403 );
 		}
 
-		$conversation_id = isset( $_GET['conversation_id'] ) ? intval( $_GET['conversation_id'] ) : 0;
+		$conversation_id = isset( $_GET['conversation_id'] ) ? intval( $_GET['conversation_id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce is verified in this function by $this->verify_ajax_nonce().
 		if ( ! $conversation_id ) {
 			$this->send_error( __( 'Missing conversation ID', 'wpforo' ), 400 );
 		}
@@ -928,8 +930,8 @@ class AIChatbot {
 
 		// Convert line breaks to <br> and sanitize HTML
 		$welcome = nl2br( $welcome );
-		$allowed_tags = '<a><br><p><strong><em><ul><ol><li>';
-		$welcome = strip_tags( $welcome, $allowed_tags );
+		$allowed_tags = [ 'a' => [ 'href' => true, 'title' => true, 'target' => true, 'rel' => true, 'class' => true ], 'br' => [], 'p' => [ 'class' => true ], 'strong' => [], 'em' => [], 'ul' => [], 'ol' => [], 'li' => [] ];
+		$welcome = wp_kses( $welcome, $allowed_tags );
 
 		$this->send_success( [
 			'conversation'    => $conversation,

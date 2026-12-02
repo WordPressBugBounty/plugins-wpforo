@@ -24,7 +24,7 @@ function wpforo_ai_render_not_connected_state() {
 		<!-- Connection Status Box -->
 		<div class="wpforo-ai-box wpforo-ai-connection-box">
 			<div class="wpforo-ai-box-header" style="display: flex; justify-content: space-between; align-items: center;">
-				<h2 style="margin: 0;"><?php _e( 'Connection Status', 'wpforo' ); ?></h2>
+				<h2 style="margin: 0;"><?php esc_html_e( 'Connection Status', 'wpforo' ); ?></h2>
 				<form method="post" action="" style="margin: 0;">
 					<?php wp_nonce_field( 'wpforo_ai_refresh_status' ); ?>
 					<input type="hidden" name="wpforo_ai_action" value="refresh_status">
@@ -36,25 +36,25 @@ function wpforo_ai_render_not_connected_state() {
 			<div class="wpforo-ai-box-body">
 				<div class="wpforo-ai-status-badge status-warning">
 					<span class="dashicons dashicons-warning"></span>
-					<?php _e( 'Not Connected', 'wpforo' ); ?>
+					<?php esc_html_e( 'Not Connected', 'wpforo' ); ?>
 				</div>
 
 				<p class="wpforo-ai-description" style="display: none;">
-					<?php _e( 'Connect your forum to wpForo AI to unlock powerful AI features including semantic search, content creation, moderation, and intelligent assistance.', 'wpforo' ); ?>
+					<?php esc_html_e( 'Connect your forum to wpForo AI to unlock powerful AI features including semantic search, content creation, moderation, and intelligent assistance.', 'wpforo' ); ?>
 				</p>
 
 				<div class="wpforo-ai-callout">
-					<strong><?php _e( 'Start with 500 FREE credits, then subscribe to an AI Plan whenever you\'re ready! Activate AI features in one click!', 'wpforo' ); ?></strong>
+					<strong><?php esc_html_e( 'Start with 500 FREE credits, then subscribe to an AI Plan whenever you\'re ready! Activate AI features in one click!', 'wpforo' ); ?></strong>
 				</div>
 
 				<?php if ( $block_localhost ) : ?>
 					<div class="wpforo-ai-localhost-warning">
 						<span class="dashicons dashicons-warning"></span>
-						<?php _e( 'API key generation is only available for live websites. Please deploy your site to a public domain to connect to wpForo AI.', 'wpforo' ); ?>
+						<?php esc_html_e( 'API key generation is only available for live websites. Please deploy your site to a public domain to connect to wpForo AI.', 'wpforo' ); ?>
 					</div>
 					<button type="button" class="button button-primary button-hero" disabled>
 						<span class="dashicons dashicons-admin-plugins" style="vertical-align: sub;"></span>
-						<?php _e( 'Connect to wpForo AI Features', 'wpforo' ); ?>
+						<?php esc_html_e( 'Connect to wpForo AI Features', 'wpforo' ); ?>
 					</button>
 				<?php else : ?>
 					<form method="post" action="" id="wpforo-ai-connect-form">
@@ -68,10 +68,10 @@ function wpforo_ai_render_not_connected_state() {
 								<span style="font-size: 13px; line-height: 1.5;">
 									<?php
 									printf(
-										__( 'I have read and agree to the %1$s and %2$s. I understand that my forum content will be processed by %3$s service as described in these documents.', 'wpforo' ),
-										'<a href="#" class="wpforo-ai-legal-link" data-document="terms" style="text-decoration: none;">' . __( 'Terms of Service', 'wpforo' ) . '</a>',
-										'<a href="#" class="wpforo-ai-legal-link" data-document="privacy" style="text-decoration: none;">' . __( 'Privacy Policy', 'wpforo' ) . '</a>',
-                                        '<a href="https://wpforo.com/gvectors-ai/" target="_blank" style="text-decoration: none;">' . __( 'gVectors AI', 'wpforo' ) . '</a>',
+										/* translators: 1: link, 2: link, 3: link */ esc_html__( 'I have read and agree to the %1$s and %2$s. I understand that my forum content will be processed by %3$s service as described in these documents.', 'wpforo' ),
+										'<a href="#" class="wpforo-ai-legal-link" data-document="terms" style="text-decoration: none;">' . esc_html__( 'Terms of Service', 'wpforo' ) . '</a>',
+										'<a href="#" class="wpforo-ai-legal-link" data-document="privacy" style="text-decoration: none;">' . esc_html__( 'Privacy Policy', 'wpforo' ) . '</a>',
+                                        '<a href="https://wpforo.com/gvectors-ai/" target="_blank" style="text-decoration: none;">' . esc_html__( 'gVectors AI', 'wpforo' ) . '</a>',
 									);
 									?>
 								</span>
@@ -80,7 +80,7 @@ function wpforo_ai_render_not_connected_state() {
 
 						<button type="submit" class="button button-primary button-hero" id="wpforo-ai-connect-btn">
 							<span class="dashicons dashicons-admin-plugins" style="vertical-align: sub;"></span>
-							<?php _e( 'Connect to wpForo AI Features', 'wpforo' ); ?>
+							<?php esc_html_e( 'Connect to wpForo AI Features', 'wpforo' ); ?>
 						</button>
 					</form>
 				<?php endif; ?>
@@ -100,7 +100,7 @@ function wpforo_ai_render_not_connected_state() {
 						</div>
 						<div class="wpforo-ai-modal-footer">
 							<button type="button" class="button button-primary wpforo-ai-modal-close-btn">
-								<?php _e( 'Close', 'wpforo' ); ?>
+								<?php esc_html_e( 'Close', 'wpforo' ); ?>
 							</button>
 						</div>
 					</div>
@@ -117,7 +117,7 @@ function wpforo_ai_render_not_connected_state() {
 		<!-- Features Preview Box -->
 		<div class="wpforo-ai-box wpforo-ai-features-preview-box">
 			<div class="wpforo-ai-box-header">
-				<h2><?php _e( 'wpForo AI Features', 'wpforo' ); ?></h2>
+				<h2><?php esc_html_e( 'wpForo AI Features', 'wpforo' ); ?></h2>
 			</div>
 			<div class="wpforo-ai-box-body">
 				<?php wpforo_ai_render_features_preview(); ?>
@@ -145,7 +145,7 @@ function wpforo_ai_render_pending_approval_state( $status ) {
 		<!-- Connection Status Box -->
 		<div class="wpforo-ai-box wpforo-ai-connection-box">
 			<div class="wpforo-ai-box-header" style="display: flex; justify-content: space-between; align-items: center;">
-				<h2 style="margin: 0;"><?php _e( 'Connection Status', 'wpforo' ); ?></h2>
+				<h2 style="margin: 0;"><?php esc_html_e( 'Connection Status', 'wpforo' ); ?></h2>
 				<form method="post" action="" style="margin: 0;">
 					<?php wp_nonce_field( 'wpforo_ai_refresh_status' ); ?>
 					<input type="hidden" name="wpforo_ai_action" value="refresh_status">
@@ -157,18 +157,18 @@ function wpforo_ai_render_pending_approval_state( $status ) {
 			<div class="wpforo-ai-box-body">
 				<div class="wpforo-ai-status-badge status-pending">
 					<span class="dashicons dashicons-clock"></span>
-					<?php _e( 'Awaiting Activation', 'wpforo' ); ?>
+					<?php esc_html_e( 'Awaiting Activation', 'wpforo' ); ?>
 				</div>
 
 				<p class="wpforo-ai-description">
-					<?php _e( 'Your API key has been generated and your account is registered. An administrator will review and activate your account shortly.', 'wpforo' ); ?>
+					<?php esc_html_e( 'Your API key has been generated and your account is registered. An administrator will review and activate your account shortly.', 'wpforo' ); ?>
 				</p>
 
 				<div class="wpforo-ai-callout wpforo-ai-callout-info">
 					<span class="dashicons dashicons-info"></span>
 					<?php
 					printf(
-						__( 'Once activated, you will have %s free credits to get started with AI features.', 'wpforo' ),
+						/* translators: %s: HTML strong tag */ esc_html__( 'Once activated, you will have %s free credits to get started with AI features.', 'wpforo' ),
 						'<strong>' . number_format( $credits_total ) . '</strong>'
 					);
 					?>
@@ -181,7 +181,7 @@ function wpforo_ai_render_pending_approval_state( $status ) {
 						<input type="hidden" name="wpforo_ai_action" value="refresh_status">
 						<button type="submit" class="button">
 							<span class="dashicons dashicons-update" style="vertical-align: middle;"></span>
-							<?php _e( 'Check Activation Status', 'wpforo' ); ?>
+							<?php esc_html_e( 'Check Activation Status', 'wpforo' ); ?>
 						</button>
 					</form>
 
@@ -190,7 +190,7 @@ function wpforo_ai_render_pending_approval_state( $status ) {
 						<?php wp_nonce_field( 'wpforo_ai_disconnect' ); ?>
 						<input type="hidden" name="wpforo_ai_action" value="disconnect">
 						<button type="submit" class="button wpforo-ai-disconnect-btn">
-							<?php _e( 'Cancel Registration', 'wpforo' ); ?>
+							<?php esc_html_e( 'Cancel Registration', 'wpforo' ); ?>
 						</button>
 					</form>
 				</div>
@@ -203,7 +203,7 @@ function wpforo_ai_render_pending_approval_state( $status ) {
 		<!-- Features Preview Box -->
 		<div class="wpforo-ai-box wpforo-ai-features-preview-box">
 			<div class="wpforo-ai-box-header">
-				<h2><?php _e( 'Available After Activation', 'wpforo' ); ?></h2>
+				<h2><?php esc_html_e( 'Available After Activation', 'wpforo' ); ?></h2>
 			</div>
 			<div class="wpforo-ai-box-body">
 				<?php wpforo_ai_render_features_preview(); ?>
@@ -230,7 +230,7 @@ function wpforo_ai_render_inactive_state( $status ) {
 		<!-- Connection Status Box -->
 		<div class="wpforo-ai-box wpforo-ai-connection-box">
 			<div class="wpforo-ai-box-header" style="display: flex; justify-content: space-between; align-items: center;">
-				<h2 style="margin: 0;"><?php _e( 'Connection Status', 'wpforo' ); ?></h2>
+				<h2 style="margin: 0;"><?php esc_html_e( 'Connection Status', 'wpforo' ); ?></h2>
 				<form method="post" action="" style="margin: 0;">
 					<?php wp_nonce_field( 'wpforo_ai_refresh_status' ); ?>
 					<input type="hidden" name="wpforo_ai_action" value="refresh_status">
@@ -242,19 +242,19 @@ function wpforo_ai_render_inactive_state( $status ) {
 			<div class="wpforo-ai-box-body">
 				<div class="wpforo-ai-status-badge status-inactive">
 					<span class="dashicons dashicons-marker"></span>
-					<?php _e( 'Temporarily Inactive', 'wpforo' ); ?>
+					<?php esc_html_e( 'Temporarily Inactive', 'wpforo' ); ?>
 				</div>
 
 				<p class="wpforo-ai-description">
-					<?php _e( 'Your wpForo AI account has been temporarily deactivated by an administrator. AI features are currently unavailable.', 'wpforo' ); ?>
+					<?php esc_html_e( 'Your wpForo AI account has been temporarily deactivated by an administrator. AI features are currently unavailable.', 'wpforo' ); ?>
 				</p>
 
 				<div class="wpforo-ai-callout wpforo-ai-callout-warning">
 					<span class="dashicons dashicons-info"></span>
 					<?php
 					printf(
-						__( 'Please %s if you believe this is an error or if you need assistance reactivating your account.', 'wpforo' ),
-						'<a href="https://wpforo.com/login-register/?tab=login" target="_blank">' . __( 'open a support ticket', 'wpforo' ) . '</a>'
+						/* translators: %s: link */ esc_html__( 'Please %s if you believe this is an error or if you need assistance reactivating your account.', 'wpforo' ),
+						'<a href="https://wpforo.com/login-register/?tab=login" target="_blank">' . esc_html__( 'open a support ticket', 'wpforo' ) . '</a>'
 					);
 					?>
 				</div>
@@ -266,7 +266,7 @@ function wpforo_ai_render_inactive_state( $status ) {
 						<input type="hidden" name="wpforo_ai_action" value="refresh_status">
 						<button type="submit" class="button">
 							<span class="dashicons dashicons-update" style="vertical-align: middle;"></span>
-							<?php _e( 'Check Account Status', 'wpforo' ); ?>
+							<?php esc_html_e( 'Check Account Status', 'wpforo' ); ?>
 						</button>
 					</form>
 				</div>
@@ -279,7 +279,7 @@ function wpforo_ai_render_inactive_state( $status ) {
 		<!-- Features Preview Box (disabled state) -->
 		<div class="wpforo-ai-box wpforo-ai-features-preview-box" style="opacity: 0.6;">
 			<div class="wpforo-ai-box-header">
-				<h2><?php _e( 'Features Unavailable', 'wpforo' ); ?></h2>
+				<h2><?php esc_html_e( 'Features Unavailable', 'wpforo' ); ?></h2>
 			</div>
 			<div class="wpforo-ai-box-body">
 				<?php wpforo_ai_render_features_preview(); ?>
@@ -385,13 +385,13 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 		<!-- Connection Status Box -->
 		<div class="wpforo-ai-box wpforo-ai-connection-box">
 			<div class="wpforo-ai-box-header">
-				<h2><?php _e( 'Connection Status', 'wpforo' ); ?></h2>
+				<h2><?php esc_html_e( 'Connection Status', 'wpforo' ); ?></h2>
 				<form method="post" action="" class="wpforo-ai-refresh-form">
 					<?php wp_nonce_field( 'wpforo_ai_refresh_status' ); ?>
 					<input type="hidden" name="wpforo_ai_action" value="refresh_status">
 					<button type="submit" class="button button-small" title="<?php esc_attr_e( 'Refresh Status', 'wpforo' ); ?>">
 						<span class="dashicons dashicons-update"></span>
-						<?php _e( 'Refresh', 'wpforo' ); ?>
+						<?php esc_html_e( 'Refresh', 'wpforo' ); ?>
 					</button>
 				</form>
 			</div>
@@ -399,14 +399,14 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 			<div class="wpforo-ai-status-badge status-success">
 				<?php if ( $is_post_purchase ) : ?>
 					<span class="dashicons dashicons-update dashicons-spin"></span>
-					<?php _e( 'Subscription plan is being updated...', 'wpforo' ); ?>
+					<?php esc_html_e( 'Subscription plan is being updated...', 'wpforo' ); ?>
 				<?php else : ?>
 					<span class="dashicons dashicons-yes-alt"></span>
 					<?php
 					if ( $is_free_trial ) {
-						_e( 'Connected (Free Trial)', 'wpforo' );
+						esc_html_e( 'Connected (Free Trial)', 'wpforo' );
 					} else {
-						printf( __( 'Connected (%s Plan)', 'wpforo' ), esc_html( ucfirst( $plan ) ) );
+						printf( /* translators: %s: plan */ esc_html__( 'Connected (%s Plan)', 'wpforo' ), esc_html( ucfirst( $plan ) ) );
 					}
 					?>
 				<?php endif; ?>
@@ -414,11 +414,11 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 
 				<div class="wpforo-ai-connection-details">
 					<div class="detail-row">
-						<span class="detail-label"><?php _e( 'Tenant ID:', 'wpforo' ); ?></span>
+						<span class="detail-label"><?php esc_html_e( 'Tenant ID:', 'wpforo' ); ?></span>
 						<code class="detail-value"><?php echo esc_html( $tenant_id ); ?></code>
 					</div>
 					<div class="detail-row">
-						<span class="detail-label"><?php _e( 'API Key:', 'wpforo' ); ?></span>
+						<span class="detail-label"><?php esc_html_e( 'API Key:', 'wpforo' ); ?></span>
 						<code class="detail-value wpforo-ai-key-masked" data-key-full="hidden"><?php echo esc_html( $api_key_masked ); ?></code>
 					</div>
 
@@ -427,7 +427,7 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 					<div class="detail-row wpforo-ai-license-activation" style="flex-direction: column; align-items: flex-start;">
 						<a href="#" class="wpforo-ai-license-toggle" onclick="jQuery('.wpforo-ai-license-fields').slideToggle(200); jQuery(this).find('.dashicons').toggleClass('dashicons-arrow-right-alt2 dashicons-arrow-down-alt2'); return false;" style="text-decoration: none; color: #666; font-size: 13px;">
 							<span class="dashicons dashicons-arrow-right-alt2" style="vertical-align: middle; font-size: 16px; width: 16px; height: 16px;"></span>
-							<?php _e( 'Activate by License ID (Freemius payment only)', 'wpforo' ); ?>
+							<?php esc_html_e( 'Activate by License ID (Freemius payment only)', 'wpforo' ); ?>
 						</a>
 						<div class="wpforo-ai-license-fields" style="display: none; margin-top: 10px;">
 							<div class="license-input-wrapper">
@@ -439,14 +439,14 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 								>
 								<button type="button" class="button button-secondary wpforo-ai-activate-license-btn">
 									<span class="dashicons dashicons-yes-alt" style="vertical-align: middle; font-size: 18px; line-height: 16px;"></span>
-									<?php _e( 'Activate License', 'wpforo' ); ?>
+									<?php esc_html_e( 'Activate License', 'wpforo' ); ?>
 								</button>
 								<span class="spinner" style="float: none; margin-top: 0;"></span>
 							</div>
 							<p class="description" style="margin-top: 5px; color: #111;">
-								<?php _e( 'If your Freemius plan was not activated automatically after purchase, enter your License ID here.', 'wpforo' ); ?>
+								<?php esc_html_e( 'If your Freemius plan was not activated automatically after purchase, enter your License ID here.', 'wpforo' ); ?>
 								<br>
-								<?php _e( 'You can find your License ID in the purchase confirmation email from Freemius.', 'wpforo' ); ?>
+								<?php esc_html_e( 'You can find your License ID in the purchase confirmation email from Freemius.', 'wpforo' ); ?>
 							</p>
 							<div class="wpforo-ai-license-result" style="display: none; margin-top: 10px; min-width: 220px;"></div>
 						</div>
@@ -458,7 +458,7 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 					<div class="detail-row wpforo-ai-paddle-activation" style="flex-direction: column; align-items: flex-start;">
 						<a href="#" class="wpforo-ai-paddle-toggle" onclick="jQuery('.wpforo-ai-paddle-fields').slideToggle(200); jQuery(this).find('.dashicons').toggleClass('dashicons-arrow-right-alt2 dashicons-arrow-down-alt2'); return false;" style="text-decoration: none; color: #666; font-size: 13px;">
 							<span class="dashicons dashicons-arrow-right-alt2" style="vertical-align: middle; font-size: 16px; width: 16px; height: 16px;"></span>
-							<?php _e( 'Activate by Transaction ID (Paddle payment only)', 'wpforo' ); ?>
+							<?php esc_html_e( 'Activate by Transaction ID (Paddle payment only)', 'wpforo' ); ?>
 						</a>
 						<div class="wpforo-ai-paddle-fields" style="display: none; margin-top: 10px;">
 							<div class="license-input-wrapper">
@@ -470,14 +470,14 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 								>
 								<button type="button" class="button button-secondary wpforo-ai-activate-paddle-txn-btn">
 									<span class="dashicons dashicons-yes-alt" style="vertical-align: middle; font-size: 18px; line-height: 16px;"></span>
-									<?php _e( 'Activate Transaction', 'wpforo' ); ?>
+									<?php esc_html_e( 'Activate Transaction', 'wpforo' ); ?>
 								</button>
 								<span class="spinner" style="float: none; margin-top: 0;"></span>
 							</div>
 							<p class="description" style="margin-top: 5px; color: #111;">
-								<?php _e( 'If your Paddle payment was not registered automatically, enter your Transaction ID here.', 'wpforo' ); ?>
+								<?php esc_html_e( 'If your Paddle payment was not registered automatically, enter your Transaction ID here.', 'wpforo' ); ?>
 								<br>
-								<?php _e( 'You can find the Transaction ID in invoice file of the payment confirmation email from Paddle.', 'wpforo' ); ?>
+								<?php esc_html_e( 'You can find the Transaction ID in invoice file of the payment confirmation email from Paddle.', 'wpforo' ); ?>
 							</p>
 							<div class="wpforo-ai-paddle-result" style="display: none; margin-top: 10px; min-width: 220px;"></div>
 						</div>
@@ -487,29 +487,29 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 					<div class="detail-row wpforo-ai-key-actions">
 						<?php if ( $bonus_credits_claimed ) : ?>
 							<!-- Bonus Credits Already Claimed -->
-                            <span class="detail-label"><?php _e( 'Bonus Credits:', 'wpforo' ); ?></span>
+                            <span class="detail-label"><?php esc_html_e( 'Bonus Credits:', 'wpforo' ); ?></span>
 							<button type="button" class="button wpforo-ai-bonus-credits-btn claimed" disabled>
 								<span class="dashicons dashicons-awards"></span>
-								<?php printf( __( 'Granted Extra Free Credits %s', 'wpforo' ), number_format( $bonus_credits_amount ) ); ?>
+								<?php printf( /* translators: %s: bonus credits amount */ esc_html__( 'Granted Extra Free Credits %s', 'wpforo' ), number_format( $bonus_credits_amount ) ); ?>
 							</button>
 						<?php elseif ( $bonus_credits_eligible ) : ?>
 							<!-- Request Bonus Credits Button -->
-                            <span class="detail-label"><?php _e( 'Bonus Credits:', 'wpforo' ); ?></span>
+                            <span class="detail-label"><?php esc_html_e( 'Bonus Credits:', 'wpforo' ); ?></span>
 							<button type="button" class="button wpforo-ai-bonus-credits-btn eligible">
 								<span class="dashicons dashicons-star-filled"></span>
-								<?php _e( 'Request Free Credits for Forum Content Indexing', 'wpforo' ); ?>
+								<?php esc_html_e( 'Request Free Credits for Forum Content Indexing', 'wpforo' ); ?>
 							</button>
 							<span class="spinner wpforo-ai-bonus-spinner" style="float: none; margin-top: 0;"></span>
 						<?php endif; ?>
 						<!-- Disconnect Service -->
 						<button type="button" class="button button-secondary wpforo-ai-disconnect-btn">
 							<span class="dashicons dashicons-dismiss"></span>
-							<?php _e( 'Disconnect Service', 'wpforo' ); ?>
+							<?php esc_html_e( 'Disconnect Service', 'wpforo' ); ?>
 						</button>
 						<!-- Disconnect and Remove All Data -->
 						<button type="button" class="button button-secondary wpforo-ai-disconnect-purge-btn" style="color: #b32d2e; border-color: #b32d2e;">
 							<span class="dashicons dashicons-trash"></span>
-							<?php _e( 'Disconnect and Remove All Data', 'wpforo' ); ?>
+							<?php esc_html_e( 'Disconnect and Remove All Data', 'wpforo' ); ?>
 						</button>
 					</div>
 				</div>
@@ -517,27 +517,27 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 				<!-- Credits Display -->
 				<div class="wpforo-ai-credits-section">
 					<div class="credits-header">
-						<h3><?php _e( 'AI Credits', 'wpforo' ); ?></h3>
+						<h3><?php esc_html_e( 'AI Credits', 'wpforo' ); ?></h3>
 						<div class="credits-numbers">
 							<strong><?php echo number_format( $credits_remaining ); ?></strong>
 							<span>/</span>
 							<span><?php echo number_format( $credits_baseline ); ?></span>
-							<span class="credits-label"><?php _e( 'remaining', 'wpforo' ); ?></span>
+							<span class="credits-label"><?php esc_html_e( 'remaining', 'wpforo' ); ?></span>
 						</div>
 					</div>
 					<div class="credits-progress-bar">
-						<div class="credits-progress-fill <?php echo wpforo_ai_get_credit_status_class( $credits_percent ); ?>" style="width: <?php echo esc_attr( $credits_percent ); ?>%;"></div>
+						<div class="credits-progress-fill <?php echo esc_attr( wpforo_ai_get_credit_status_class( $credits_percent ) ); ?>" style="width: <?php echo esc_attr( $credits_percent ); ?>%;"></div>
 					</div>
 					<div class="credits-info">
 						<?php
 						if ( $is_free_trial && ! empty( $expires_at ) ) {
 							printf(
-								__( 'Trial expires: %s', 'wpforo' ),
+								/* translators: %s: HTML strong tag */ esc_html__( 'Trial expires: %s', 'wpforo' ),
 								'<strong>' . esc_html( wpforo_ai_format_date( $expires_at ) ) . '</strong>'
 							);
 						} elseif ( ! empty( $renews_at ) ) {
 							printf(
-								__( 'Next billing: %s', 'wpforo' ),
+								/* translators: %s: HTML strong tag */ esc_html__( 'Next billing: %s', 'wpforo' ),
 								'<strong>' . esc_html( wpforo_ai_format_date( $renews_at ) ) . '</strong>'
 							);
 						}
@@ -548,7 +548,7 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 					<div class="credits-cap-info" style="margin-top: 5px; font-size: 12px; color: #666; text-align: right;">
 						<span class="dashicons dashicons-info-outline" style="font-size: 14px; width: 14px; height: 14px; vertical-align: text-top;"></span>
 						<?php printf(
-							__( 'Maximum credit accumulation (one year of subscription plan credits): %s', 'wpforo' ),
+							/* translators: %s: HTML strong tag */ esc_html__( 'Maximum credit accumulation (one year of subscription plan credits): %s', 'wpforo' ),
 							'<strong>' . number_format( $max_credits ) . '</strong>'
 						); ?>
 					</div>
@@ -561,7 +561,7 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 						<p>
                             <?php
                             printf(
-                                __( 'You\'re on Free Trial. Expires on %s. Upgrade to  continue using all AI features!', 'wpforo' ),
+                                /* translators: %s: ai format date */ esc_html__( 'You\'re on Free Trial. Expires on %s. Upgrade to  continue using all AI features!', 'wpforo' ),
                                 esc_html( wpforo_ai_format_date( $expires_at ) )
                             );
                             ?>
@@ -570,7 +570,7 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 				<?php else : ?>
 					<div class="wpforo-ai-success-box" style="display: none;">
 						<span class="dashicons dashicons-yes-alt"></span>
-						<p><?php printf( __( 'All features of %s plan are unlocked!', 'wpforo' ), $plan); ?></p>
+						<p><?php printf( /* translators: %s: plan */ esc_html__( 'All features of %s plan are unlocked!', 'wpforo' ), esc_html( $plan )); ?></p>
 					</div>
 				<?php endif; ?>
 
@@ -579,7 +579,7 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 						<span class="dashicons dashicons-money-alt" style="font-size: 16px; width: 16px; height: 16px; vertical-align: text-bottom;"></span>
 						<?php
 						$provider_labels = array_map( function( $p ) { return '<strong>' . esc_html( ucfirst( $p ) ) . '</strong>'; }, $payment_providers );
-						printf( __( 'Payment: %s', 'wpforo' ), implode( ' + ', $provider_labels ) );
+						printf( /* translators: %s: provider labels */ esc_html__( 'Payment: %s', 'wpforo' ), wp_kses_post( implode( ' + ', $provider_labels ) ) );
 						?>
 					</div>
 				<?php endif; ?>
@@ -589,19 +589,19 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 					<?php if ( $is_free_trial ) : ?>
 						<button type="button" class="button button-primary button-large" onclick="document.getElementById('wpforo-ai-plans').scrollIntoView({ behavior: 'smooth' })">
 							<span class="dashicons dashicons-cart"></span>
-							<?php _e( 'Upgrade Now / View Subscription Plans', 'wpforo' ); ?>&nbsp;
+							<?php esc_html_e( 'Upgrade Now / View Subscription Plans', 'wpforo' ); ?>&nbsp;
 						</button>
 					<?php else : ?>
 						<?php foreach ( $payment_providers as $provider ) : ?>
 							<a href="<?php echo esc_url( wpforo_ai_get_manage_subscription_url( $provider ) ); ?>" class="button button-secondary wpf-manage-subscription wpf-provider-<?php echo esc_attr( $provider ); ?>" target="_blank">
 								<span class="dashicons dashicons-admin-generic"></span>
-								<?php printf( __( 'Manage Subscription (%s)', 'wpforo' ), esc_html( ucfirst( $provider ) ) ); ?>
+								<?php printf( /* translators: %s: provider */ esc_html__( 'Manage Subscription (%s)', 'wpforo' ), esc_html( ucfirst( $provider ) ) ); ?>
 							</a>
 						<?php endforeach; ?>
 						<?php if ( $plan === 'starter' || $plan === 'professional' ) : ?>
 							<button type="button" class="button button-secondary wpforo-ai-upgrade-btn" data-plan="business" data-tenant-id="<?php echo esc_attr( $tenant_id ); ?>">
 								<span class="dashicons dashicons-cart"></span>
-								<?php _e( 'Upgrade to Business', 'wpforo' ); ?>
+								<?php esc_html_e( 'Upgrade to Business', 'wpforo' ); ?>
 							</button>
 						<?php endif; ?>
 					<?php endif; ?>
@@ -618,7 +618,7 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 		<!-- Available Features Box -->
 		<div class="wpforo-ai-box wpforo-ai-features-box">
 			<div class="wpforo-ai-box-header">
-				<h2><?php echo $is_free_trial ? __( 'Available AI Features', 'wpforo' ) : __( 'Active AI Features', 'wpforo' ); ?></h2>
+				<h2><?php echo $is_free_trial ? esc_html__( 'Available AI Features', 'wpforo' ) : esc_html__( 'Active AI Features', 'wpforo' ); ?></h2>
 			</div>
 			<div class="wpforo-ai-box-body">
 				<?php wpforo_ai_render_features_list( $features, $usage, $is_free_trial, $status ); ?>
@@ -628,7 +628,7 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 		<!-- Pricing Plans Box -->
 		<div id="wpforo-ai-plans" class="wpforo-ai-box wpforo-ai-upgrade-box">
 			<div class="wpforo-ai-box-header">
-				<h2><?php echo $is_free_trial ? __( 'Upgrade Your Plan', 'wpforo' ) : __( 'Subscription Plans', 'wpforo' ); ?></h2>
+				<h2><?php echo $is_free_trial ? esc_html__( 'Upgrade Your Plan', 'wpforo' ) : esc_html__( 'Subscription Plans', 'wpforo' ); ?></h2>
 			</div>
 			<div class="wpforo-ai-box-body">
 				<?php wpforo_ai_render_pricing_table( $tenant_id, $subscription ); ?>
@@ -639,7 +639,7 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 		<?php if ( ! $is_free_trial ) : ?>
 			<div class="wpforo-ai-box wpforo-ai-credit-packs-box">
 				<div class="wpforo-ai-box-header">
-					<h2><?php _e( 'Buy Additional Credits', 'wpforo' ); ?></h2>
+					<h2><?php esc_html_e( 'Buy Additional Credits', 'wpforo' ); ?></h2>
 				</div>
 				<div class="wpforo-ai-box-body">
 					<?php wpforo_ai_render_credit_packs( $tenant_id ); ?>
@@ -650,7 +650,7 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 		<!-- Usage Statistics Box -->
 		<div class="wpforo-ai-box wpforo-ai-usage-box">
 			<div class="wpforo-ai-box-header">
-				<h2><?php _e( 'Usage Statistics', 'wpforo' ); ?></h2>
+				<h2><?php esc_html_e( 'Usage Statistics', 'wpforo' ); ?></h2>
 			</div>
 			<div class="wpforo-ai-box-body">
 				<?php wpforo_ai_render_usage_stats( $usage, $credits_used, $usage_lifetime, $plan ); ?>
@@ -660,20 +660,20 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 		<!-- Account Information Box -->
 		<div class="wpforo-ai-box wpforo-ai-advanced-box">
 			<div class="wpforo-ai-box-header">
-				<h2><?php _e( 'Account Information', 'wpforo' ); ?></h2>
+				<h2><?php esc_html_e( 'Account Information', 'wpforo' ); ?></h2>
 			</div>
 			<div class="wpforo-ai-box-body">
 				<div class="wpforo-ai-advanced-info">
 					<div class="info-row">
-						<span class="info-label"><?php _e( 'Forum URL:', 'wpforo' ); ?></span>
+						<span class="info-label"><?php esc_html_e( 'Forum URL:', 'wpforo' ); ?></span>
 						<span class="info-value"><?php echo esc_html( get_site_url() ); ?></span>
 					</div>
 					<div class="info-row">
-						<span class="info-label"><?php _e( 'Admin Email:', 'wpforo' ); ?></span>
+						<span class="info-label"><?php esc_html_e( 'Admin Email:', 'wpforo' ); ?></span>
 						<span class="info-value"><?php echo esc_html( get_option( 'admin_email' ) ); ?></span>
 					</div>
 					<div class="info-row">
-						<span class="info-label"><?php _e( 'Tenant ID:', 'wpforo' ); ?></span>
+						<span class="info-label"><?php esc_html_e( 'Tenant ID:', 'wpforo' ); ?></span>
 						<code class="info-value"><?php echo esc_html( $tenant_id ); ?></code>
 					</div>
 				</div>
@@ -690,17 +690,17 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 			<input type="hidden" name="wpforo_ai_action" value="disconnect">
 			<div class="wpforo-ai-disconnect-warning">
 				<span class="dashicons dashicons-warning"></span>
-				<p><strong><?php _e( 'Warning: This will disconnect your forum from wpForo AI service.', 'wpforo' ); ?></strong></p>
-				<p><?php _e( 'Your credits will be preserved and restored when you reconnect. Your indexed content will be deleted after 30 days. You can reconnect anytime with the same site URL.', 'wpforo' ); ?></p>
+				<p><strong><?php esc_html_e( 'Warning: This will disconnect your forum from wpForo AI service.', 'wpforo' ); ?></strong></p>
+				<p><?php esc_html_e( 'Your credits will be preserved and restored when you reconnect. Your indexed content will be deleted after 30 days. You can reconnect anytime with the same site URL.', 'wpforo' ); ?></p>
 			</div>
 			<p>
 				<label>
 					<input type="checkbox" name="confirm" value="1" required>
-					<?php _e( 'I understand and want to disconnect the service', 'wpforo' ); ?>
+					<?php esc_html_e( 'I understand and want to disconnect the service', 'wpforo' ); ?>
 				</label>
 			</p>
 			<p>
-				<label for="disconnect-reason"><?php _e( 'Reason (optional):', 'wpforo' ); ?></label>
+				<label for="disconnect-reason"><?php esc_html_e( 'Reason (optional):', 'wpforo' ); ?></label>
 				<textarea id="disconnect-reason" name="reason" rows="3" class="large-text" placeholder="<?php esc_attr_e( 'Help us improve by telling us why you\'re disconnecting', 'wpforo' ); ?>"></textarea>
 			</p>
 		</form>
@@ -712,17 +712,17 @@ function wpforo_ai_render_connected_state( $status, $mode = 'free_trial', $is_po
 			<input type="hidden" name="purge_data" value="1">
 			<div class="wpforo-ai-disconnect-warning" style="border-left-color: #b32d2e;">
 				<span class="dashicons dashicons-warning" style="color: #b32d2e;"></span>
-				<p><strong style="color: #b32d2e;"><?php _e( 'Warning: This will permanently delete ALL your data from gVectors AI servers.', 'wpforo' ); ?></strong></p>
-				<p><?php _e( 'This action will disconnect your forum and immediately delete all indexed content, embeddings, and tenant data from the AI service. This cannot be undone. Your credits will NOT be preserved.', 'wpforo' ); ?></p>
+				<p><strong style="color: #b32d2e;"><?php esc_html_e( 'Warning: This will permanently delete ALL your data from gVectors AI servers.', 'wpforo' ); ?></strong></p>
+				<p><?php esc_html_e( 'This action will disconnect your forum and immediately delete all indexed content, embeddings, and tenant data from the AI service. This cannot be undone. Your credits will NOT be preserved.', 'wpforo' ); ?></p>
 			</div>
 			<p>
 				<label>
 					<input type="checkbox" name="confirm" value="1" required>
-					<?php _e( 'I understand that all my data will be permanently deleted and want to proceed', 'wpforo' ); ?>
+					<?php esc_html_e( 'I understand that all my data will be permanently deleted and want to proceed', 'wpforo' ); ?>
 				</label>
 			</p>
 			<p>
-				<label for="disconnect-purge-reason"><?php _e( 'Reason (optional):', 'wpforo' ); ?></label>
+				<label for="disconnect-purge-reason"><?php esc_html_e( 'Reason (optional):', 'wpforo' ); ?></label>
 				<textarea id="disconnect-purge-reason" name="reason" rows="3" class="large-text" placeholder="<?php esc_attr_e( 'Help us improve by telling us why you\'re removing your data', 'wpforo' ); ?>"></textarea>
 			</p>
 		</form>
@@ -746,28 +746,28 @@ function wpforo_ai_render_expired_state( $status ) {
 	<div class="wpforo-ai-state wpforo-ai-expired-state">
 		<div class="wpforo-ai-box wpforo-ai-error-box" style="border-left: 4px solid #d63638;">
 			<div class="wpforo-ai-box-header">
-				<h2><?php _e( 'Subscription Status', 'wpforo' ); ?></h2>
+				<h2><?php esc_html_e( 'Subscription Status', 'wpforo' ); ?></h2>
 			</div>
 			<div class="wpforo-ai-box-body">
 				<div class="wpforo-ai-status-badge status-error">
 					<span class="dashicons dashicons-warning"></span>
-					<?php echo $is_trial ? __( 'Trial Expired', 'wpforo' ) : __( 'Subscription Expired', 'wpforo' ); ?>
+					<?php echo $is_trial ? esc_html__( 'Trial Expired', 'wpforo' ) : esc_html__( 'Subscription Expired', 'wpforo' ); ?>
 				</div>
 
 				<div class="wpforo-ai-error-message" style="margin: 20px 0;">
 					<?php if ( $is_trial ) : ?>
-						<p><strong><?php _e( 'Your free trial has expired.', 'wpforo' ); ?></strong></p>
-						<p><?php _e( 'To continue using AI features, please upgrade to a paid plan.', 'wpforo' ); ?></p>
+						<p><strong><?php esc_html_e( 'Your free trial has expired.', 'wpforo' ); ?></strong></p>
+						<p><?php esc_html_e( 'To continue using AI features, please upgrade to a paid plan.', 'wpforo' ); ?></p>
 					<?php else : ?>
-						<p><strong><?php _e( 'Your subscription has expired.', 'wpforo' ); ?></strong></p>
-						<p><?php _e( 'Please renew your subscription to continue using AI features.', 'wpforo' ); ?></p>
+						<p><strong><?php esc_html_e( 'Your subscription has expired.', 'wpforo' ); ?></strong></p>
+						<p><?php esc_html_e( 'Please renew your subscription to continue using AI features.', 'wpforo' ); ?></p>
 					<?php endif; ?>
 
 					<?php if ( ! empty( $expires_at ) ) : ?>
 						<p class="wpforo-ai-expiry-date" style="color: #666; font-size: 13px;">
 							<?php
 							printf(
-								__( 'Expired on: %s', 'wpforo' ),
+								/* translators: %s: HTML strong tag */ esc_html__( 'Expired on: %s', 'wpforo' ),
 								'<strong>' . esc_html( wpforo_ai_format_date( $expires_at ) ) . '</strong>'
 							);
 							?>
@@ -778,7 +778,7 @@ function wpforo_ai_render_expired_state( $status ) {
 				<div class="wpforo-ai-error-actions">
 					<button type="button" class="button button-primary button-large" onclick="document.getElementById('wpforo-ai-plans').scrollIntoView({ behavior: 'smooth' })">
 						<span class="dashicons dashicons-cart"></span>
-						<?php _e( 'Upgrade Now / View Subscription Plans', 'wpforo' ); ?>&nbsp;
+						<?php esc_html_e( 'Upgrade Now / View Subscription Plans', 'wpforo' ); ?>&nbsp;
 					</button>
 
 					<form method="post" action="" style="display: inline;">
@@ -786,7 +786,7 @@ function wpforo_ai_render_expired_state( $status ) {
 						<input type="hidden" name="wpforo_ai_action" value="refresh_status">
 						<button type="submit" class="button button-secondary">
 							<span class="dashicons dashicons-update"></span>
-							<?php _e( 'Check Status', 'wpforo' ); ?>
+							<?php esc_html_e( 'Check Status', 'wpforo' ); ?>
 						</button>
 					</form>
 				</div>
@@ -795,8 +795,8 @@ function wpforo_ai_render_expired_state( $status ) {
 					<p style="color: #666; font-size: 13px;">
 						<?php
 						printf(
-							__( 'Need help? %s', 'wpforo' ),
-							'<a href="https://wpforo.com/login-register/?tab=login" target="_blank">' . __( 'Open Support Ticket', 'wpforo' ) . '</a>'
+							/* translators: %s: link */ esc_html__( 'Need help? %s', 'wpforo' ),
+							'<a href="https://wpforo.com/login-register/?tab=login" target="_blank">' . esc_html__( 'Open Support Ticket', 'wpforo' ) . '</a>'
 						);
 						?>
 					</p>
@@ -810,7 +810,7 @@ function wpforo_ai_render_expired_state( $status ) {
 		<!-- Plans Section for expired users -->
 		<div id="wpforo-ai-plans" class="wpforo-ai-box" style="margin-top: 20px;">
 			<div class="wpforo-ai-box-header">
-				<h2><?php _e( 'Available Plans', 'wpforo' ); ?></h2>
+				<h2><?php esc_html_e( 'Available Plans', 'wpforo' ); ?></h2>
 			</div>
 			<div class="wpforo-ai-box-body">
 				<?php wpforo_ai_render_pricing_table( 'free_trial' ); ?>
@@ -844,32 +844,32 @@ function wpforo_ai_render_cancelled_state( $status ) {
 	<div class="wpforo-ai-state wpforo-ai-cancelled-state">
 		<div class="wpforo-ai-box wpforo-ai-error-box" style="border-left: 4px solid #d63638;">
 			<div class="wpforo-ai-box-header">
-				<h2><?php _e( 'Subscription Status', 'wpforo' ); ?></h2>
+				<h2><?php esc_html_e( 'Subscription Status', 'wpforo' ); ?></h2>
 			</div>
 			<div class="wpforo-ai-box-body">
 				<div class="wpforo-ai-status-badge status-error">
 					<span class="dashicons dashicons-warning"></span>
-					<?php echo $is_refunded ? __( 'Subscription Refunded', 'wpforo' ) : __( 'Subscription Cancelled', 'wpforo' ); ?>
+					<?php echo $is_refunded ? esc_html__( 'Subscription Refunded', 'wpforo' ) : esc_html__( 'Subscription Cancelled', 'wpforo' ); ?>
 				</div>
 
 				<div class="wpforo-ai-error-message" style="margin: 20px 0;">
 					<?php if ( $is_refunded ) : ?>
-						<p><strong><?php _e( 'Your subscription has been refunded.', 'wpforo' ); ?></strong></p>
-						<p><?php _e( 'AI features are currently disabled. You can purchase a new plan to reactivate the service, or disconnect to start fresh.', 'wpforo' ); ?></p>
+						<p><strong><?php esc_html_e( 'Your subscription has been refunded.', 'wpforo' ); ?></strong></p>
+						<p><?php esc_html_e( 'AI features are currently disabled. You can purchase a new plan to reactivate the service, or disconnect to start fresh.', 'wpforo' ); ?></p>
 					<?php else : ?>
-						<p><strong><?php _e( 'Your subscription has been cancelled.', 'wpforo' ); ?></strong></p>
-						<p><?php _e( 'AI features are currently disabled. You can purchase a new plan to reactivate the service, or disconnect to start fresh.', 'wpforo' ); ?></p>
+						<p><strong><?php esc_html_e( 'Your subscription has been cancelled.', 'wpforo' ); ?></strong></p>
+						<p><?php esc_html_e( 'AI features are currently disabled. You can purchase a new plan to reactivate the service, or disconnect to start fresh.', 'wpforo' ); ?></p>
 					<?php endif; ?>
 
 					<p style="color: #666; font-size: 13px;">
-						<?php _e( 'Your indexed content is still preserved. If you purchase a new plan, your data will be restored automatically.', 'wpforo' ); ?>
+						<?php esc_html_e( 'Your indexed content is still preserved. If you purchase a new plan, your data will be restored automatically.', 'wpforo' ); ?>
 					</p>
 				</div>
 
 				<div class="wpforo-ai-error-actions">
 					<button type="button" class="button button-primary button-large" onclick="document.getElementById('wpforo-ai-plans').scrollIntoView({ behavior: 'smooth' })">
 						<span class="dashicons dashicons-cart"></span>
-						<?php _e( 'Purchase New Plan', 'wpforo' ); ?>&nbsp;
+						<?php esc_html_e( 'Purchase New Plan', 'wpforo' ); ?>&nbsp;
 					</button>
 
 					<form method="post" action="" style="display: inline;">
@@ -877,28 +877,28 @@ function wpforo_ai_render_cancelled_state( $status ) {
 						<input type="hidden" name="wpforo_ai_action" value="refresh_status">
 						<button type="submit" class="button button-secondary">
 							<span class="dashicons dashicons-update"></span>
-							<?php _e( 'Check Status', 'wpforo' ); ?>
+							<?php esc_html_e( 'Check Status', 'wpforo' ); ?>
 						</button>
 					</form>
 
 					<a href="<?php echo esc_url( wpforo_ai_get_manage_subscription_url( $provider ) ); ?>" class="button button-secondary" target="_blank">
 						<span class="dashicons dashicons-admin-generic"></span>
-						<?php printf( __( 'Manage Subscription (%s)', 'wpforo' ), esc_html( ucfirst( $provider ) ) ); ?>
+						<?php printf( /* translators: %s: provider */ esc_html__( 'Manage Subscription (%s)', 'wpforo' ), esc_html( ucfirst( $provider ) ) ); ?>
 					</a>
 				</div>
 
 				<!-- Disconnect options -->
 				<div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #e0e0e0;">
 					<p style="color: #666; font-size: 13px; margin-bottom: 10px;">
-						<?php _e( 'Want to start fresh? Disconnect to remove the current connection and register again.', 'wpforo' ); ?>
+						<?php esc_html_e( 'Want to start fresh? Disconnect to remove the current connection and register again.', 'wpforo' ); ?>
 					</p>
 					<button type="button" class="button button-secondary wpforo-ai-disconnect-btn">
 						<span class="dashicons dashicons-dismiss"></span>
-						<?php _e( 'Disconnect Service', 'wpforo' ); ?>
+						<?php esc_html_e( 'Disconnect Service', 'wpforo' ); ?>
 					</button>
 					<button type="button" class="button button-secondary wpforo-ai-disconnect-purge-btn" style="color: #b32d2e; border-color: #b32d2e;">
 						<span class="dashicons dashicons-trash"></span>
-						<?php _e( 'Disconnect and Remove All Data', 'wpforo' ); ?>
+						<?php esc_html_e( 'Disconnect and Remove All Data', 'wpforo' ); ?>
 					</button>
 				</div>
 
@@ -906,8 +906,8 @@ function wpforo_ai_render_cancelled_state( $status ) {
 					<p style="color: #666; font-size: 13px;">
 						<?php
 						printf(
-							__( 'Need help? %s', 'wpforo' ),
-							'<a href="https://wpforo.com/login-register/?tab=login" target="_blank">' . __( 'Open Support Ticket', 'wpforo' ) . '</a>'
+							/* translators: %s: link */ esc_html__( 'Need help? %s', 'wpforo' ),
+							'<a href="https://wpforo.com/login-register/?tab=login" target="_blank">' . esc_html__( 'Open Support Ticket', 'wpforo' ) . '</a>'
 						);
 						?>
 					</p>
@@ -921,7 +921,7 @@ function wpforo_ai_render_cancelled_state( $status ) {
 		<!-- Plans Section -->
 		<div id="wpforo-ai-plans" class="wpforo-ai-box" style="margin-top: 20px;">
 			<div class="wpforo-ai-box-header">
-				<h2><?php _e( 'Available Plans', 'wpforo' ); ?></h2>
+				<h2><?php esc_html_e( 'Available Plans', 'wpforo' ); ?></h2>
 			</div>
 			<div class="wpforo-ai-box-body">
 				<?php wpforo_ai_render_pricing_table( 'free_trial' ); ?>
@@ -936,17 +936,17 @@ function wpforo_ai_render_cancelled_state( $status ) {
 			<input type="hidden" name="wpforo_ai_action" value="disconnect">
 			<div class="wpforo-ai-disconnect-warning">
 				<span class="dashicons dashicons-warning"></span>
-				<p><strong><?php _e( 'Warning: This will disconnect your forum from wpForo AI service.', 'wpforo' ); ?></strong></p>
-				<p><?php _e( 'Your credits will be preserved and restored when you reconnect. Your indexed content will be deleted after 30 days. You can reconnect anytime with the same site URL.', 'wpforo' ); ?></p>
+				<p><strong><?php esc_html_e( 'Warning: This will disconnect your forum from wpForo AI service.', 'wpforo' ); ?></strong></p>
+				<p><?php esc_html_e( 'Your credits will be preserved and restored when you reconnect. Your indexed content will be deleted after 30 days. You can reconnect anytime with the same site URL.', 'wpforo' ); ?></p>
 			</div>
 			<p>
 				<label>
 					<input type="checkbox" name="confirm" value="1" required>
-					<?php _e( 'I understand and want to disconnect the service', 'wpforo' ); ?>
+					<?php esc_html_e( 'I understand and want to disconnect the service', 'wpforo' ); ?>
 				</label>
 			</p>
 			<p>
-				<label for="disconnect-reason"><?php _e( 'Reason (optional):', 'wpforo' ); ?></label>
+				<label for="disconnect-reason"><?php esc_html_e( 'Reason (optional):', 'wpforo' ); ?></label>
 				<textarea id="disconnect-reason" name="reason" rows="3" class="large-text" placeholder="<?php esc_attr_e( 'Help us improve by telling us why you\'re disconnecting', 'wpforo' ); ?>"></textarea>
 			</p>
 		</form>
@@ -957,17 +957,17 @@ function wpforo_ai_render_cancelled_state( $status ) {
 			<input type="hidden" name="purge_data" value="1">
 			<div class="wpforo-ai-disconnect-warning" style="border-left-color: #b32d2e;">
 				<span class="dashicons dashicons-warning" style="color: #b32d2e;"></span>
-				<p><strong style="color: #b32d2e;"><?php _e( 'Warning: This will permanently delete ALL your data from gVectors AI servers.', 'wpforo' ); ?></strong></p>
-				<p><?php _e( 'This action will disconnect your forum and immediately delete all indexed content, embeddings, and tenant data from the AI service. This cannot be undone. Your credits will NOT be preserved.', 'wpforo' ); ?></p>
+				<p><strong style="color: #b32d2e;"><?php esc_html_e( 'Warning: This will permanently delete ALL your data from gVectors AI servers.', 'wpforo' ); ?></strong></p>
+				<p><?php esc_html_e( 'This action will disconnect your forum and immediately delete all indexed content, embeddings, and tenant data from the AI service. This cannot be undone. Your credits will NOT be preserved.', 'wpforo' ); ?></p>
 			</div>
 			<p>
 				<label>
 					<input type="checkbox" name="confirm" value="1" required>
-					<?php _e( 'I understand that all my data will be permanently deleted and want to proceed', 'wpforo' ); ?>
+					<?php esc_html_e( 'I understand that all my data will be permanently deleted and want to proceed', 'wpforo' ); ?>
 				</label>
 			</p>
 			<p>
-				<label for="disconnect-purge-reason"><?php _e( 'Reason (optional):', 'wpforo' ); ?></label>
+				<label for="disconnect-purge-reason"><?php esc_html_e( 'Reason (optional):', 'wpforo' ); ?></label>
 				<textarea id="disconnect-purge-reason" name="reason" rows="3" class="large-text" placeholder="<?php esc_attr_e( 'Help us improve by telling us why you\'re removing your data', 'wpforo' ); ?>"></textarea>
 			</p>
 		</form>
@@ -988,12 +988,12 @@ function wpforo_ai_render_error_state( $error ) {
 	<div class="wpforo-ai-state wpforo-ai-error-state">
 		<div class="wpforo-ai-box wpforo-ai-error-box">
 			<div class="wpforo-ai-box-header">
-				<h2><?php _e( 'Connection Issue', 'wpforo' ); ?></h2>
+				<h2><?php esc_html_e( 'Connection Issue', 'wpforo' ); ?></h2>
 			</div>
 			<div class="wpforo-ai-box-body">
 				<div class="wpforo-ai-status-badge status-error">
 					<span class="dashicons dashicons-dismiss"></span>
-					<?php _e( 'Error', 'wpforo' ); ?>
+					<?php esc_html_e( 'Error', 'wpforo' ); ?>
 				</div>
 
 				<div class="wpforo-ai-error-message">
@@ -1006,7 +1006,7 @@ function wpforo_ai_render_error_state( $error ) {
 						<input type="hidden" name="wpforo_ai_action" value="refresh_status">
 						<button type="submit" class="button button-primary">
 							<span class="dashicons dashicons-update"></span>
-							<?php _e( 'Retry Connection', 'wpforo' ); ?>
+							<?php esc_html_e( 'Retry Connection', 'wpforo' ); ?>
 						</button>
 					</form>
 
@@ -1016,7 +1016,7 @@ function wpforo_ai_render_error_state( $error ) {
 						?>
 						<a href="<?php echo esc_url( wpforo_ai_get_manage_subscription_url( $err_provider ) ); ?>" class="button button-secondary wpf-manage-subscription wpf-provider-<?php echo esc_attr( $err_provider ); ?>" target="_blank">
 							<span class="dashicons dashicons-admin-generic"></span>
-							<?php printf( __( 'Manage Subscription (%s)', 'wpforo' ), esc_html( ucfirst( $err_provider ) ) ); ?>
+							<?php printf( /* translators: %s: err provider */ esc_html__( 'Manage Subscription (%s)', 'wpforo' ), esc_html( ucfirst( $err_provider ) ) ); ?>
 						</a>
 					<?php endif; ?>
 				</div>
@@ -1025,8 +1025,8 @@ function wpforo_ai_render_error_state( $error ) {
 					<p>
 						<?php
 						printf(
-							__( 'Need help? %s', 'wpforo' ),
-							'<a href="https://wpforo.com/login-register/?tab=login" target="_blank">' . __( 'Open Support Ticket', 'wpforo' ) . '</a>'
+							/* translators: %s: link */ esc_html__( 'Need help? %s', 'wpforo' ),
+							'<a href="https://wpforo.com/login-register/?tab=login" target="_blank">' . esc_html__( 'Open Support Ticket', 'wpforo' ) . '</a>'
 						);
 						?>
 					</p>
@@ -1145,7 +1145,7 @@ function wpforo_ai_render_features_list( $enabled_features, $usage, $is_free_tri
 			$css_class = $is_enabled ? 'feature-enabled' : 'feature-locked';
 
 			echo '<li class="' . esc_attr( $css_class ) . '">';
-			echo '<span class="feature-icon">' . wpforo_ai_get_feature_icon( $feature_id ) . '</span>';
+			echo '<span class="feature-icon">' . wpforo_ai_get_feature_icon( $feature_id ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static inline SVG icon defined in code.
 			echo '<div class="feature-info">';
 			echo '<strong>' . esc_html( $feature['name'] ) . '</strong>';
 			echo '<p>' . esc_html( $feature['description'] ) . '</p>';
@@ -1198,7 +1198,7 @@ function wpforo_ai_render_features_preview() {
 		echo '<li class="' . esc_attr( $class ) . ' ' . esc_attr( $plan_info['class'] ) . '">';
 
 		// Feature icon
-		echo '<span class="feature-icon">' . wpforo_ai_get_feature_icon( $feature_id ) . '</span>';
+		echo '<span class="feature-icon">' . wpforo_ai_get_feature_icon( $feature_id ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static inline SVG icon defined in code.
 
 		// Feature info
 		echo '<div class="feature-info">';
@@ -1219,8 +1219,8 @@ function wpforo_ai_render_features_preview() {
 	echo '<li class="feature-teaser">';
 	echo '<span class="feature-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>';
 	echo '<div class="feature-info">';
-	echo '<strong>' . __( 'And Many More AI Features Coming Soon!', 'wpforo' ) . '</strong>';
-	echo '<p>' . __( 'This is just the beginning. We\'re actively developing additional AI features including sentiment analysis, member retention predictions, personalized content feeds, and advanced automation tools. Join our growing community and help shape the future of forum AI.', 'wpforo' ) . '</p>';
+	echo '<strong>' . esc_html__( 'And Many More AI Features Coming Soon!', 'wpforo' ) . '</strong>';
+	echo '<p>' . esc_html__( 'This is just the beginning. We\'re actively developing additional AI features including sentiment analysis, member retention predictions, personalized content feeds, and advanced automation tools. Join our growing community and help shape the future of forum AI.', 'wpforo' ) . '</p>';
 	echo '</div>';
 	echo '<span class="plan-badge plan-enterprise">' . esc_html__( 'For All Plans', 'wpforo' ) . '</span>';
 	echo '</li>';
@@ -1246,7 +1246,7 @@ function wpforo_ai_render_getting_started_steps( $is_connected = true ) {
 	?>
 	<div class="wpforo-ai-box wpforo-ai-getting-started-box">
 		<div class="wpforo-ai-box-header">
-			<h2><?php _e( 'Getting Started with wpForo AI', 'wpforo' ); ?></h2>
+			<h2><?php esc_html_e( 'Getting Started with wpForo AI', 'wpforo' ); ?></h2>
 		</div>
 		<div class="wpforo-ai-box-body">
 			<div class="wpforo-ai-steps">
@@ -1258,7 +1258,7 @@ function wpforo_ai_render_getting_started_steps( $is_connected = true ) {
 							<span class="wpforo-ai-step-number">1</span>
 						<?php endif; ?>
 					</div>
-					<div class="wpforo-ai-step-label"><?php _e( 'Connect wpForo AI', 'wpforo' ); ?></div>
+					<div class="wpforo-ai-step-label"><?php esc_html_e( 'Connect wpForo AI', 'wpforo' ); ?></div>
 				</div>
 				<div class="wpforo-ai-step-connector"></div>
 				<?php if ( $is_connected ) : ?>
@@ -1269,7 +1269,7 @@ function wpforo_ai_render_getting_started_steps( $is_connected = true ) {
 					<div class="wpforo-ai-step-icon">
 						<span class="wpforo-ai-step-number">2</span>
 					</div>
-					<div class="wpforo-ai-step-label" style="color: rgb(214, 39, 224);"><?php _e( 'Index Forum Content', 'wpforo' ); ?></div>
+					<div class="wpforo-ai-step-label" style="color: rgb(214, 39, 224);"><?php esc_html_e( 'Index Forum Content', 'wpforo' ); ?></div>
 				<?php echo $is_connected ? '</a>' : '</div>'; ?>
 				<div class="wpforo-ai-step-connector"></div>
 				<?php if ( $is_connected ) : ?>
@@ -1280,7 +1280,7 @@ function wpforo_ai_render_getting_started_steps( $is_connected = true ) {
 					<div class="wpforo-ai-step-icon">
 						<span class="wpforo-ai-step-number">3</span>
 					</div>
-					<div class="wpforo-ai-step-label"><?php _e( 'Manage AI Features', 'wpforo' ); ?></div>
+					<div class="wpforo-ai-step-label"><?php esc_html_e( 'Manage AI Features', 'wpforo' ); ?></div>
 				<?php echo $is_connected ? '</a>' : '</div>'; ?>
 				<div class="wpforo-ai-step-connector"></div>
 				<?php if ( $is_connected ) : ?>
@@ -1291,7 +1291,7 @@ function wpforo_ai_render_getting_started_steps( $is_connected = true ) {
 					<div class="wpforo-ai-step-icon">
 						<span class="wpforo-ai-step-number">4</span>
 					</div>
-					<div class="wpforo-ai-step-label"><?php _e( 'Use', 'wpforo' ); ?><br><?php _e( 'AI Features', 'wpforo' ); ?></div>
+					<div class="wpforo-ai-step-label"><?php esc_html_e( 'Use', 'wpforo' ); ?><br><?php esc_html_e( 'AI Features', 'wpforo' ); ?></div>
 				<?php echo $is_connected ? '</a>' : '</div>'; ?>
 				<div class="wpforo-ai-step-connector"></div>
 				<?php if ( $is_connected ) : ?>
@@ -1302,7 +1302,7 @@ function wpforo_ai_render_getting_started_steps( $is_connected = true ) {
 					<div class="wpforo-ai-step-icon">
 						<span class="wpforo-ai-step-number">5</span>
 					</div>
-					<div class="wpforo-ai-step-label"><?php _e( 'Enable AI Spam Protection', 'wpforo' ); ?></div>
+					<div class="wpforo-ai-step-label"><?php esc_html_e( 'Enable AI Spam Protection', 'wpforo' ); ?></div>
 				<?php echo $is_connected ? '</a>' : '</div>'; ?>
 				<div class="wpforo-ai-step-connector"></div>
 				<?php if ( $is_connected ) : ?>
@@ -1313,21 +1313,21 @@ function wpforo_ai_render_getting_started_steps( $is_connected = true ) {
 					<div class="wpforo-ai-step-icon">
 						<span class="wpforo-ai-step-number">6</span>
 					</div>
-					<div class="wpforo-ai-step-label"><?php _e( 'Monitor AI Usage', 'wpforo' ); ?></div>
+					<div class="wpforo-ai-step-label"><?php esc_html_e( 'Monitor AI Usage', 'wpforo' ); ?></div>
 				<?php echo $is_connected ? '</a>' : '</div>'; ?>
 			</div>
 			<div class="wpforo-ai-privacy-note">
-				<p><span class="dashicons dashicons-shield" style="color: #0073aa;"></span> <strong><?php _e( 'Your Data Stays Yours', 'wpforo' ); ?></strong></p>
+				<p><span class="dashicons dashicons-shield" style="color: #0073aa;"></span> <strong><?php esc_html_e( 'Your Data Stays Yours', 'wpforo' ); ?></strong></p>
 				<ul>
-					<li><strong style="color: rgb(214, 39, 224);"><?php _e( 'Forum content indexing', 'wpforo' ); ?></strong> <?php _e( 'converts your forum content into mathematical vectors (embeddings) to power AI search and features.', 'wpforo' ); ?></li>
-					<li><?php _e( 'Your data is never used to train AI models. We use pre-trained models from Amazon Bedrock.', 'wpforo' ); ?></li>
-					<li><?php _e( 'By default your data embeddings are stored locally in your WordPress database.', 'wpforo' ); ?></li>
+					<li><strong style="color: rgb(214, 39, 224);"><?php esc_html_e( 'Forum content indexing', 'wpforo' ); ?></strong> <?php esc_html_e( 'converts your forum content into mathematical vectors (embeddings) to power AI search and features.', 'wpforo' ); ?></li>
+					<li><?php esc_html_e( 'Your data is never used to train AI models. We use pre-trained models from Amazon Bedrock.', 'wpforo' ); ?></li>
+					<li><?php esc_html_e( 'By default your data embeddings are stored locally in your WordPress database.', 'wpforo' ); ?></li>
 				</ul>
 			</div>
 			<div class="wpforo-ai-steps-cta">
 				<a href="https://wpforo.com/docs/wpforo-v3/ai-features/#getting-started" target="_blank" class="button button-primary button-hero">
 					<span class="dashicons dashicons-book" style="vertical-align: middle; margin-right: 5px;"></span>
-					<?php _e( 'Read AI Features Documentation', 'wpforo' ); ?>
+					<?php esc_html_e( 'Read AI Features Documentation', 'wpforo' ); ?>
 				</a>
 			</div>
 		</div>
@@ -1478,14 +1478,14 @@ function wpforo_ai_render_video_tutorials() {
 	?>
 	<div class="wpforo-ai-box wpforo-ai-video-tutorials-box">
 		<div class="wpforo-ai-box-header">
-			<h2><?php _e( 'wpForo AI Features in Action', 'wpforo' ); ?></h2>
+			<h2><?php esc_html_e( 'wpForo AI Features in Action', 'wpforo' ); ?></h2>
 		</div>
 		<div class="wpforo-ai-box-body">
 			<div class="wpforo-ai-videos-grid">
 				<?php foreach ( $videos as $video ) : ?>
 					<div class="wpforo-ai-video-item">
 						<div class="wpforo-ai-video-wrapper">
-								<?php echo wp_oembed_get( $video['url'] ); ?>
+								<?php echo wp_oembed_get( $video['url'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- oEmbed markup returned by WordPress. ?>
 						</div>
 						<h4 class="wpforo-ai-video-title"><?php echo esc_html( $video['title'] ); ?></h4>
 					</div>
@@ -1494,7 +1494,7 @@ function wpforo_ai_render_video_tutorials() {
 			<div class="wpforo-ai-videos-cta">
 				<a href="https://wpforo.com/#ai-features" target="_blank" class="button button-primary button-hero">
 					<span class="dashicons dashicons-video-alt3" style="vertical-align: middle; margin-right: 5px;"></span>
-					<?php _e( 'See All AI Features', 'wpforo' ); ?>
+					<?php esc_html_e( 'See All AI Features', 'wpforo' ); ?>
 				</a>
 			</div>
 		</div>
@@ -1845,7 +1845,7 @@ function wpforo_ai_render_usage_stats( $usage, $total_credits, $usage_lifetime =
 	echo '<span class="stat-icon dashicons dashicons-chart-bar"></span>';
 	echo '<div class="stat-info">';
 	echo '<strong>' . number_format( $total_credits ) . '</strong>';
-	echo '<span class="stat-label">' . __( 'Lifetime Credits Used', 'wpforo' ) . '</span>';
+	echo '<span class="stat-label">' . esc_html__( 'Lifetime Credits Used', 'wpforo' ) . '</span>';
 	echo '</div>';
 	echo '</div>';
 	echo '</div>';
@@ -1853,10 +1853,10 @@ function wpforo_ai_render_usage_stats( $usage, $total_credits, $usage_lifetime =
 	echo '<table class="wpforo-ai-usage-table">';
 	echo '<thead>';
 	echo '<tr>';
-	echo '<th>' . __( 'Feature', 'wpforo' ) . '</th>';
-	echo '<th>' . __( 'Since Last Purchase', 'wpforo' ) . '</th>';
+	echo '<th>' . esc_html__( 'Feature', 'wpforo' ) . '</th>';
+	echo '<th>' . esc_html__( 'Since Last Purchase', 'wpforo' ) . '</th>';
 	if ( $has_lifetime ) {
-		echo '<th>' . __( 'Lifetime Total', 'wpforo' ) . '</th>';
+		echo '<th>' . esc_html__( 'Lifetime Total', 'wpforo' ) . '</th>';
 	}
 	echo '</tr>';
 	echo '</thead>';
@@ -1954,13 +1954,13 @@ function wpforo_ai_render_pricing_table( $tenant_id, $subscription = [] ) {
 	<div class="wpforo-ai-callout" style="display: none;">
 		<span class="dashicons dashicons-info"></span>
 		<div>
-			<strong><?php _e( 'Credit-Based Pricing', 'wpforo' ); ?></strong>
-			<p><?php _e( 'Pay only for what you use with flexible credit-based pricing. Credits roll over month-to-month as long as you have an active subscription plan. Each plan allows credit accumulation up to one year of subscription plan credits. Start with 500 free credits, then choose a plan that fits your forum\'s activity level.', 'wpforo' ); ?><br><?php _e('You can select the quality of AI model for each feature individually: ', 'wpforo') ?></p>
+			<strong><?php esc_html_e( 'Credit-Based Pricing', 'wpforo' ); ?></strong>
+			<p><?php esc_html_e( 'Pay only for what you use with flexible credit-based pricing. Credits roll over month-to-month as long as you have an active subscription plan. Each plan allows credit accumulation up to one year of subscription plan credits. Start with 500 free credits, then choose a plan that fits your forum\'s activity level.', 'wpforo' ); ?><br><?php esc_html_e('You can select the quality of AI model for each feature individually: ', 'wpforo') ?></p>
 		    <ul style="list-style: square; padding: 0 18px; margin: 5px 0 0 0;">
-                <li style="margin-bottom: 1px;"><?php _e( 'Fast (1 action = 1 credit)', 'wpforo' ); ?></li>
-                <li style="margin-bottom: 1px;"><?php _e( 'Balanced (1 action = 2 credits)', 'wpforo' ); ?></li>
-                <li style="margin-bottom: 1px;"><?php _e( 'Advanced (1 action = 3 credits)', 'wpforo' ); ?></li>
-                <li style="margin-bottom: 1px;"><?php _e( 'Premium (1 action = 4 credits)', 'wpforo' ); ?></li>
+                <li style="margin-bottom: 1px;"><?php esc_html_e( 'Fast (1 action = 1 credit)', 'wpforo' ); ?></li>
+                <li style="margin-bottom: 1px;"><?php esc_html_e( 'Balanced (1 action = 2 credits)', 'wpforo' ); ?></li>
+                <li style="margin-bottom: 1px;"><?php esc_html_e( 'Advanced (1 action = 3 credits)', 'wpforo' ); ?></li>
+                <li style="margin-bottom: 1px;"><?php esc_html_e( 'Premium (1 action = 4 credits)', 'wpforo' ); ?></li>
             </ul>
         </div>
 	</div>
@@ -1968,66 +1968,66 @@ function wpforo_ai_render_pricing_table( $tenant_id, $subscription = [] ) {
 		<table class="pricing-table-modern">
 			<thead>
 				<tr>
-					<th class="feature-column"><?php _e( 'AI Features', 'wpforo' ); ?></th>
+					<th class="feature-column"><?php esc_html_e( 'AI Features', 'wpforo' ); ?></th>
 					<th class="plan-column plan-starter <?php echo $current_plan === 'starter' ? 'plan-active' : ''; ?>">
 						<div class="plan-header">
 							<?php if ( $current_plan === 'starter' ) : ?>
-								<div class="plan-active-badge"><?php _e( 'YOUR PLAN', 'wpforo' ); ?></div>
+								<div class="plan-active-badge"><?php esc_html_e( 'YOUR PLAN', 'wpforo' ); ?></div>
 							<?php endif; ?>
-							<div class="plan-name"><?php _e( 'Starter', 'wpforo' ); ?></div>
+							<div class="plan-name"><?php esc_html_e( 'Starter', 'wpforo' ); ?></div>
 							<div class="plan-price">
 								<span class="currency">$</span><span class="price-amount"><?php echo esc_html( $plans['starter']['price'] ); ?></span><small class="billing-period">/month</small>
 							</div>
 							<div class="plan-credits">
 								<span class="dashicons dashicons-awards"></span>
-								<strong>+1,000</strong> <?php _e( 'credits', 'wpforo' ); ?>
+								<strong>+1,000</strong> <?php esc_html_e( 'credits', 'wpforo' ); ?>
 							</div>
 						</div>
 					</th>
 					<th class="plan-column plan-professional <?php echo $current_plan === 'professional' ? 'plan-active' : ''; ?>">
 						<div class="plan-header">
 							<?php if ( $current_plan === 'professional' ) : ?>
-								<div class="plan-active-badge"><?php _e( 'YOUR PLAN', 'wpforo' ); ?></div>
+								<div class="plan-active-badge"><?php esc_html_e( 'YOUR PLAN', 'wpforo' ); ?></div>
 							<?php else : ?>
-								<div class="plan-popular-badge"><?php _e( 'POPULAR', 'wpforo' ); ?></div>
+								<div class="plan-popular-badge"><?php esc_html_e( 'POPULAR', 'wpforo' ); ?></div>
 							<?php endif; ?>
-							<div class="plan-name"><?php _e( 'Professional', 'wpforo' ); ?></div>
+							<div class="plan-name"><?php esc_html_e( 'Professional', 'wpforo' ); ?></div>
 							<div class="plan-price">
 								<span class="currency">$</span><span class="price-amount"><?php echo esc_html( $plans['professional']['price'] ); ?></span><small class="billing-period">/month</small>
 							</div>
 							<div class="plan-credits">
 								<span class="dashicons dashicons-awards"></span>
-								<strong>+3,000</strong> <?php _e( 'credits', 'wpforo' ); ?>
+								<strong>+3,000</strong> <?php esc_html_e( 'credits', 'wpforo' ); ?>
 							</div>
 						</div>
 					</th>
 					<th class="plan-column plan-business <?php echo $current_plan === 'business' ? 'plan-active' : ''; ?>">
 						<div class="plan-header">
 							<?php if ( $current_plan === 'business' ) : ?>
-								<div class="plan-active-badge"><?php _e( 'YOUR PLAN', 'wpforo' ); ?></div>
+								<div class="plan-active-badge"><?php esc_html_e( 'YOUR PLAN', 'wpforo' ); ?></div>
 							<?php endif; ?>
-							<div class="plan-name"><?php _e( 'Business', 'wpforo' ); ?></div>
+							<div class="plan-name"><?php esc_html_e( 'Business', 'wpforo' ); ?></div>
 							<div class="plan-price">
 								<span class="currency">$</span><span class="price-amount"><?php echo esc_html( $plans['business']['price'] ); ?></span><small class="billing-period">/month</small>
 							</div>
 							<div class="plan-credits">
 								<span class="dashicons dashicons-awards"></span>
-								<strong>+9,000</strong> <?php _e( 'credits', 'wpforo' ); ?>
+								<strong>+9,000</strong> <?php esc_html_e( 'credits', 'wpforo' ); ?>
 							</div>
 						</div>
 					</th>
 					<th class="plan-column plan-enterprise <?php echo $current_plan === 'enterprise' ? 'plan-active' : ''; ?>">
 						<div class="plan-header">
 							<?php if ( $current_plan === 'enterprise' ) : ?>
-								<div class="plan-active-badge"><?php _e( 'YOUR PLAN', 'wpforo' ); ?></div>
+								<div class="plan-active-badge"><?php esc_html_e( 'YOUR PLAN', 'wpforo' ); ?></div>
 							<?php endif; ?>
-							<div class="plan-name"><?php _e( 'Enterprise', 'wpforo' ); ?></div>
+							<div class="plan-name"><?php esc_html_e( 'Enterprise', 'wpforo' ); ?></div>
 							<div class="plan-price">
-								<span class="price-amount" style="font-weight: 400; font-size: 16px;"><?php _e( 'Custom Price', 'wpforo' ); ?></span>
+								<span class="price-amount" style="font-weight: 400; font-size: 16px;"><?php esc_html_e( 'Custom Price', 'wpforo' ); ?></span>
 							</div>
 							<div class="plan-credits">
 								<span class="dashicons dashicons-awards"></span>
-								<strong style="font-weight: 500;"><?php _e( 'Custom', 'wpforo' ); ?></strong> <?php _e( 'credits', 'wpforo' ); ?>
+								<strong style="font-weight: 500;"><?php esc_html_e( 'Custom', 'wpforo' ); ?></strong> <?php esc_html_e( 'credits', 'wpforo' ); ?>
 							</div>
 						</div>
 					</th>
@@ -2041,18 +2041,18 @@ function wpforo_ai_render_pricing_table( $tenant_id, $subscription = [] ) {
 						<?php if ( $current_plan === 'starter' ) : ?>
 							<div class="plan-active-info">
 								<span class="dashicons dashicons-yes-alt"></span>
-								<strong><?php _e( 'Active', 'wpforo' ); ?></strong>
+								<strong><?php esc_html_e( 'Active', 'wpforo' ); ?></strong>
 								<?php if ( $renews_at ) : ?>
-									<small><?php printf( __( 'Renews %s', 'wpforo' ), esc_html( wpforo_ai_format_date( $renews_at ) ) ); ?></small>
+									<small><?php printf( /* translators: %s: ai format date */ esc_html__( 'Renews %s', 'wpforo' ), esc_html( wpforo_ai_format_date( $renews_at ) ) ); ?></small>
 								<?php endif; ?>
 							</div>
 						<?php elseif ( $plan_levels['starter'] < $current_level ) : ?>
 							<button type="button" class="button button-secondary button-cta" disabled>
-								<?php _e( 'Upgrade', 'wpforo' ); ?>
+								<?php esc_html_e( 'Upgrade', 'wpforo' ); ?>
 							</button>
 						<?php else : ?>
 							<button type="button" class="button button-secondary button-cta wpforo-ai-upgrade-btn" data-plan="starter" data-tenant-id="<?php echo esc_attr( $tenant_id ); ?>">
-								<?php $current_plan === 'free_trial' ? _e( 'Get Started', 'wpforo' ) : _e( 'Upgrade', 'wpforo' ); ?>
+								<?php $current_plan === 'free_trial' ? esc_html_e( 'Get Started', 'wpforo' ) : esc_html_e( 'Upgrade', 'wpforo' ); ?>
 							</button>
 						<?php endif; ?>
 					</td>
@@ -2060,18 +2060,18 @@ function wpforo_ai_render_pricing_table( $tenant_id, $subscription = [] ) {
 						<?php if ( $current_plan === 'professional' ) : ?>
 							<div class="plan-active-info">
 								<!-- <span class="dashicons dashicons-yes-alt"></span> -->
-                                <strong><?php _e( 'Active', 'wpforo' ); ?></strong>
+                                <strong><?php esc_html_e( 'Active', 'wpforo' ); ?></strong>
 								<?php if ( $renews_at ) : ?>
-									<small><?php printf( __( 'Renews %s', 'wpforo' ), esc_html( wpforo_ai_format_date( $renews_at ) ) ); ?></small>
+									<small><?php printf( /* translators: %s: ai format date */ esc_html__( 'Renews %s', 'wpforo' ), esc_html( wpforo_ai_format_date( $renews_at ) ) ); ?></small>
 								<?php endif; ?>
 							</div>
 						<?php elseif ( $plan_levels['professional'] < $current_level ) : ?>
 							<button type="button" class="button button-secondary button-cta" disabled>
-								<?php _e( 'Upgrade', 'wpforo' ); ?>
+								<?php esc_html_e( 'Upgrade', 'wpforo' ); ?>
 							</button>
 						<?php else : ?>
 							<button type="button" class="button button-secondary button-cta wpforo-ai-upgrade-btn" data-plan="professional" data-tenant-id="<?php echo esc_attr( $tenant_id ); ?>">
-								<?php $current_plan === 'free_trial' ? _e( 'Get Started', 'wpforo' ) : _e( 'Upgrade', 'wpforo' ); ?>
+								<?php $current_plan === 'free_trial' ? esc_html_e( 'Get Started', 'wpforo' ) : esc_html_e( 'Upgrade', 'wpforo' ); ?>
 							</button>
 						<?php endif; ?>
 					</td>
@@ -2079,18 +2079,18 @@ function wpforo_ai_render_pricing_table( $tenant_id, $subscription = [] ) {
 						<?php if ( $current_plan === 'business' ) : ?>
 							<div class="plan-active-info">
                                 <!-- <span class="dashicons dashicons-yes-alt"></span> -->
-                                <strong><?php _e( 'Active', 'wpforo' ); ?></strong>
+                                <strong><?php esc_html_e( 'Active', 'wpforo' ); ?></strong>
 								<?php if ( $renews_at ) : ?>
-									<small><?php printf( __( 'Renews %s', 'wpforo' ), esc_html( wpforo_ai_format_date( $renews_at ) ) ); ?></small>
+									<small><?php printf( /* translators: %s: ai format date */ esc_html__( 'Renews %s', 'wpforo' ), esc_html( wpforo_ai_format_date( $renews_at ) ) ); ?></small>
 								<?php endif; ?>
 							</div>
 						<?php elseif ( $plan_levels['business'] < $current_level ) : ?>
 							<button type="button" class="button button-secondary button-cta" disabled>
-								<?php _e( 'Upgrade', 'wpforo' ); ?>
+								<?php esc_html_e( 'Upgrade', 'wpforo' ); ?>
 							</button>
 						<?php else : ?>
 							<button type="button" class="button button-secondary button-cta wpforo-ai-upgrade-btn" data-plan="business" data-tenant-id="<?php echo esc_attr( $tenant_id ); ?>">
-								<?php $current_plan === 'free_trial' ? _e( 'Get Started', 'wpforo' ) : _e( 'Upgrade', 'wpforo' ); ?>
+								<?php $current_plan === 'free_trial' ? esc_html_e( 'Get Started', 'wpforo' ) : esc_html_e( 'Upgrade', 'wpforo' ); ?>
 							</button>
 						<?php endif; ?>
 					</td>
@@ -2098,14 +2098,14 @@ function wpforo_ai_render_pricing_table( $tenant_id, $subscription = [] ) {
 						<?php if ( $current_plan === 'enterprise' ) : ?>
 							<div class="plan-active-info">
                                 <!-- <span class="dashicons dashicons-yes-alt"></span> -->
-                                <strong><?php _e( 'Active', 'wpforo' ); ?></strong>
+                                <strong><?php esc_html_e( 'Active', 'wpforo' ); ?></strong>
 								<?php if ( $renews_at ) : ?>
-									<small><?php printf( __( 'Renews %s', 'wpforo' ), esc_html( wpforo_ai_format_date( $renews_at ) ) ); ?></small>
+									<small><?php printf( /* translators: %s: ai format date */ esc_html__( 'Renews %s', 'wpforo' ), esc_html( wpforo_ai_format_date( $renews_at ) ) ); ?></small>
 								<?php endif; ?>
 							</div>
 						<?php else : ?>
 							<a href="https://wpforo.com/gvectors-ai/#gvai-contact" target="_blank" class="button button-secondary" style="padding: 5px 20px;">
-								<?php _e( 'Contact Us', 'wpforo' ) ?>
+								<?php esc_html_e( 'Contact Us', 'wpforo' ) ?>
 							</a>
 						<?php endif; ?>
 					</td>
@@ -2113,80 +2113,80 @@ function wpforo_ai_render_pricing_table( $tenant_id, $subscription = [] ) {
 
 				<!-- Core Features -->
 				<tr class="feature-category">
-					<td colspan="5"><span class="dashicons dashicons-yes-alt"></span> <?php _e( 'ALL Core AI Features', 'wpforo' ); ?></td>
+					<td colspan="5"><span class="dashicons dashicons-yes-alt"></span> <?php esc_html_e( 'ALL Core AI Features', 'wpforo' ); ?></td>
 				</tr>
                 <tr>
-                    <td><?php _e( 'AI Knowledge - Content Text Indexing', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'AI Knowledge - Content Text Indexing', 'wpforo' ); ?></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr>
-                    <td><?php _e( 'AI Vector Database - Local Storage', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'AI Vector Database - Local Storage', 'wpforo' ); ?></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
 				<tr>
-					<td><?php _e( 'AI Semantic Search', 'wpforo' ); ?></td>
+					<td><?php esc_html_e( 'AI Semantic Search', 'wpforo' ); ?></td>
 					<td><span class="checkmark">✓</span></td>
 					<td><span class="checkmark">✓</span></td>
 					<td><span class="checkmark">✓</span></td>
 					<td><span class="checkmark">✓</span></td>
 				</tr>
                 <tr>
-                    <td><?php _e( 'AI Search Enhancement', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'AI Search Enhancement', 'wpforo' ); ?></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr>
-                    <td><?php _e( 'AI Topic Summarization', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'AI Topic Summarization', 'wpforo' ); ?></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr>
-                    <td><?php _e( 'AI Topic Suggestions', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'AI Topic Suggestions', 'wpforo' ); ?></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr>
-                    <td><?php _e( 'AI Multi-Language Translation', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'AI Multi-Language Translation', 'wpforo' ); ?></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr>
-                    <td><strong><?php _e( 'AI Auto Moderation', 'wpforo' ); ?></strong></td>
+                    <td><strong><?php esc_html_e( 'AI Auto Moderation', 'wpforo' ); ?></strong></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr class="feature-item">
-                    <td><?php _e( 'Spam Detection and User Banning', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'Spam Detection and User Banning', 'wpforo' ); ?></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr class="feature-item">
-                    <td><?php _e( 'Content Safety & Toxicity Detection', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'Content Safety & Toxicity Detection', 'wpforo' ); ?></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr class="feature-item">
-                    <td><?php _e( 'Rule Compliance & Policy Enforcement', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'Rule Compliance & Policy Enforcement', 'wpforo' ); ?></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
@@ -2194,102 +2194,102 @@ function wpforo_ai_render_pricing_table( $tenant_id, $subscription = [] ) {
                 </tr>
 				<!-- Professional Features -->
 				<tr class="feature-category">
-					<td colspan="5"><span class="dashicons dashicons-shield-alt"></span> <?php _e( 'Professional Features', 'wpforo' ); ?></td>
+					<td colspan="5"><span class="dashicons dashicons-shield-alt"></span> <?php esc_html_e( 'Professional Features', 'wpforo' ); ?></td>
 				</tr>
 
                 <tr>
-                    <td><?php _e( 'AI Knowledge - Image Indexing', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'AI Knowledge - Image Indexing', 'wpforo' ); ?></td>
                     <td><span class="crossmark">✗</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr>
-                    <td><?php _e( 'AI Knowledge - Document Indexing', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'AI Knowledge - Document Indexing', 'wpforo' ); ?></td>
                     <td><span class="crossmark">✗</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr>
-                    <td><?php _e( 'AI Bot Reply', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'AI Bot Reply', 'wpforo' ); ?></td>
                     <td><span class="crossmark">✗</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr>
-                    <td><?php _e( 'AI Reply Suggestion', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'AI Reply Suggestion', 'wpforo' ); ?></td>
                     <td><span class="crossmark">✗</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr>
-                    <td><strong><?php _e( 'AI Tasks and Automations', 'wpforo' ); ?></strong></td>
+                    <td><strong><?php esc_html_e( 'AI Tasks and Automations', 'wpforo' ); ?></strong></td>
                     <td><span class="crossmark">✗</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr class="feature-item">
-                    <td><?php _e( 'New Topic Creation', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'New Topic Creation', 'wpforo' ); ?></td>
                     <td><span class="crossmark">✗</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr class="feature-item">
-                    <td><?php _e( 'Auto Reply to Topics', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'Auto Reply to Topics', 'wpforo' ); ?></td>
                     <td><span class="crossmark">✗</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr class="feature-item">
-                    <td><?php _e( 'Topic Tag Moderation', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'Topic Tag Moderation', 'wpforo' ); ?></td>
                     <td><span class="crossmark">✗</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr>
-                    <td><strong><?php _e( 'AI Analytics & Insights', 'wpforo' ); ?></strong></td>
+                    <td><strong><?php esc_html_e( 'AI Analytics & Insights', 'wpforo' ); ?></strong></td>
                     <td><span class="crossmark">✗</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr class="feature-item">
-                    <td><?php _e( 'AI Insights', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'AI Insights', 'wpforo' ); ?></td>
                     <td><span class="crossmark">✗</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr class="feature-item">
-                    <td><?php _e( 'AI Usage Analytics', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'AI Usage Analytics', 'wpforo' ); ?></td>
                     <td><span class="crossmark">✗</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr class="feature-item">
-                    <td><?php _e( 'Forum Activity', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'Forum Activity', 'wpforo' ); ?></td>
                     <td><span class="crossmark">✗</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr class="feature-item">
-                    <td><?php _e( 'User Engagement', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'User Engagement', 'wpforo' ); ?></td>
                     <td><span class="crossmark">✗</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr class="feature-item">
-                    <td><?php _e( 'Content Performance', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'Content Performance', 'wpforo' ); ?></td>
                     <td><span class="crossmark">✗</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
@@ -2299,59 +2299,59 @@ function wpforo_ai_render_pricing_table( $tenant_id, $subscription = [] ) {
 
 				<!-- Business Features -->
 				<tr class="feature-category">
-					<td colspan="5"><span class="dashicons dashicons-portfolio"></span> <?php _e( 'Business Features', 'wpforo' ); ?></td>
+					<td colspan="5"><span class="dashicons dashicons-portfolio"></span> <?php esc_html_e( 'Business Features', 'wpforo' ); ?></td>
 				</tr>
                 <tr>
-                    <td><?php _e( 'AI Chat Assistant', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'AI Chat Assistant', 'wpforo' ); ?></td>
                     <td><span class="crossmark">✗</span></td>
                     <td><span class="crossmark">✗</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
                 <tr>
-                    <td><?php _e( 'AI Vector Database - Cloud Storage', 'wpforo' ); ?></td>
+                    <td><?php esc_html_e( 'AI Vector Database - Cloud Storage', 'wpforo' ); ?></td>
                     <td><span class="crossmark">✗</span></td>
                     <td><span class="crossmark">✗</span></td>
                     <td><span class="checkmark">✓</span></td>
                     <td><span class="checkmark">✓</span></td>
                 </tr>
 				<tr>
-					<td><strong><?php _e( 'Extended Knowledge Base', 'wpforo' ); ?></strong></td>
+					<td><strong><?php esc_html_e( 'Extended Knowledge Base', 'wpforo' ); ?></strong></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="checkmark">✓</span></td>
 					<td><span class="checkmark">✓</span></td>
 				</tr>
 				<tr class="feature-item">
-					<td><?php _e( 'WordPress Content indexing', 'wpforo' ); ?></td>
+					<td><?php esc_html_e( 'WordPress Content indexing', 'wpforo' ); ?></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="checkmark">✓</span></td>
 					<td><span class="checkmark">✓</span></td>
 				</tr>
 				<tr class="feature-item">
-					<td><?php  _e( 'Custom Post Types indexing', 'wpforo' ); ?> </td>
+					<td><?php  esc_html_e( 'Custom Post Types indexing', 'wpforo' ); ?> </td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="checkmark">✓</span></td>
 					<td><span class="checkmark">✓</span></td>
 				</tr>
 				<tr class="feature-item">
-					<td><?php _e( 'WooCommerce indexing', 'wpforo' ); echo '<span class="coming-soon-badge">' . esc_html__( 'Coming Soon', 'wpforo' ) . '</span>';  ?></td>
+					<td><?php esc_html_e( 'WooCommerce indexing', 'wpforo' ); echo '<span class="coming-soon-badge">' . esc_html__( 'Coming Soon', 'wpforo' ) . '</span>';  ?></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="checkmark">✓</span></td>
 					<td><span class="checkmark">✓</span></td>
 				</tr>
 				<tr>
-					<td><strong><?php _e( 'Custom Knowledge Indexing', 'wpforo' ); ?></strong></td>
+					<td><strong><?php esc_html_e( 'Custom Knowledge Indexing', 'wpforo' ); ?></strong></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="checkmark">✓</span></td>
 					<td><span class="checkmark">✓</span></td>
 				</tr>
 				<tr class="feature-item">
-					<td><?php _e( 'File Indexing (TXT, MD, JSON, PDF)', 'wpforo' ); ?></td>
+					<td><?php esc_html_e( 'File Indexing (TXT, MD, JSON, PDF)', 'wpforo' ); ?></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="checkmark">✓</span></td>
@@ -2360,52 +2360,52 @@ function wpforo_ai_render_pricing_table( $tenant_id, $subscription = [] ) {
 
 				<!-- Enterprise Features -->
 				<tr class="feature-category">
-					<td colspan="5"><span class="dashicons dashicons-admin-tools"></span> <?php _e( 'Enterprise Features', 'wpforo' ); ?></td>
+					<td colspan="5"><span class="dashicons dashicons-admin-tools"></span> <?php esc_html_e( 'Enterprise Features', 'wpforo' ); ?></td>
 				</tr>
 				<tr>
-					<td><strong><?php _e( 'Developer Features', 'wpforo' ); ?></strong></td>
+					<td><strong><?php esc_html_e( 'Developer Features', 'wpforo' ); ?></strong></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="checkmark">✓</span></td>
 				</tr>
 				<tr class="feature-item">
-					<td><?php _e( 'REST API Access', 'wpforo' ); ?></td>
+					<td><?php esc_html_e( 'REST API Access', 'wpforo' ); ?></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="checkmark">✓</span></td>
 				</tr>
 				<tr class="feature-item">
-					<td><?php _e( 'Custom AI Models', 'wpforo' ); ?></td>
+					<td><?php esc_html_e( 'Custom AI Models', 'wpforo' ); ?></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="checkmark">✓</span></td>
 				</tr>
 				<tr class="feature-item">
-					<td><?php _e( 'Custom feature development', 'wpforo' ); ?></td>
+					<td><?php esc_html_e( 'Custom feature development', 'wpforo' ); ?></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="checkmark">✓</span></td>
 				</tr>
 				<tr>
-					<td><strong><?php _e( 'Premium Support', 'wpforo' ); ?></strong></td>
+					<td><strong><?php esc_html_e( 'Premium Support', 'wpforo' ); ?></strong></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="checkmark">✓</span></td>
 				</tr>
 				<tr class="feature-item">
-					<td><?php _e( 'Dedicated account manager', 'wpforo' ); ?></td>
+					<td><?php esc_html_e( 'Dedicated account manager', 'wpforo' ); ?></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="checkmark">✓</span></td>
 				</tr>
 				<tr class="feature-item">
-					<td><?php _e( 'Enterprise Capabilities', 'wpforo' ); ?></td>
+					<td><?php esc_html_e( 'Enterprise Capabilities', 'wpforo' ); ?></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="crossmark">✗</span></td>
 					<td><span class="crossmark">✗</span></td>
@@ -2419,15 +2419,15 @@ function wpforo_ai_render_pricing_table( $tenant_id, $subscription = [] ) {
 						<?php if ( $current_plan === 'starter' ) : ?>
 							<div class="plan-active-info">
 								<span class="dashicons dashicons-yes-alt"></span>
-								<?php _e( 'Active', 'wpforo' ); ?>
+								<?php esc_html_e( 'Active', 'wpforo' ); ?>
 							</div>
 						<?php elseif ( $plan_levels['starter'] < $current_level ) : ?>
 							<button type="button" class="button button-secondary button-cta" disabled>
-								<?php _e( 'Upgrade', 'wpforo' ); ?>
+								<?php esc_html_e( 'Upgrade', 'wpforo' ); ?>
 							</button>
 						<?php else : ?>
 							<button type="button" class="button button-secondary button-cta wpforo-ai-upgrade-btn" data-plan="starter" data-tenant-id="<?php echo esc_attr( $tenant_id ); ?>">
-								<?php _e( 'Upgrade', 'wpforo' ); ?>
+								<?php esc_html_e( 'Upgrade', 'wpforo' ); ?>
 							</button>
 						<?php endif; ?>
 					</td>
@@ -2435,15 +2435,15 @@ function wpforo_ai_render_pricing_table( $tenant_id, $subscription = [] ) {
 						<?php if ( $current_plan === 'professional' ) : ?>
 							<div class="plan-active-info">
 								<span class="dashicons dashicons-yes-alt"></span>
-								<?php _e( 'Active', 'wpforo' ); ?>
+								<?php esc_html_e( 'Active', 'wpforo' ); ?>
 							</div>
 						<?php elseif ( $plan_levels['professional'] < $current_level ) : ?>
 							<button type="button" class="button button-secondary button-cta" disabled>
-								<?php _e( 'Upgrade', 'wpforo' ); ?>
+								<?php esc_html_e( 'Upgrade', 'wpforo' ); ?>
 							</button>
 						<?php else : ?>
 							<button type="button" class="button button-secondary button-cta wpforo-ai-upgrade-btn" data-plan="professional" data-tenant-id="<?php echo esc_attr( $tenant_id ); ?>">
-								<?php _e( 'Upgrade', 'wpforo' ); ?>
+								<?php esc_html_e( 'Upgrade', 'wpforo' ); ?>
 							</button>
 						<?php endif; ?>
 					</td>
@@ -2451,15 +2451,15 @@ function wpforo_ai_render_pricing_table( $tenant_id, $subscription = [] ) {
 						<?php if ( $current_plan === 'business' ) : ?>
 							<div class="plan-active-info">
 								<span class="dashicons dashicons-yes-alt"></span>
-								<?php _e( 'Active', 'wpforo' ); ?>
+								<?php esc_html_e( 'Active', 'wpforo' ); ?>
 							</div>
 						<?php elseif ( $plan_levels['business'] < $current_level ) : ?>
 							<button type="button" class="button button-secondary button-cta" disabled>
-								<?php _e( 'Upgrade', 'wpforo' ); ?>
+								<?php esc_html_e( 'Upgrade', 'wpforo' ); ?>
 							</button>
 						<?php else : ?>
 							<button type="button" class="button button-secondary button-cta wpforo-ai-upgrade-btn" data-plan="business" data-tenant-id="<?php echo esc_attr( $tenant_id ); ?>">
-								<?php _e( 'Upgrade', 'wpforo' ); ?>
+								<?php esc_html_e( 'Upgrade', 'wpforo' ); ?>
 							</button>
 						<?php endif; ?>
 					</td>
@@ -2467,11 +2467,11 @@ function wpforo_ai_render_pricing_table( $tenant_id, $subscription = [] ) {
 						<?php if ( $current_plan === 'enterprise' ) : ?>
 							<div class="plan-active-info">
 								<span class="dashicons dashicons-yes-alt"></span>
-								<?php _e( 'Active', 'wpforo' ); ?>
+								<?php esc_html_e( 'Active', 'wpforo' ); ?>
 							</div>
 						<?php else : ?>
                             <a href="https://wpforo.com/gvectors-ai/#gvai-contact" target="_blank" class="button button-secondary" style="padding: 5px 20px;">
-                                <?php _e( 'Contact Us', 'wpforo' ) ?>
+                                <?php esc_html_e( 'Contact Us', 'wpforo' ) ?>
                             </a>
 						<?php endif; ?>
 					</td>
@@ -2491,18 +2491,18 @@ function wpforo_ai_render_pricing_table( $tenant_id, $subscription = [] ) {
 		<div class="wpforo-ai-provider-toggle" style="margin-top: 15px; padding: 12px 20px; background: #f8f9fa; border: 1px solid #ddd; border-radius: 6px; display: flex; align-items: center; gap: 20px;">
 			<span style="font-weight: 500; color: #333;">
 				<span class="dashicons dashicons-money-alt" style="vertical-align: middle; margin-right: 4px;"></span>
-				<?php _e( 'Payment Method:', 'wpforo' ); ?>
+				<?php esc_html_e( 'Payment Method:', 'wpforo' ); ?>
 			</span>
 			<?php if ( in_array( 'paddle', $enabled_providers, true ) ) : ?>
 				<label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
 					<input type="radio" name="wpforo_ai_payment_provider" value="paddle" <?php checked( $default_provider, 'paddle' ); ?>>
-					<?php _e( 'Paddle (Credit Card, PayPal)', 'wpforo' ); ?>
+					<?php esc_html_e( 'Paddle (Credit Card, PayPal)', 'wpforo' ); ?>
 				</label>
 			<?php endif; ?>
 			<?php if ( in_array( 'freemius', $enabled_providers, true ) ) : ?>
 				<label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
 					<input type="radio" name="wpforo_ai_payment_provider" value="freemius" <?php checked( $default_provider, 'freemius' ); ?>>
-					<?php _e( 'Freemius', 'wpforo' ); ?>
+					<?php esc_html_e( 'Freemius', 'wpforo' ); ?>
 				</label>
 			<?php endif; ?>
 		</div>
@@ -2512,11 +2512,11 @@ function wpforo_ai_render_pricing_table( $tenant_id, $subscription = [] ) {
 		<span class="dashicons dashicons-lock"></span>
 		<?php
 		if ( ! $show_toggle && in_array( 'paddle', $enabled_providers, true ) ) {
-			_e( 'Payment and Subscription Management is Powered by Paddle - Secure Checkout', 'wpforo' );
+			esc_html_e( 'Payment and Subscription Management is Powered by Paddle - Secure Checkout', 'wpforo' );
 		} elseif ( ! $show_toggle && in_array( 'freemius', $enabled_providers, true ) ) {
-			_e( 'Payment and Subscription Management is Powered by Freemius - Secure Checkout', 'wpforo' );
+			esc_html_e( 'Payment and Subscription Management is Powered by Freemius - Secure Checkout', 'wpforo' );
 		} else {
-			_e( 'Secure Payment Processing', 'wpforo' );
+			esc_html_e( 'Secure Payment Processing', 'wpforo' );
 		}
 		?>
 	</div>
@@ -2576,7 +2576,7 @@ function wpforo_ai_render_credit_packs( $tenant_id ) {
 	<div class="wpforo-ai-credit-packs-wrapper">
 		<div class="credit-packs-header">
 			<p class="credit-packs-description">
-				<?php printf( __( 'Need more credits? Purchase one-time credit packs. Credits accumulate with your subscription credits up to your plan\'s maximum (one year of subscription plan credits) and can be used %s.', 'wpforo' ), '<span style="color: #990000">' . __('as long as you have an active subscription', 'wpforo' ) . '</span>' ); ?>
+				<?php printf( /* translators: %s: highlighted note text */ esc_html__( 'Need more credits? Purchase one-time credit packs. Credits accumulate with your subscription credits up to your plan\'s maximum (one year of subscription plan credits) and can be used %s.', 'wpforo' ), '<span style="color: #990000">' . esc_html__('as long as you have an active subscription', 'wpforo' ) . '</span>' ); ?>
 			</p>
 		</div>
 
@@ -2584,12 +2584,12 @@ function wpforo_ai_render_credit_packs( $tenant_id ) {
 			<!-- 500 Credits Pack -->
 			<div class="credit-pack">
 				<div class="credit-pack-header">
-					<h4><?php _e( '500 Credits', 'wpforo' ); ?></h4>
-					<div class="credit-pack-price">$<?php echo esc_html( number_format( $credit_packs['500']['price'], 0 ) ); ?><span class="credit-pack-period"><?php _e( 'one-time', 'wpforo' ); ?></span></div>
+					<h4><?php esc_html_e( '500 Credits', 'wpforo' ); ?></h4>
+					<div class="credit-pack-price">$<?php echo esc_html( number_format( $credit_packs['500']['price'], 0 ) ); ?><span class="credit-pack-period"><?php esc_html_e( 'one-time', 'wpforo' ); ?></span></div>
 				</div>
 				<div class="credit-pack-action">
 					<button type="button" class="button button-large wpforo-ai-buy-credits-btn" data-pack="500" data-tenant-id="<?php echo esc_attr( $tenant_id ); ?>">
-						<?php _e( 'Buy Now', 'wpforo' ); ?>
+						<?php esc_html_e( 'Buy Now', 'wpforo' ); ?>
 					</button>
 				</div>
 			</div>
@@ -2597,12 +2597,12 @@ function wpforo_ai_render_credit_packs( $tenant_id ) {
 			<!-- 1500 Credits Pack -->
 			<div class="credit-pack">
 				<div class="credit-pack-header">
-					<h4><?php _e( '1,500 Credits', 'wpforo' ); ?></h4>
-					<div class="credit-pack-price">$<?php echo esc_html( number_format( $credit_packs['1500']['price'], 0 ) ); ?><span class="credit-pack-period"><?php _e( 'one-time', 'wpforo' ); ?></span></div>
+					<h4><?php esc_html_e( '1,500 Credits', 'wpforo' ); ?></h4>
+					<div class="credit-pack-price">$<?php echo esc_html( number_format( $credit_packs['1500']['price'], 0 ) ); ?><span class="credit-pack-period"><?php esc_html_e( 'one-time', 'wpforo' ); ?></span></div>
 				</div>
 				<div class="credit-pack-action">
 					<button type="button" class="button button-large wpforo-ai-buy-credits-btn" data-pack="1500" data-tenant-id="<?php echo esc_attr( $tenant_id ); ?>">
-						<?php _e( 'Buy Now', 'wpforo' ); ?>
+						<?php esc_html_e( 'Buy Now', 'wpforo' ); ?>
 					</button>
 				</div>
 			</div>
@@ -2610,12 +2610,12 @@ function wpforo_ai_render_credit_packs( $tenant_id ) {
 			<!-- 4500 Credits Pack -->
 			<div class="credit-pack">
 				<div class="credit-pack-header">
-					<h4><?php _e( '4,500 Credits', 'wpforo' ); ?></h4>
-					<div class="credit-pack-price">$<?php echo esc_html( number_format( $credit_packs['4500']['price'], 0 ) ); ?><span class="credit-pack-period"><?php _e( 'one-time', 'wpforo' ); ?></span></div>
+					<h4><?php esc_html_e( '4,500 Credits', 'wpforo' ); ?></h4>
+					<div class="credit-pack-price">$<?php echo esc_html( number_format( $credit_packs['4500']['price'], 0 ) ); ?><span class="credit-pack-period"><?php esc_html_e( 'one-time', 'wpforo' ); ?></span></div>
 				</div>
 				<div class="credit-pack-action">
 					<button type="button" class="button button-large wpforo-ai-buy-credits-btn" data-pack="4500" data-tenant-id="<?php echo esc_attr( $tenant_id ); ?>">
-						<?php _e( 'Buy Now', 'wpforo' ); ?>
+						<?php esc_html_e( 'Buy Now', 'wpforo' ); ?>
 					</button>
 				</div>
 			</div>
@@ -2623,19 +2623,19 @@ function wpforo_ai_render_credit_packs( $tenant_id ) {
 			<!-- 15000 Credits Pack -->
 			<div class="credit-pack">
 				<div class="credit-pack-header">
-					<h4><?php _e( '15,000 Credits', 'wpforo' ); ?></h4>
-					<div class="credit-pack-price">$<?php echo esc_html( number_format( $credit_packs['15000']['price'], 0 ) ); ?><span class="credit-pack-period"><?php _e( 'one-time', 'wpforo' ); ?></span></div>
+					<h4><?php esc_html_e( '15,000 Credits', 'wpforo' ); ?></h4>
+					<div class="credit-pack-price">$<?php echo esc_html( number_format( $credit_packs['15000']['price'], 0 ) ); ?><span class="credit-pack-period"><?php esc_html_e( 'one-time', 'wpforo' ); ?></span></div>
 				</div>
 				<div class="credit-pack-action">
 					<button type="button" class="button button-large wpforo-ai-buy-credits-btn" data-pack="15000" data-tenant-id="<?php echo esc_attr( $tenant_id ); ?>">
-						<?php _e( 'Buy Now', 'wpforo' ); ?>
+						<?php esc_html_e( 'Buy Now', 'wpforo' ); ?>
 					</button>
 				</div>
 			</div>
 		</div>
 
 		<div class="wpforo-ai-credit-packs-note">
-			<p><strong><?php _e( 'Important:', 'wpforo' ); ?></strong> <?php _e( 'Credit packs are one-time purchases that accumulate with your monthly subscription credits up to your plan\'s maximum accumulation limit (one year of subscription plan credits). Credits can only be used while you have an active subscription. If your subscription expires, your credits will remain in your account but cannot be used until you reactivate your subscription.', 'wpforo' ); ?></p>
+			<p><strong><?php esc_html_e( 'Important:', 'wpforo' ); ?></strong> <?php esc_html_e( 'Credit packs are one-time purchases that accumulate with your monthly subscription credits up to your plan\'s maximum accumulation limit (one year of subscription plan credits). Credits can only be used while you have an active subscription. If your subscription expires, your credits will remain in your account but cannot be used until you reactivate your subscription.', 'wpforo' ); ?></p>
 		</div>
 	</div>
 

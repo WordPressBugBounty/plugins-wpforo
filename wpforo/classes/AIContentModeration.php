@@ -2,6 +2,8 @@
 
 namespace wpforo\classes;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery -- Works on wpForo's own tables (AI moderation, posts, topics, profiles), which have no WordPress API. Moderation actions and the review queue need current data, so the results are not cached.
+
 /**
  * AI Content Moderation
  *
@@ -3054,7 +3056,7 @@ class AIContentModeration {
 		// (content_id = 0 means it was created during pre-save filter)
 		$log_id = $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT id FROM " . WPF()->tables->ai_moderation . "
+				"SELECT id FROM " . esc_sql( WPF()->tables->ai_moderation ) . "
 				WHERE content_type = %s
 				AND content_id = 0
 				AND userid = %d
@@ -3096,7 +3098,7 @@ class AIContentModeration {
 
 		$results = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM " . WPF()->tables->ai_moderation . "
+				"SELECT * FROM " . esc_sql( WPF()->tables->ai_moderation ) . "
 				WHERE content_type = %s AND content_id = %d
 				ORDER BY created DESC",
 				$content_type,
@@ -3130,7 +3132,7 @@ class AIContentModeration {
 		if ( $moderation_type === null ) {
 			$result = $wpdb->get_row(
 				$wpdb->prepare(
-					"SELECT * FROM " . WPF()->tables->ai_moderation . "
+					"SELECT * FROM " . esc_sql( WPF()->tables->ai_moderation ) . "
 					WHERE content_type = %s AND content_id = %d
 					ORDER BY created DESC
 					LIMIT 1",
@@ -3142,7 +3144,7 @@ class AIContentModeration {
 		} else {
 			$result = $wpdb->get_row(
 				$wpdb->prepare(
-					"SELECT * FROM " . WPF()->tables->ai_moderation . "
+					"SELECT * FROM " . esc_sql( WPF()->tables->ai_moderation ) . "
 					WHERE content_type = %s AND content_id = %d AND moderation_type = %s
 					ORDER BY created DESC
 					LIMIT 1",
@@ -3221,10 +3223,8 @@ class AIContentModeration {
 		$params[] = $args['limit'];
 		$params[] = $args['offset'];
 
-		$results = $wpdb->get_results(
-			$wpdb->prepare( $sql, ...$params ),
-			ARRAY_A
-		);
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- The query is assembled above from fixed SQL fragments with placeholders and a whitelisted ORDER BY; the values are bound here.
+		$results = $wpdb->get_results( $wpdb->prepare( $sql, ...$params ), ARRAY_A );
 
 		foreach ( $results as &$row ) {
 			if ( ! empty( $row['indicators'] ) ) {
@@ -3315,8 +3315,10 @@ class AIContentModeration {
 			WHERE $where_sql";
 
 		if ( ! empty( $params ) ) {
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- The query is assembled above from fixed SQL fragments with placeholders; the values are bound here.
 			$result = $wpdb->get_row( $wpdb->prepare( $sql, ...$params ), ARRAY_A );
 		} else {
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- No values to bind in this branch: the query is fixed SQL only.
 			$result = $wpdb->get_row( $sql, ARRAY_A );
 		}
 
@@ -3345,7 +3347,7 @@ class AIContentModeration {
 
 		$result = $wpdb->query(
 			$wpdb->prepare(
-				"DELETE FROM " . WPF()->tables->ai_moderation . "
+				"DELETE FROM " . esc_sql( WPF()->tables->ai_moderation ) . "
 				WHERE created < DATE_SUB(NOW(), INTERVAL %d DAY)",
 				$days
 			)
@@ -3545,7 +3547,7 @@ class AIContentModeration {
 					<span class="wpf-ai-mod-value">
 						<?php if ( $is_ai ) : ?>
 							<span class="wpf-ai-mod-score"><?php echo esc_html( $score ); ?>%</span>
-							<span class="wpf-ai-mod-confidence">(<?php printf( wpforo_phrase( '%d%% confidence', false ), round( $confidence * 100 ) ); ?>)</span>
+							<span class="wpf-ai-mod-confidence">(<?php printf( esc_html( wpforo_phrase( '%d%% confidence', false ) ), esc_html( round( $confidence * 100 ) ) ); ?>)</span>
 						<?php else : ?>
 							<span class="wpf-ai-mod-score">-</span>
 						<?php endif; ?>
@@ -3582,7 +3584,7 @@ class AIContentModeration {
 
 				<div class="wpf-ai-mod-meta">
 					<?php if ( $is_ai ) : ?>
-						<span class="wpf-ai-mod-quality"><?php wpforo_phrase( 'AI Quality:' ); ?> <?php echo esc_html( $quality_label ); ?> (<?php echo esc_html( $credits ); ?> <?php echo ( $credits == 1 ) ? wpforo_phrase( 'credit', false ) : wpforo_phrase( 'credits', false ); ?>)</span>
+						<span class="wpf-ai-mod-quality"><?php wpforo_phrase( 'AI Quality:' ); ?> <?php echo esc_html( $quality_label ); ?> (<?php echo esc_html( $credits ); ?> <?php echo ( $credits == 1 ) ? esc_html( wpforo_phrase( 'credit', false ) ) : esc_html( wpforo_phrase( 'credits', false ) ); ?>)</span>
 					<?php endif; ?>
 					<span class="wpf-ai-mod-feature"><?php echo esc_html( $feature_name ); ?></span>
 				</div>
@@ -3604,7 +3606,7 @@ class AIContentModeration {
 
 		// Only output if user might see moderation reports
 		// (checking here would be too slow, so we always output on wpForo pages)
-		echo '<style id="wpforo-ai-moderation-report-styles">' . self::get_moderation_report_styles() . '</style>';
+		echo '<style id="wpforo-ai-moderation-report-styles">' . self::get_moderation_report_styles() . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static CSS returned by get_moderation_report_styles().
 	}
 
 	/**

@@ -480,6 +480,7 @@ class AIWordPressIndexer {
 			'post_status'    => 'publish',
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Indexing run started by an administrator for the posts of the selected taxonomy terms; tax_query is the WordPress API for that selection.
 			'tax_query'      => [
 				[
 					'taxonomy' => $taxonomy,
@@ -517,6 +518,7 @@ class AIWordPressIndexer {
 			'post_type'      => $post_types,
 			'post_status'    => 'publish',
 			'posts_per_page' => -1,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Indexing run started by an administrator for the posts of the selected taxonomy terms; tax_query is the WordPress API for that selection.
 			'tax_query'      => [
 				[
 					'taxonomy' => $taxonomy,
@@ -804,6 +806,7 @@ class AIWordPressIndexer {
 			'post_type'      => $post_types,
 			'posts_per_page' => -1, // Get all
 			'post_status'    => 'publish',
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Indexing run started by an administrator for the posts of the selected taxonomy terms; tax_query is the WordPress API for that selection.
 			'tax_query'      => [
 				[
 					'taxonomy' => $taxonomy,
@@ -1268,7 +1271,7 @@ class AIWordPressIndexer {
 		$response['last_indexed_at'] = $last_indexed_at;
 		// Format date using WordPress function (always available in AJAX context)
 		$response['last_indexed_at_formatted'] = $last_indexed_at
-			? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $last_indexed_at ) )
+			? wpforo_wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $last_indexed_at ) )
 			: null;
 
 		// Cache for 5 minutes
@@ -1414,8 +1417,8 @@ class AIWordPressIndexer {
 
 		$taxonomy = isset( $_POST['taxonomy'] ) ? sanitize_key( $_POST['taxonomy'] ) : '';
 		$post_types = isset( $_POST['post_types'] ) ? array_map( 'sanitize_key', (array) $_POST['post_types'] ) : [ 'post' ];
-		$date_from = isset( $_POST['date_from'] ) ? sanitize_text_field( $_POST['date_from'] ) : '';
-		$date_to = isset( $_POST['date_to'] ) ? sanitize_text_field( $_POST['date_to'] ) : '';
+		$date_from = isset( $_POST['date_from'] ) ? sanitize_text_field( wp_unslash( $_POST['date_from'] ) ) : '';
+		$date_to = isset( $_POST['date_to'] ) ? sanitize_text_field( wp_unslash( $_POST['date_to'] ) ) : '';
 
 		// Support both single term_id (legacy) and multiple term_ids
 		$term_ids = [];
@@ -1455,11 +1458,11 @@ class AIWordPressIndexer {
 		}
 
 		if ( ! empty( $_POST['date_from'] ) ) {
-			$params['date_from'] = sanitize_text_field( $_POST['date_from'] );
+			$params['date_from'] = sanitize_text_field( wp_unslash( $_POST['date_from'] ) );
 		}
 
 		if ( ! empty( $_POST['date_to'] ) ) {
-			$params['date_to'] = sanitize_text_field( $_POST['date_to'] );
+			$params['date_to'] = sanitize_text_field( wp_unslash( $_POST['date_to'] ) );
 		}
 
 		if ( ! empty( $_POST['post_ids'] ) ) {

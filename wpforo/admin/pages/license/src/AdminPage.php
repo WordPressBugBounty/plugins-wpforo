@@ -10,6 +10,8 @@ if( ! defined( 'ABSPATH' ) ) exit;
  */
 class AdminPage {
     private $config;
+    /** Hook suffixes of the Addons page; the module's assets load only there */
+    private $page_hooks = [];
     
     public function __construct( Config $config ) {
         $this->config = $config;
@@ -19,16 +21,39 @@ class AdminPage {
     private function init_hooks() {
         add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_assets' ] );
         add_action( $this->config->get_dashboard_menu_hook(), function( $parent_slug ) {
-            add_submenu_page(
+            $slug    = $this->config->get_core_plugin_slug();
+            $default = __( 'Addons', 'gvectors' );
+
+            /**
+             * Label of the Addons item in the dashboard menu.
+             *
+             * The module runs once per host plugin (wpForo, wpDiscuz…), so check
+             * $core_plugin_slug and change only your own plugin's label.
+             *
+             * @param string $menu_title       Default label
+             * @param string $core_plugin_slug Slug of the host plugin this menu item belongs to
+             * @param string $parent_slug      Slug of the parent dashboard menu
+             */
+            $menu_title = apply_filters( 'gvectors_license_menu_title', $default, $slug, $parent_slug );
+            if( ! is_string( $menu_title ) || '' === trim( $menu_title ) ) $menu_title = $default;
+
+            /**
+             * Title of the Addons page (the browser tab title). Same arguments as above.
+             */
+            $page_title = apply_filters( 'gvectors_license_page_title', $default, $slug, $parent_slug );
+            if( ! is_string( $page_title ) || '' === trim( $page_title ) ) $page_title = $default;
+
+            $page_hook = add_submenu_page(
                 $parent_slug,
-                __( 'Addons', 'gvectors' ),
-                __( 'Addons', 'gvectors' ),
+                $page_title,
+                $menu_title,
                 'activate_plugins',
                 $this->config->get_dashboard_addons_page_slug(),
                 function() {
                     $this->render_store_page();
                 }
             );
+            if( $page_hook ) $this->page_hooks[] = $page_hook;
         } );
     }
     
@@ -42,10 +67,10 @@ class AdminPage {
     }
 
     /**
-     * Enqueue admin assets only on gVectors admin pages
+     * Enqueue admin assets only on the Addons page: the script, the styles and the nonce are of no use anywhere else
      */
     public function enqueue_assets( $hook ): void {
-        if( strpos( $hook, $this->config->get_core_plugin_slug() ) === false ) return;
+        if( ! in_array( $hook, $this->page_hooks, true ) ) return;
 
         $slug       = $this->config->get_core_plugin_slug();
         $module_url = $this->config->get_license_module_url() . '/admin/assets';

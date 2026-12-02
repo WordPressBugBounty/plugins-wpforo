@@ -54,6 +54,7 @@ class PostMeta {
 		];
 		$this->default->sql_select_args = [
 			'include'            => [],
+			// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- 'exclude' is an argument of wpForo's own query builder (IDs to leave out of a custom-table query), not a WP_Query or get_posts() parameter.
 			'exclude'            => [],
 			'postids_include'    => [],
 			'postids_exclude'    => [],
@@ -182,6 +183,7 @@ class PostMeta {
 		$args                       = wpforo_parse_args( $args, $this->default->sql_select_args );
 		$args                       = wpforo_array_ordered_intersect_key( $args, $this->default->sql_select_args );
 		$args['include']            = wpforo_parse_args( $args['include'] );
+		// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- 'exclude' is an argument of wpForo's own query builder (IDs to leave out of a custom-table query), not a WP_Query or get_posts() parameter.
 		$args['exclude']            = wpforo_parse_args( $args['exclude'] );
 		$args['postids_include']    = wpforo_parse_args( $args['postids_include'] );
 		$args['postids_exclude']    = wpforo_parse_args( $args['postids_exclude'] );
@@ -425,6 +427,7 @@ class PostMeta {
 	}
 
 	private function add_file( $type, $post ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Called while a nonce-verified topic or post form is being saved.
 		$postid = (int) ( wpfval( $post, 'first_postid' ) ? $post['first_postid'] : wpfval( $post, 'postid' ) );
 
 		if( $wpftcf_delete = array_filter( (array) wpfval( $_POST, 'wpftcf_delete' ) ) ) {
@@ -438,7 +441,7 @@ class PostMeta {
 			$fields_list        = WPF()->post->get_topic_fields_list( false, $forum, ! WPF()->current_userid );
 			$mime_types         = wp_get_mime_types();
 			$allowed_mime_types = get_allowed_mime_types();
-			foreach( $_FILES['data']['type'] as $k => $mime_type ) {
+			foreach( array_map( 'sanitize_mime_type', (array) ( $_FILES['data']['type'] ?? [] ) ) as $k => $mime_type ) {
 				if( in_array( $k, $fields_list ) ) {
 					$field = WPF()->post->get_field( $k, $type, $forum );
 					$label = ( $field['label'] ?: $field['fieldKey'] );
@@ -491,7 +494,7 @@ class PostMeta {
 								$attach_fname = time() . ( ! $fnm_empty ? '-' : '' ) . $file_name;
 								$attach_path  = $attach_dir . DIRECTORY_SEPARATOR . $attach_fname;
 
-								if( is_dir( $attach_dir ) && move_uploaded_file( $tmp_name, $attach_path ) ) {
+								if( is_dir( $attach_dir ) && wpforo_handle_upload( $tmp_name, $attach_path ) ) {
 									$this->delete_file( $postid, $field['fieldKey'] );
 
 									$attach_id = wpforo_insert_to_media_library( $attach_path, $fnm );
@@ -527,6 +530,7 @@ class PostMeta {
 				}
 			}
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 
 	public function after_add_topic( $topic, $forum ) {

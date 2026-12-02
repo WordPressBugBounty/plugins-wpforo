@@ -1463,7 +1463,7 @@ class Forms {
 											}
 										}
 										if( wpfval( $field, 'fileSize' ) ) {
-											if( wpfval( $_FILES, 'data', 'size', $name ) && $_FILES['data']['size'][ $name ] > ( $field['fileSize'] * 1024 * 1024 ) ) {
+											if( isset( $_FILES['data']['size'][ $name ] ) && $_FILES['data']['size'][ $name ] > ( $field['fileSize'] * 1024 * 1024 ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Called from nonce-verified form handlers to validate the files uploaded with that request.
 												$error[] = $label . ' ' . wpforo_phrase( 'file is too large', false, false );
 												$error[] = sprintf( 'Maximum allowed file size is %s MB', $field['fileSize'] );
 											}

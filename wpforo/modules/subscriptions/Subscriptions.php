@@ -89,12 +89,13 @@ class Subscriptions {
 	}
 	
 	function get_confirm_key() {
-		return substr( md5( rand() . time() ), 0, 32 );
+		return substr( md5( wp_rand() . time() ), 0, 32 );
 	}
 	
 	function add( $args = [] ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Request fallback for calls without arguments; the callers are nonce-verified action handlers.
 		if( empty( $args ) && empty( $_REQUEST['sbscrb'] ) ) return false;
-		if( empty( $args ) && ! empty( $_REQUEST['sbscrb'] ) ) $args = $_REQUEST['sbscrb'];
+		if( empty( $args ) && ! empty( $_REQUEST['sbscrb'] ) ) $args = $_REQUEST['sbscrb']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Request fallback when called without arguments; each field is unslashed and sanitised below.
 		if( ! isset( $args['active'] ) || ! $args['active'] ) $args['active'] = 0;
 		
 		// Security: extract only expected keys instead of extract()
@@ -162,10 +163,11 @@ class Subscriptions {
 		WPF()->notice->add( 'Can\'t subscribe to this item', 'error' );
 		
 		return false;
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	
 	function edit( $confirmkey = '' ) {
-		if( ! $confirmkey && isset( $_REQUEST['key'] ) && $_REQUEST['key'] ) $confirmkey = $_REQUEST['key'];
+		if( ! $confirmkey && ! empty( $_REQUEST['key'] ) ) $confirmkey = sanitize_text_field( wp_unslash( $_REQUEST['key'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Subscription links are authenticated by their confirm key; other callers are nonce-verified handlers.
 		if( ! $confirmkey ) {
 			WPF()->notice->add( 'Invalid request!', 'error' );
 			
@@ -246,7 +248,7 @@ class Subscriptions {
 	}
 	
 	function delete( $where = [], $table = '' ) {
-		if( ! $where && $confirmkey = wpfval( $_REQUEST, 'confirmkey' ) ) $where = $confirmkey;
+		if( ! $where && $confirmkey = wpfval( $_REQUEST, 'confirmkey' ) ) $where = $confirmkey; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Subscription links are authenticated by their confirm key; other callers are nonce-verified handlers.
 		if( ! $where ) {
 			WPF()->notice->add( 'Invalid request!', 'error' );
 			

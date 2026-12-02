@@ -193,7 +193,7 @@ class Notices {
 				}
 			}
 		}
-		echo '<div class="wpf-backend-notices-wrap">' . $inner . '</div>';
+		echo '<div class="wpf-backend-notices-wrap">' . $inner . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Notice markup built above with wpforo_kses() and sanitize_html_class().
 	}
 	
 	private function frontend( $notices ) {
@@ -209,7 +209,7 @@ class Notices {
 		?>
         <script type="text/javascript">
 			window.jQuery(document).ready(function () {
-				<?php echo $inner ?>
+				<?php echo $inner // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JavaScript calls assembled above with wpforo_kses() and sanitize_html_class(). ?>
 			});
         </script>
 		<?php
@@ -227,10 +227,10 @@ class Notices {
 			if( $lastHash != $currentHash ) {
 				?>
                 <div class="updated notice wpforo_addon_note is-dismissible" style="margin-top:10px;">
-                    <p style="font-weight:normal; font-size:15px; border-bottom:1px dotted #DCDCDC; padding-bottom:10px; width:95%;"><strong><?php _e(
+                    <p style="font-weight:normal; font-size:15px; border-bottom:1px dotted #DCDCDC; padding-bottom:10px; width:95%;"><strong><?php esc_html_e(
 								'New Addons for Your Forum!',
 								'wpforo'
-							); ?></strong><br><span style="font-size:14px;"><?php _e( 'Extend your forum with wpForo addons', 'wpforo' ); ?></span></p>
+							); ?></strong><br><span style="font-size:14px;"><?php esc_html_e( 'Extend your forum with wpForo addons', 'wpforo' ); ?></span></p>
                     <div style="font-size:14px;">
 						<?php
 						foreach( wpforo_get_addons_info() as $addon ) {
@@ -239,14 +239,14 @@ class Notices {
 							}
 							?>
                             <div style="display:inline-block; min-width:27%; padding-right:10px; margin-bottom:1px;border-bottom:1px dotted #DCDCDC; border-right:1px dotted #DCDCDC; padding-bottom:10px;">
-                                <img src="<?php echo $addon['thumb'] ?>" style="height:40px; width:auto; vertical-align:middle; margin:0 10px; text-decoration:none;"/> <a
-                                        href="<?php echo $addon['url'] ?>" style="text-decoration:none;" target="_blank">wpForo <?php echo $addon['title']; ?></a></div>
+                                <img src="<?php echo esc_url( $addon['thumb'] ) ?>" style="height:40px; width:auto; vertical-align:middle; margin:0 10px; text-decoration:none;"/> <a
+                                        href="<?php echo esc_url( $addon['url'] ) ?>" style="text-decoration:none;" target="_blank">wpForo <?php echo esc_html( $addon['title'] ); ?></a></div>
 							<?php
 						}
 						?>
                         <div style="clear:both;"></div>
                     </div>
-                    <p>&nbsp;&nbsp;&nbsp;<a href="<?php echo admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'addons' ) ) ?>"><?php _e( 'View all Addons', 'wpforo' ); ?> &raquo;</a></p>
+                    <p>&nbsp;&nbsp;&nbsp;<a href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'addons' ) ) ) ?>"><?php esc_html_e( 'View all Addons', 'wpforo' ); ?> &raquo;</a></p>
                 </div>
                 <script>jQuery(document).on('click', '.wpforo_addon_note .notice-dismiss', function () {jQuery.ajax({ url: ajaxurl, data: { action: 'dismiss_wpforo_addon_note' } });});</script>
 				<?php
@@ -332,20 +332,20 @@ class Notices {
 					<p style="font-size: 16px; font-weight: 600; margin: 0 0 6px 0; color: #1d2327;">
 						<?php
 							printf(
-								__( 'Get Your wpForo Addon Licenses %s', 'wpforo' ),
-								'<span style="background: linear-gradient(90deg, #1d2327, #ff6d00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">' . __( 'Directly in Your Dashboard', 'wpforo' ) . '</span>'
+								/* translators: %s: HTML span tag */ esc_html__( 'Get Your wpForo Addon Licenses %s', 'wpforo' ),
+								'<span style="background: linear-gradient(90deg, #1d2327, #ff6d00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">' . esc_html__( 'Directly in Your Dashboard', 'wpforo' ) . '</span>'
 							);
 						?>
 					</p>
 					<p style="font-size: 15px; margin: 0 0 12px 0; color: #50575e;">
-						<?php _e( 'You can now purchase, install, and manage all wpForo addons directly from the Addons page in your WordPress dashboard, no need to visit the gVectors Store. Activate licenses, get automatic updates, and extend your forum with just a few clicks.', 'wpforo' ); ?>
+						<?php esc_html_e( 'You can now purchase, install, and manage all wpForo addons directly from the Addons page in your WordPress dashboard, no need to visit the gVectors Store. Activate licenses, get automatic updates, and extend your forum with just a few clicks.', 'wpforo' ); ?>
 					</p>
 					<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
 						<?php foreach( $addon_thumbs as $thumb ) : ?>
 							<img src="<?php echo esc_url( $thumb ); ?>" alt="" style="width: 30px; height: 30px; border-radius: 3px; object-fit: cover;" />
 						<?php endforeach; ?>
 						<a href="<?php echo esc_url( $addons_url ); ?>" class="button" style="height: 30px; line-height: 28px; padding: 0 22px; font-size: 13px; min-height: 30px; border-color: #0283aa; color: #0283aa;">
-							<?php _e( 'Browse All', 'wpforo' ); ?> &rarr;
+							<?php esc_html_e( 'Browse All', 'wpforo' ); ?> &rarr;
 						</a>
 					</div>
 				</div>
@@ -357,7 +357,7 @@ class Notices {
 				url: ajaxurl,
 				data: {
 					action: 'wpforo_dismiss_addons_store_promo',
-					_wpnonce: '<?php echo wp_create_nonce( 'wpforo_dismiss_addons_store_promo' ); ?>'
+					_wpnonce: '<?php echo esc_js( wp_create_nonce( 'wpforo_dismiss_addons_store_promo' ) ); ?>'
 				}
 			});
 		});

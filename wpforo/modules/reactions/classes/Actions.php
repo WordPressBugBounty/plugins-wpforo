@@ -42,6 +42,7 @@ class Actions {
 	}
 	
 	public function vote() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 		wpforo_verify_nonce( 'wpforo_vote_ajax' );
 		if( ! WPF()->current_userid ) {
 			WPF()->notice->add( wpforo_get_login_or_register_notice_text() );
@@ -75,9 +76,11 @@ class Actions {
 		
 		WPF()->notice->add( 'Wrong post data', 'error' );
 		wp_send_json_error( [ 'notice' => WPF()->notice->get_notices() ] );
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 	
 	public function react() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 		wpforo_verify_nonce( 'wpforo_react' );
 		if( ( $userid = WPF()->current_userid ) && ( $postid = wpfval( $_POST, 'postid' ) ) ) {
 			$types = Reactions::get_types();
@@ -144,11 +147,12 @@ class Actions {
 		}
 		
 		wp_send_json_error();
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 	
 	public function unreact() {
 		wpforo_verify_nonce( 'wpforo_unreact' );
-		if( ( $userid = WPF()->current_userid ) && ( $postid = wpfval( $_POST, 'postid' ) ) ) {
+		if( ( $userid = WPF()->current_userid ) && ( $postid = wpfval( $_POST, 'postid' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 			$post = wpforo_post( $postid );
 			$args = [
 				'postid' => $postid,

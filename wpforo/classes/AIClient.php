@@ -2,6 +2,8 @@
 
 namespace wpforo\classes;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery -- Works on wpForo's own tables (AI cache, topics, posts, profiles, attachments), which have no WordPress API, plus one admin user search on user_activation_key that WP_User_Query cannot express. The AI cache table read and written here is itself the cache; the remaining queries are writes and state checks that need current data.
+
 /**
  * wpForo AI Features API Client
  *
@@ -291,7 +293,7 @@ class AIClient {
 			'<p>' . __( 'When AI features are enabled by the forum administrator, this site sends forum content (topics, posts, and metadata) to the gVectors AI API (api.gvectors.com) for processing. This processing includes semantic search, AI translation, summarization, content moderation, AI chat, and topic suggestions.', 'wpforo' ) . '</p>' .
 			'<p>' . __( 'No forum data is sent to external servers unless the site administrator has explicitly enabled AI features and configured the service. The data is processed on secure AWS infrastructure and is used solely to provide the requested AI functionality.', 'wpforo' ) . '</p>' .
 			'<p>' . sprintf(
-				__( 'For more information, see the gVectors %1$sTerms of Service%2$s and %3$sPrivacy Policy%4$s.', 'wpforo' ),
+				/* translators: 1: link, 2: HTML a tag, 3: link, 4: HTML a tag */ __( 'For more information, see the gVectors %1$sTerms of Service%2$s and %3$sPrivacy Policy%4$s.', 'wpforo' ),
 				'<a href="https://gvectors.com/terms-and-conditions/">',
 				'</a>',
 				'<a href="https://gvectors.com/privacy-policy/">',
@@ -459,7 +461,7 @@ class AIClient {
 			'wpforo_version'     => defined( 'WPFORO_VERSION' ) ? WPFORO_VERSION : 'unknown',
 			'site_name'          => get_bloginfo( 'name' ),
 			'language'           => get_bloginfo( 'language' ),
-			'timezone'           => wp_timezone_string(),
+			'timezone'           => wpforo_timezone_string(),
 		];
 
 		// Allow filtering registration data
@@ -789,12 +791,12 @@ class AIClient {
 
 		// 1. Count approved, non-private topics (status=0, private=0)
 		$topic_count = (int) $wpdb->get_var(
-			"SELECT COUNT(*) FROM {$topics_table} WHERE status = 0 AND private = 0"
+			"SELECT COUNT(*) FROM " . esc_sql( $topics_table ) . " WHERE status = 0 AND private = 0"
 		);
 
 		// 2. Count approved posts (status=0)
 		$post_count = (int) $wpdb->get_var(
-			"SELECT COUNT(*) FROM {$posts_table} WHERE status = 0"
+			"SELECT COUNT(*) FROM " . esc_sql( $posts_table ) . " WHERE status = 0"
 		);
 
 		// 3. Get days between first and last topic
@@ -802,7 +804,7 @@ class AIClient {
 			"SELECT
 				MIN(created) as first_topic,
 				MAX(created) as last_topic
-			FROM {$topics_table}
+			FROM " . esc_sql( $topics_table ) . "
 			WHERE status = 0 AND private = 0"
 		);
 
@@ -816,8 +818,8 @@ class AIClient {
 		// 4. Count distinct topic authors who have login history (online_time > 0)
 		$active_authors = (int) $wpdb->get_var(
 			"SELECT COUNT(DISTINCT t.userid)
-			FROM {$topics_table} t
-			INNER JOIN {$profile_table} p ON t.userid = p.userid
+			FROM " . esc_sql( $topics_table ) . " t
+			INNER JOIN " . esc_sql( $profile_table ) . " p ON t.userid = p.userid
 			WHERE t.status = 0 AND t.private = 0 AND t.userid > 0 AND p.online_time > 0"
 		);
 
@@ -1576,9 +1578,9 @@ class AIClient {
 			wp_send_json_error( [ 'message' => 'Insufficient permissions' ], 403 );
 		}
 
-		$subscription_id = isset( $_POST['subscription_id'] ) ? sanitize_text_field( $_POST['subscription_id'] ) : '';
-		$user_id         = isset( $_POST['user_id'] ) ? sanitize_text_field( $_POST['user_id'] ) : '';
-		$plan            = isset( $_POST['plan'] ) ? sanitize_text_field( $_POST['plan'] ) : '';
+		$subscription_id = isset( $_POST['subscription_id'] ) ? sanitize_text_field( wp_unslash( $_POST['subscription_id'] ) ) : '';
+		$user_id         = isset( $_POST['user_id'] ) ? sanitize_text_field( wp_unslash( $_POST['user_id'] ) ) : '';
+		$plan            = isset( $_POST['plan'] ) ? sanitize_text_field( wp_unslash( $_POST['plan'] ) ) : '';
 
 		if ( empty( $subscription_id ) ) {
 			wp_send_json_error( [ 'message' => 'Missing subscription_id' ], 400 );
@@ -1626,7 +1628,7 @@ class AIClient {
 			wp_send_json_error( [ 'message' => 'Insufficient permissions' ], 403 );
 		}
 
-		$license_id = isset( $_POST['license_id'] ) ? sanitize_text_field( $_POST['license_id'] ) : '';
+		$license_id = isset( $_POST['license_id'] ) ? sanitize_text_field( wp_unslash( $_POST['license_id'] ) ) : '';
 
 		if ( empty( $license_id ) ) {
 			wp_send_json_error( [ 'message' => 'Please enter your License ID' ], 400 );
@@ -1675,7 +1677,7 @@ class AIClient {
 			wp_send_json_error( [ 'message' => 'Insufficient permissions' ], 403 );
 		}
 
-		$transaction_id = isset( $_POST['transaction_id'] ) ? sanitize_text_field( $_POST['transaction_id'] ) : '';
+		$transaction_id = isset( $_POST['transaction_id'] ) ? sanitize_text_field( wp_unslash( $_POST['transaction_id'] ) ) : '';
 
 		if ( empty( $transaction_id ) ) {
 			wp_send_json_error( [ 'message' => 'Please enter your Transaction ID' ], 400 );
@@ -1731,8 +1733,8 @@ class AIClient {
 			wp_send_json_error( [ 'message' => 'Insufficient permissions' ], 403 );
 		}
 
-		$price_id = isset( $_POST['price_id'] ) ? sanitize_text_field( $_POST['price_id'] ) : '';
-		$plan     = isset( $_POST['plan'] ) ? sanitize_text_field( $_POST['plan'] ) : '';
+		$price_id = isset( $_POST['price_id'] ) ? sanitize_text_field( wp_unslash( $_POST['price_id'] ) ) : '';
+		$plan     = isset( $_POST['plan'] ) ? sanitize_text_field( wp_unslash( $_POST['plan'] ) ) : '';
 
 		if ( empty( $price_id ) ) {
 			wp_send_json_error( [ 'message' => 'Missing price_id' ], 400 );
@@ -1797,9 +1799,9 @@ class AIClient {
 			wp_send_json_error( [ 'message' => 'Insufficient permissions' ], 403 );
 		}
 
-		$paddle_subscription_id = isset( $_POST['paddle_subscription_id'] ) ? sanitize_text_field( $_POST['paddle_subscription_id'] ) : '';
-		$paddle_customer_id     = isset( $_POST['paddle_customer_id'] ) ? sanitize_text_field( $_POST['paddle_customer_id'] ) : '';
-		$plan                   = isset( $_POST['plan'] ) ? sanitize_text_field( $_POST['plan'] ) : '';
+		$paddle_subscription_id = isset( $_POST['paddle_subscription_id'] ) ? sanitize_text_field( wp_unslash( $_POST['paddle_subscription_id'] ) ) : '';
+		$paddle_customer_id     = isset( $_POST['paddle_customer_id'] ) ? sanitize_text_field( wp_unslash( $_POST['paddle_customer_id'] ) ) : '';
+		$plan                   = isset( $_POST['plan'] ) ? sanitize_text_field( wp_unslash( $_POST['plan'] ) ) : '';
 
 		if ( empty( $paddle_subscription_id ) ) {
 			wp_send_json_error( [ 'message' => 'Missing paddle_subscription_id' ], 400 );
@@ -1846,7 +1848,7 @@ class AIClient {
 			wp_send_json_error( [ 'message' => 'Permission denied' ] );
 		}
 
-		$search  = sanitize_text_field( $_POST['search'] ?? '' );
+		$search  = sanitize_text_field( wp_unslash( $_POST['search'] ?? '' ) );
 		$user_id = intval( $_POST['user_id'] ?? 0 );
 
 		global $wpdb;
@@ -2107,7 +2109,7 @@ class AIClient {
 		// This prevents cache table issues from breaking analytics
 		$wpdb->suppress_errors( true );
 		$result = $wpdb->get_row( $wpdb->prepare(
-			"SELECT response, expires_at FROM {$table}
+			"SELECT response, expires_at FROM " . esc_sql( $table ) . "
 			 WHERE cache_key = %s AND type = 'analytics' AND expires_at > %d",
 			$cache_key,
 			time()
@@ -2213,8 +2215,8 @@ class AIClient {
 		if ( in_array( $insight_type, $daily_limit_types, true ) ) {
 			$cached_insights = wpforo_ai_get_cached_insights( $board_id );
 			if ( isset( $cached_insights[ $insight_type ] ) && ! empty( $cached_insights[ $insight_type ]['timestamp'] ) ) {
-				$cached_date = date( 'Y-m-d', $cached_insights[ $insight_type ]['timestamp'] );
-				$today_date  = date( 'Y-m-d', current_time( 'timestamp' ) );
+				$cached_date = gmdate( 'Y-m-d', $cached_insights[ $insight_type ]['timestamp'] );
+				$today_date  = gmdate( 'Y-m-d', current_time( 'timestamp' ) );
 				if ( $cached_date === $today_date ) {
 					wp_send_json_error( [
 						'message' => wpforo_phrase( 'This analysis is limited to once per day. Please try again tomorrow.', false )
@@ -2504,7 +2506,7 @@ class AIClient {
 						'text'     => wp_strip_all_tags( $post['body'] ),
 						'topic'    => $post['topic_title'],
 						'username' => $user_names[ $post['userid'] ] ?? $guest_label,
-						'date'     => date( 'Y-m-d H:i', $timestamp ),
+						'date'     => gmdate( 'Y-m-d H:i', $timestamp ),
 					];
 				}
 
@@ -2540,7 +2542,7 @@ class AIClient {
 					$content[] = [
 						'text'      => wp_strip_all_tags( $post['body'] ),
 						'topic'     => $post['topic_title'],
-						'timestamp' => date( 'Y-m-d', $timestamp ),
+						'timestamp' => gmdate( 'Y-m-d', $timestamp ),
 						'author'    => $post['display_name'] ?: 'Guest',
 					];
 				}
@@ -3640,7 +3642,7 @@ class AIClient {
 					'forum_url'       => '',
 					'author_name'     => $author_name,
 					'author_url'      => '',
-					'created'         => $wp_post->post_date ? date( 'Y-m-d H:i', strtotime( $wp_post->post_date ) ) : '',
+					'created'         => $wp_post->post_date ? gmdate( 'Y-m-d H:i', strtotime( $wp_post->post_date ) ) : '',
 					'created_ago'     => $wp_post->post_date ? human_time_diff( strtotime( $wp_post->post_date ) ) . ' ago' : '',
 				];
 			} elseif ( $content_source === 'custom_knowledge' ) {
@@ -4673,7 +4675,7 @@ class AIClient {
 			$topic_id = (int) $topic_id;
 			$hash = sanitize_text_field( $hash );
 			$topic_ids[] = $topic_id;
-			$case_parts[] = "WHEN {$topic_id} THEN '{$hash}'";
+			$case_parts[] = $wpdb->prepare( 'WHEN %d THEN %s', $topic_id, $hash );
 		}
 
 		if ( empty( $topic_ids ) ) {
@@ -4684,12 +4686,12 @@ class AIClient {
 		$case_statement = implode( ' ', $case_parts );
 
 		// Update indexed hash and cloud column in a single query
-		$updated = $wpdb->query(
-			"UPDATE `" . WPF()->tables->topics . "`
+		$update_sql = "UPDATE `" . esc_sql( WPF()->tables->topics ) . "`
 			SET `indexed` = CASE topicid {$case_statement} END,
 			    `cloud` = 1
-			WHERE topicid IN ({$ids_list})"
-		);
+			WHERE topicid IN ({$ids_list})";
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- The CASE branches are prepared one by one above and the ID list holds integer-cast topic IDs.
+		$updated = $wpdb->query( $update_sql );
 
 		if ( $updated > 0 ) {
 			$this->log_info( 'topics_indexed_hash_updated', [ 'count' => $updated ] );
@@ -5270,7 +5272,7 @@ class AIClient {
 		}
 
 		// Only on the wpForo AI admin pages.
-		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 		if ( $page === '' || strpos( $page, 'wpforo-ai' ) !== 0 ) {
 			return;
 		}
@@ -5679,7 +5681,7 @@ class AIClient {
 				'author_id'    => (string) $first_post['userid'],
 				'display_name' => $topic_display_name,
 				'post_id'      => (string) $first_post['postid'],
-				'created_at'   => is_numeric( $first_post['created'] ) ? date( 'Y-m-d H:i:s', (int) $first_post['created'] ) : $first_post['created'],
+				'created_at'   => is_numeric( $first_post['created'] ) ? gmdate( 'Y-m-d H:i:s', (int) $first_post['created'] ) : $first_post['created'],
 				'url'          => $topic_url,
 				'forum_id'     => (int) $topic['forumid'],
 				'forum_name'   => wpforo_forum( $topic['forumid'], 'title' ),
@@ -5720,7 +5722,7 @@ class AIClient {
 				'author_id'      => (string) $post['userid'],
 				'display_name'   => $reply_display_name,
 				'post_id'        => (string) $post['postid'],
-				'created_at'     => is_numeric( $post['created'] ) ? date( 'Y-m-d H:i:s', (int) $post['created'] ) : $post['created'],
+				'created_at'     => is_numeric( $post['created'] ) ? gmdate( 'Y-m-d H:i:s', (int) $post['created'] ) : $post['created'],
 				// New fields for embedding strategy
 				'is_best_answer' => ! empty( $post['is_answer'] ),
 				'likes_count'    => (int) wpfval( $post, 'likes', 0 ),
@@ -6392,7 +6394,7 @@ class AIClient {
 		// Query for valid cache entry
 		// Translation cache (expires_at = 0) never expires, other types check expiry time
 		$response = $wpdb->get_var( $wpdb->prepare(
-			"SELECT response FROM `{$table}` WHERE type = %s AND cache_key = %s AND (expires_at = 0 OR expires_at > %d)",
+			"SELECT response FROM `" . esc_sql( $table ) . "` WHERE type = %s AND cache_key = %s AND (expires_at = 0 OR expires_at > %d)",
 			$type,
 			$cache_key,
 			$now
@@ -6471,7 +6473,7 @@ class AIClient {
 		$now   = time();
 
 		$deleted = $wpdb->query( $wpdb->prepare(
-			"DELETE FROM `{$table}` WHERE expires_at < %d",
+			"DELETE FROM `" . esc_sql( $table ) . "` WHERE expires_at < %d",
 			$now
 		) );
 
@@ -6608,11 +6610,11 @@ class AIClient {
 
 		if ( $type ) {
 			$deleted = $wpdb->query( $wpdb->prepare(
-				"DELETE FROM `{$table}` WHERE type = %s",
+				"DELETE FROM `" . esc_sql( $table ) . "` WHERE type = %s",
 				$type
 			) );
 		} else {
-			$deleted = $wpdb->query( "TRUNCATE TABLE `{$table}`" );
+			$deleted = $wpdb->query( "TRUNCATE TABLE `" . esc_sql( $table ) . "`" );
 		}
 
 		$this->log_info( 'ai_cache_cleared', [ 'type' => $type ?: 'all', 'deleted' => $deleted ] );
@@ -6639,7 +6641,7 @@ class AIClient {
 		$table = WPF()->tables->ai_cache;
 
 		$deleted = $wpdb->query( $wpdb->prepare(
-			"DELETE FROM `{$table}` WHERE type = %s AND postid = %d",
+			"DELETE FROM `" . esc_sql( $table ) . "` WHERE type = %s AND postid = %d",
 			self::CACHE_TYPE_TRANSLATE,
 			$postid
 		) );
@@ -6673,7 +6675,7 @@ class AIClient {
 
 		// Topic summary cache uses postid column to store topicid
 		$deleted = $wpdb->query( $wpdb->prepare(
-			"DELETE FROM `{$table}` WHERE type = %s AND postid = %d",
+			"DELETE FROM `" . esc_sql( $table ) . "` WHERE type = %s AND postid = %d",
 			self::CACHE_TYPE_TOPIC_SUMMARY,
 			$topicid
 		) );
@@ -6969,7 +6971,7 @@ class AIClient {
 		// Only update if topic is currently indexed in cloud (cloud = 1)
 		$updated = $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE `" . WPF()->tables->topics . "`
+				"UPDATE `" . esc_sql( WPF()->tables->topics ) . "`
 				SET `cloud` = 0
 				WHERE `topicid` = %d AND `cloud` = 1",
 				$topicid
@@ -7004,7 +7006,7 @@ class AIClient {
 		// Set both local and cloud to 0 to trigger re-indexing
 		$updated = $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE `" . WPF()->tables->topics . "`
+				"UPDATE `" . esc_sql( WPF()->tables->topics ) . "`
 				SET `local` = 0, `cloud` = 0
 				WHERE `topicid` = %d AND (`local` = 1 OR `cloud` = 1)",
 				$topicid
@@ -7040,7 +7042,7 @@ class AIClient {
 		// The hash is computed in PHP, the MD5() SQL function is not available on all database servers
 		$posts = $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT `posts` FROM `" . WPF()->tables->topics . "` WHERE `topicid` = %d",
+				"SELECT `posts` FROM `" . esc_sql( WPF()->tables->topics ) . "` WHERE `topicid` = %d",
 				$topicid
 			)
 		);
@@ -7052,7 +7054,7 @@ class AIClient {
 		// The posts condition skips the update if the post count changed in the meantime
 		$updated = $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE `" . WPF()->tables->topics . "`
+				"UPDATE `" . esc_sql( WPF()->tables->topics ) . "`
 				SET `indexed` = %s
 				WHERE `topicid` = %d AND `posts` = %d",
 				md5( (int) $topicid . '_' . $posts ),
@@ -9291,7 +9293,7 @@ class AIClient {
 		if ( $max_per_topic > 0 ) {
 			$topic_count = $wpdb->get_var(
 				$wpdb->prepare(
-					"SELECT COUNT(*) FROM `" . WPF()->tables->posts . "`
+					"SELECT COUNT(*) FROM `" . esc_sql( WPF()->tables->posts ) . "`
 					WHERE `topicid` = %d AND `userid` = %d",
 					$topic_id,
 					$bot_user_id
@@ -9312,7 +9314,7 @@ class AIClient {
 			$today_start = current_time( 'Y-m-d' ) . ' 00:00:00';
 			$day_count = $wpdb->get_var(
 				$wpdb->prepare(
-					"SELECT COUNT(*) FROM `" . WPF()->tables->posts . "`
+					"SELECT COUNT(*) FROM `" . esc_sql( WPF()->tables->posts ) . "`
 					WHERE `userid` = %d AND `created` >= %s",
 					$bot_user_id,
 					$today_start
@@ -9632,13 +9634,10 @@ class AIClient {
 			return [];
 		}
 
-		$placeholders = implode( ',', array_fill( 0, count( $attach_ids ), '%d' ) );
-		$query = $wpdb->prepare(
-			"SELECT attachid, fileurl, mime FROM {$table} WHERE attachid IN ({$placeholders})",
+		$attachments = $wpdb->get_results( $wpdb->prepare(
+			"SELECT attachid, fileurl, mime FROM " . esc_sql( $table ) . " WHERE attachid IN (" . implode( ',', array_fill( 0, count( $attach_ids ), '%d' ) ) . ")",
 			$attach_ids
-		);
-
-		$attachments = $wpdb->get_results( $query, ARRAY_A );
+		), ARRAY_A );
 
 		if ( ! $attachments ) {
 			return [];
@@ -9695,13 +9694,10 @@ class AIClient {
 			return [];
 		}
 
-		$placeholders = implode( ',', array_fill( 0, count( $attach_ids ), '%d' ) );
-		$query = $wpdb->prepare(
-			"SELECT attachid, fileurl, mime FROM {$table} WHERE attachid IN ({$placeholders})",
+		$attachments = $wpdb->get_results( $wpdb->prepare(
+			"SELECT attachid, fileurl, mime FROM " . esc_sql( $table ) . " WHERE attachid IN (" . implode( ',', array_fill( 0, count( $attach_ids ), '%d' ) ) . ")",
 			$attach_ids
-		);
-
-		$attachments = $wpdb->get_results( $query, ARRAY_A );
+		), ARRAY_A );
 
 		if ( ! $attachments ) {
 			return [];
@@ -9897,9 +9893,9 @@ class AIClient {
 			], 403 );
 		}
 
-		$file_url = isset( $_POST['file_url'] ) ? esc_url_raw( trim( $_POST['file_url'] ) ) : '';
+		$file_url = isset( $_POST['file_url'] ) ? esc_url_raw( trim( wp_unslash( $_POST['file_url'] ) ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitised by esc_url_raw(); trim() sits in between.
 		$file_type = isset( $_POST['file_type'] ) ? sanitize_key( $_POST['file_type'] ) : 'text';
-		$file_name = isset( $_POST['file_name'] ) ? sanitize_text_field( trim( $_POST['file_name'] ) ) : '';
+		$file_name = isset( $_POST['file_name'] ) ? sanitize_text_field( wp_unslash( $_POST['file_name'] ) ) : '';
 
 		if ( empty( $file_url ) ) {
 			wp_send_json_error( [
@@ -9974,7 +9970,7 @@ class AIClient {
 			], 403 );
 		}
 
-		$file_id = isset( $_POST['file_id'] ) ? sanitize_text_field( $_POST['file_id'] ) : '';
+		$file_id = isset( $_POST['file_id'] ) ? sanitize_text_field( wp_unslash( $_POST['file_id'] ) ) : '';
 
 		if ( empty( $file_id ) ) {
 			wp_send_json_error( [
@@ -10014,7 +10010,7 @@ class AIClient {
 			], 403 );
 		}
 
-		$file_id = isset( $_POST['file_id'] ) ? sanitize_text_field( $_POST['file_id'] ) : '';
+		$file_id = isset( $_POST['file_id'] ) ? sanitize_text_field( wp_unslash( $_POST['file_id'] ) ) : '';
 
 		if ( empty( $file_id ) ) {
 			wp_send_json_error( [
@@ -10105,17 +10101,17 @@ class AIClient {
 		// Sanitize priority arrays from POST data
 		$priorities = [
 			'search'    => $this->sanitize_priority_array(
-				isset( $_POST['search_priority'] ) ? $_POST['search_priority'] : [],
+				isset( $_POST['search_priority'] ) ? $_POST['search_priority'] : [], // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validated against the list of known sources by sanitize_priority_array().
 				$valid_sources,
 				[ 'forum', 'wordpress', 'custom_knowledge' ]
 			),
 			'chat'      => $this->sanitize_priority_array(
-				isset( $_POST['chat_priority'] ) ? $_POST['chat_priority'] : [],
+				isset( $_POST['chat_priority'] ) ? $_POST['chat_priority'] : [], // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validated against the list of known sources by sanitize_priority_array().
 				$valid_sources,
 				[ 'custom_knowledge', 'forum', 'wordpress' ]
 			),
 			'bot_reply' => $this->sanitize_priority_array(
-				isset( $_POST['bot_reply_priority'] ) ? $_POST['bot_reply_priority'] : [],
+				isset( $_POST['bot_reply_priority'] ) ? $_POST['bot_reply_priority'] : [], // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validated against the list of known sources by sanitize_priority_array().
 				$valid_sources,
 				[ 'forum', 'custom_knowledge', 'wordpress' ]
 			),

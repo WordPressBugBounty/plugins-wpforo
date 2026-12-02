@@ -24,13 +24,13 @@ if( ! defined( 'ABSPATH' ) ) exit;
 		<?php $member = wpforo_member( $post );
 		$wpf_is_anon = function_exists('wpforo_is_anonymous_mask_member') ? wpforo_is_anonymous_mask_member($member) : false;
 		$post_url     = wpforo_post( $post['postid'], 'url' ); ?>
-        <div id="post-<?php echo wpforo_bigintval( $post['postid'] ) ?>" data-postid="<?php echo wpforo_bigintval( $post['postid'] ) ?>" data-userid="<?php echo wpforo_bigintval( $member['userid'] ) ?>" data-mention="<?php echo esc_attr( ( wpforo_setting( 'profiles', 'mention_nicknames' ) ? $member['user_nicename'] : '' ) ) ?>" data-isowner="<?php echo esc_attr( (int) (bool) wpforo_is_owner( $member['userid'] ) ) ?>"
-             class="post-wrap wpfn-<?php echo( $key + 1 ); ?><?php if( $post['is_first_post'] ) echo ' wpfp-first' ?>">
+        <div id="post-<?php echo esc_attr( wpforo_bigintval( $post['postid'] ) ) ?>" data-postid="<?php echo esc_attr( wpforo_bigintval( $post['postid'] ) ) ?>" data-userid="<?php echo esc_attr( wpforo_bigintval( $member['userid'] ) ) ?>" data-mention="<?php echo esc_attr( ( wpforo_setting( 'profiles', 'mention_nicknames' ) ? $member['user_nicename'] : '' ) ) ?>" data-isowner="<?php echo esc_attr( (int) (bool) wpforo_is_owner( $member['userid'] ) ) ?>"
+             class="post-wrap wpfn-<?php echo( esc_attr( $key + 1 ) ); ?><?php if( $post['is_first_post'] ) echo ' wpfp-first' ?>">
 			<?php wpforo_share_toggle( $post_url, $post['body'] ); ?>
             <div class="wpforo-post wpfcl-1">
                 <div class="wpf-left">
 					<?php if( WPF()->usergroup->can( 'va' ) && wpforo_setting( 'profiles', 'avatars' ) ): ?>
-                        <div class="author-avatar"><?php echo wpforo_user_avatar( $member, 80 ) ?></div>
+                        <div class="author-avatar"><?php echo wpforo_user_avatar( $member, 80 ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Avatar <img> markup returned by WPF()->member->get_avatar(). ?></div>
 					<?php endif ?>
                     <div class="author-data">
                         <div class="author-name"><span><?php WPF()->member->show_online_indicator( $member['userid'] ) ?></span>&nbsp;<?php wpforo_member_link( $member ); ?></div>

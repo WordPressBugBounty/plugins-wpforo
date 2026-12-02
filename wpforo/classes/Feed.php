@@ -31,7 +31,7 @@ class Feed {
 		$rss2 = esc_url( (string) $rss2 );
 
 		if( $echo ) {
-			echo $rss2;
+			echo esc_url( $rss2 );
 		} else {
 			return $rss2;
 		}
@@ -47,7 +47,7 @@ class Feed {
 			}
 		}
 		header( "Content-Type: application/xml; charset" . get_option( 'blog_charset' ) );
-		echo '<?xml version="1.0" encoding="' . get_option( 'blog_charset' ) . '"?' . '>';
+		echo '<?xml version="1.0" encoding="' . esc_attr( get_option( 'blog_charset' ) ) . '"?' . '>';
 		?>
         <rss version="2.0"
              xmlns:atom="http://www.w3.org/2005/Atom"
@@ -59,7 +59,7 @@ class Feed {
         <channel>
             <title>
 				<?php if( ! isset( $forum['title'] ) || ! $forum['title'] ): ?>
-					<?php echo esc_html( WPF()->board->get_current( 'settings' )['title'] ) . ' - ' . wpforo_phrase( 'Recent Topics', false ) ?>
+					<?php echo esc_html( WPF()->board->get_current( 'settings' )['title'] ) . ' - ' . esc_html( wpforo_phrase( 'Recent Topics', false ) ) ?>
 				<?php else: ?>
 					<?php echo esc_html( $forum['title'] ); ?> - <?php echo esc_html( WPF()->board->get_current( 'settings' )['title'] ); ?>
 				<?php endif; ?>
@@ -67,17 +67,17 @@ class Feed {
             <link><?php echo esc_url( (string) $forum['forumurl'] ); ?></link>
             <description><?php echo esc_html( WPF()->board->get_current( 'settings' )['desc'] ); ?></description>
             <language><?php bloginfo_rss( 'language' ); ?></language>
-            <lastBuildDate><?php echo mysql2date( 'D, d M Y H:i:s +0000', gmdate( 'Y-m-d H:i:s' ), false ); ?></lastBuildDate>
+            <lastBuildDate><?php echo esc_html( mysql2date( 'D, d M Y H:i:s +0000', gmdate( 'Y-m-d H:i:s' ), false ) ); ?></lastBuildDate>
             <generator>wpForo</generator>
             <ttl>60</ttl>
 			<?php if( ! empty( $topics ) ): ?>
 				<?php foreach( $topics as $topic ): ?>
                     <item>
-                        <title><?php echo wpforo_removebb( esc_html( $topic['title'] ) ); ?></title>
+                        <title><?php echo esc_html( wpforo_removebb( $topic['title'] ) ); ?></title>
                         <link><?php echo esc_url( (string) $topic['topicurl'] ); ?></link>
-                        <pubDate><?php echo mysql2date( 'D, d M Y H:i:s +0000', $topic['created'], false ); ?></pubDate>
-                        <description><![CDATA[<?php echo wpforo_removebb( esc_html( $topic['description'] ) ) ?>]]></description>
-                        <content:encoded><![CDATA[<?php echo wpforo_removebb( $topic['content'] ) ?>]]></content:encoded>
+                        <pubDate><?php echo esc_html( mysql2date( 'D, d M Y H:i:s +0000', $topic['created'], false ) ); ?></pubDate>
+                        <description><![CDATA[<?php echo esc_html( wpforo_removebb( $topic['description'] ) ) ?>]]></description>
+                        <content:encoded><![CDATA[<?php echo wpforo_removebb( $topic['content'] ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Post HTML placed inside CDATA for RSS content:encoded. ?>]]></content:encoded>
 						<?php if( $forum['forumurl'] != '#' ): ?>
                             <category domain="<?php echo esc_url( (string) $forum['forumurl'] ); ?>"><?php echo esc_html( $forum['title'] ); ?></category><?php endif; ?>
                         <dc:creator><?php echo esc_html( $topic['author'] ); ?></dc:creator>
@@ -101,7 +101,7 @@ class Feed {
 			}
 		}
 		header( "Content-Type: application/xml; charset" . get_option( 'blog_charset' ) );
-		echo '<?xml version="1.0" encoding="' . get_option( 'blog_charset' ) . '"?' . '>';
+		echo '<?xml version="1.0" encoding="' . esc_attr( get_option( 'blog_charset' ) ) . '"?' . '>';
 		?>
         <rss version="2.0"
              xmlns:atom="http://www.w3.org/2005/Atom"
@@ -113,7 +113,7 @@ class Feed {
         <channel>
             <title>
 				<?php if( ! isset( $topic['title'] ) || ! $topic['title'] ): ?>
-					<?php echo esc_html( WPF()->board->get_current( 'settings' )['title'] ) . ' - ' . wpforo_phrase( 'Recent Posts', false ); ?>
+					<?php echo esc_html( WPF()->board->get_current( 'settings' )['title'] ) . ' - ' . esc_html( wpforo_phrase( 'Recent Posts', false ) ); ?>
 				<?php else: ?>
 					<?php echo esc_html( $topic['title'] ); ?> - <?php echo esc_html( wpfval( $forum, 'title' ) ); ?>
 				<?php endif; ?>
@@ -121,17 +121,17 @@ class Feed {
             <link><?php echo esc_url( (string) wpfval( $topic, 'topicurl' ) ); ?></link>
             <description><?php echo esc_html( WPF()->board->get_current( 'settings' )['desc'] ); ?></description>
             <language><?php bloginfo_rss( 'language' ); ?></language>
-            <lastBuildDate><?php echo mysql2date( 'D, d M Y H:i:s +0000', gmdate( 'Y-m-d H:i:s' ), false ); ?></lastBuildDate>
+            <lastBuildDate><?php echo esc_html( mysql2date( 'D, d M Y H:i:s +0000', gmdate( 'Y-m-d H:i:s' ), false ) ); ?></lastBuildDate>
             <generator>wpForo</generator>
             <ttl>60</ttl>
 			<?php if( ! empty( $posts ) ): ?>
 				<?php foreach( $posts as $post ): ?>
                     <item>
-                        <title><?php echo wpforo_removebb( esc_html( $post['title'] ) ); ?></title>
+                        <title><?php echo esc_html( wpforo_removebb( $post['title'] ) ); ?></title>
                         <link><?php echo esc_url( (string) $post['posturl'] ); ?></link>
-                        <pubDate><?php echo mysql2date( 'D, d M Y H:i:s +0000', $post['created'], false ); ?></pubDate>
-                        <description><![CDATA[<?php echo wpforo_removebb( esc_html( $post['description'] ) ) ?>]]></description>
-                        <content:encoded><![CDATA[<?php echo wpforo_removebb( $post['content'] ) ?>]]></content:encoded>
+                        <pubDate><?php echo esc_html( mysql2date( 'D, d M Y H:i:s +0000', $post['created'], false ) ); ?></pubDate>
+                        <description><![CDATA[<?php echo esc_html( wpforo_removebb( $post['description'] ) ) ?>]]></description>
+                        <content:encoded><![CDATA[<?php echo wpforo_removebb( $post['content'] ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Post HTML placed inside CDATA for RSS content:encoded. ?>]]></content:encoded>
 						<?php if( wpfval( $forum, 'forumurl' ) != '#' ): ?>
                             <category domain="<?php echo esc_url( (string) wpfval( $forum, 'forumurl' ) ); ?>"><?php echo esc_html( wpfval( $forum, 'title' ) ); ?></category><?php endif; ?>
                         <dc:creator><?php echo esc_html( $post['author'] ); ?></dc:creator>

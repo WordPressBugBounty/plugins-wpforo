@@ -241,10 +241,10 @@ add_action( 'admin_footer', function() {
 
 add_action( 'admin_footer', function() {
 	$display = ( apply_filters( 'wpforo_admin_loading', false ) ) ? 'block' : 'none';
-	echo '<div id="wpf-admin-loading-extrawrap" style="display: ' . $display . '">
+	echo '<div id="wpf-admin-loading-extrawrap" style="display: ' . esc_attr( $display ) . '">
 			<div class="wpf-admin-loading-wrap">
 				<div class="wpf-admin-loading-ico dashicons dashicons-update"></div>
-				<div class="wpf-admin-loading-txt">' . __( 'don\'t stop or close browser', 'wpforo' ) . '</div>
+				<div class="wpf-admin-loading-txt">' . esc_html__( 'don\'t stop or close browser', 'wpforo' ) . '</div>
 			</div>
 	</div>';
 } );

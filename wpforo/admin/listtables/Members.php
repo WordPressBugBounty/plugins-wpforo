@@ -2,6 +2,8 @@
 
 namespace wpforo\admin\listtables;
 
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 use WP_List_Table;
 
 require_once( ABSPATH . 'wp-admin/includes/template.php' );
@@ -301,10 +303,10 @@ class Members extends WP_List_Table {
                     </select>
                     <input type="submit" name="change_group" class="button" value="%4$s">
                 </div>',
-                __( 'Change usergroup to…', 'wpforo' ),
-                $name,
-                WPF()->usergroup->get_selectbox( [], 4 ),
-                __( 'Change', 'wpforo' )
+                esc_html__( 'Change usergroup to…', 'wpforo' ),
+                esc_attr( $name ),
+                WPF()->usergroup->get_selectbox( [], 4 ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called wpForo method.
+                esc_attr__( 'Change', 'wpforo' )
         );
     }
 
@@ -324,6 +326,7 @@ class Members extends WP_List_Table {
      * @uses $this->set_pagination_args()
      **************************************************************************/
     function prepare_items() {
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
         /**
          * First, lets decide how many records per page to show
          */
@@ -388,10 +391,11 @@ class Members extends WP_List_Table {
                                             'per_page'    => $per_page,                     //WE have to determine how many items to show on a page
                                             'total_pages' => ceil( $items_count / $per_page ),   //WE have to calculate the total number of pages
                                     ] );
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     public function get_filter_by_group_var() {
-        $filter_by_group = wpfval( $_REQUEST, 'filter_by_group' );
+        $filter_by_group = wpfval( $_REQUEST, 'filter_by_group' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
         if( ! is_null( $filter_by_group ) && $filter_by_group !== '-1' ) {
             $groupid = $filter_by_group;
         } else {
@@ -402,7 +406,7 @@ class Members extends WP_List_Table {
     }
 
     public function get_filter_by_status_var() {
-        $filter_by_status = wpfval( $_REQUEST, 'filter_by_status' );
+        $filter_by_status = wpfval( $_REQUEST, 'filter_by_status' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
         if( ! is_null( $filter_by_status ) && $filter_by_status !== '-1' ) {
             $status = $filter_by_status;
         } else {
@@ -415,14 +419,14 @@ class Members extends WP_List_Table {
     public function groups_dropdown() { ?>
         <label>
             <select name="filter_by_group">
-                <option value="-1">-- <?php _e( 'filter by group', 'wpforo' ) ?> --</option>
+                <option value="-1">-- <?php esc_html_e( 'filter by group', 'wpforo' ) ?> --</option>
                 <?php $selected = $this->get_filter_by_group_var();
                 foreach( WPF()->usergroup->get_usergroups() as $group ) {
                     $group['groupid'] = intval( $group['groupid'] );
                     if( $group['groupid'] !== 4 ) {
                         printf(
                                 '<option value="%1$s" %2$s>%3$s</option>',
-                                $group['groupid'],
+                                esc_attr( $group['groupid'] ),
                                 ( $group['groupid'] === $selected ) ? 'selected' : '',
                                 esc_html( $group['name'] )
                         );
@@ -437,7 +441,7 @@ class Members extends WP_List_Table {
     public function status_dropdown() { ?>
         <label>
             <select name="filter_by_status">
-                <option value="-1">-- <?php _e( 'filter by status', 'wpforo' ) ?> --</option>
+                <option value="-1">-- <?php esc_html_e( 'filter by status', 'wpforo' ) ?> --</option>
                 <?php
                 if( $statuses = WPF()->member->get_distinct_status() ) {
                     $selected = $this->get_filter_by_status_var();

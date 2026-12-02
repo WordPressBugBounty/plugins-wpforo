@@ -5,6 +5,8 @@ namespace wpforo\classes;
 // Exit if accessed directly
 if ( ! defined( 'ABSPATH' ) ) exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery -- Works on wpForo's own embeddings tables, which have no WordPress API. Search results are cached in the embeddings cache table that is read and written here; the remaining queries are writes and vector scans that need current data.
+
 /**
  * Local Vector Storage for AI Embeddings
  *
@@ -78,7 +80,7 @@ class VectorStorageLocal {
 
 		// Check if embedding already exists
 		$existing = $wpdb->get_var( $wpdb->prepare(
-			"SELECT id FROM " . WPF()->tables->ai_embeddings . " WHERE postid = %d AND model_name = %s",
+			"SELECT id FROM " . esc_sql( WPF()->tables->ai_embeddings ) . " WHERE postid = %d AND model_name = %s",
 			$postid,
 			$model_name
 		) );
@@ -134,7 +136,7 @@ class VectorStorageLocal {
 		global $wpdb;
 
 		$row = $wpdb->get_row( $wpdb->prepare(
-			"SELECT * FROM " . WPF()->tables->ai_embeddings . " WHERE postid = %d AND model_name = %s",
+			"SELECT * FROM " . esc_sql( WPF()->tables->ai_embeddings ) . " WHERE postid = %d AND model_name = %s",
 			$postid,
 			$model_name
 		), ARRAY_A );
@@ -181,7 +183,7 @@ class VectorStorageLocal {
 
 		// Get all postids first for cache invalidation
 		$postids = $wpdb->get_col( $wpdb->prepare(
-			"SELECT postid FROM " . WPF()->tables->ai_embeddings . " WHERE topicid = %d",
+			"SELECT postid FROM " . esc_sql( WPF()->tables->ai_embeddings ) . " WHERE topicid = %d",
 			$topicid
 		) );
 
@@ -218,31 +220,29 @@ class VectorStorageLocal {
 
 		if ( ! empty( $post_ids ) ) {
 			// Delete specific post IDs
-			$placeholders = implode( ', ', array_fill( 0, count( $post_ids ), '%d' ) );
 			$deleted = $wpdb->query(
 				$wpdb->prepare(
-					"DELETE FROM $table WHERE postid IN ($placeholders) AND content_type != 'forum'",
+					"DELETE FROM " . esc_sql( $table ) . " WHERE postid IN (" . implode( ', ', array_fill( 0, count( $post_ids ), '%d' ) ) . ") AND content_type != 'forum'",
 					...$post_ids
 				)
 			);
 		} elseif ( ! empty( $post_types ) ) {
 			// Delete by content_type
-			$placeholders = implode( ', ', array_fill( 0, count( $post_types ), '%s' ) );
 			$deleted = $wpdb->query(
 				$wpdb->prepare(
-					"DELETE FROM $table WHERE content_type IN ($placeholders)",
+					"DELETE FROM " . esc_sql( $table ) . " WHERE content_type IN (" . implode( ', ', array_fill( 0, count( $post_types ), '%s' ) ) . ")",
 					...$post_types
 				)
 			);
 		} else {
 			// Delete all non-forum embeddings
 			$deleted = $wpdb->query(
-				"DELETE FROM $table WHERE content_type != 'forum'"
+				"DELETE FROM " . esc_sql( $table ) . " WHERE content_type != 'forum'"
 			);
 		}
 
 		// Clear the embeddings cache
-		$wpdb->query( "DELETE FROM " . WPF()->tables->ai_embeddings_cache );
+		$wpdb->query( "DELETE FROM " . esc_sql( WPF()->tables->ai_embeddings_cache ) );
 
 		return (int) $deleted;
 	}
@@ -310,8 +310,10 @@ class VectorStorageLocal {
 			                 FROM {$table} {$where_sql}
 			                 ORDER BY id ASC LIMIT %d OFFSET %d";
 			$batch_values = array_merge( $values, [ $batch_size, $offset ] );
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The query is assembled above from fixed SQL fragments with placeholders; the values are bound here.
 			$batch_query  = $wpdb->prepare( $batch_query, $batch_values );
 
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Prepared with $wpdb->prepare() above.
 			$rows = $wpdb->get_results( $batch_query, ARRAY_A );
 
 			if ( empty( $rows ) ) {
@@ -395,7 +397,7 @@ class VectorStorageLocal {
 			// Get first post's embedding for topic
 			global $wpdb;
 			$first_postid = $wpdb->get_var( $wpdb->prepare(
-				"SELECT postid FROM " . WPF()->tables->ai_embeddings . " WHERE topicid = %d ORDER BY postid ASC LIMIT 1",
+				"SELECT postid FROM " . esc_sql( WPF()->tables->ai_embeddings ) . " WHERE topicid = %d ORDER BY postid ASC LIMIT 1",
 				$source_id
 			) );
 			if ( ! $first_postid ) {
@@ -461,7 +463,7 @@ class VectorStorageLocal {
 
 		$results = $wpdb->get_results( $wpdb->prepare(
 			"SELECT similar_id, similarity_score
-			 FROM " . WPF()->tables->ai_embeddings_cache . "
+			 FROM " . esc_sql( WPF()->tables->ai_embeddings_cache ) . "
 			 WHERE source_type = %s AND source_id = %d AND expires_at > %s
 			 ORDER BY rank_position ASC
 			 LIMIT %d",
@@ -509,7 +511,7 @@ class VectorStorageLocal {
 		);
 
 		// Insert new cache entries
-		$expires_at = date( 'Y-m-d H:i:s', time() + self::CACHE_TTL );
+		$expires_at = gmdate( 'Y-m-d H:i:s', time() + self::CACHE_TTL );
 
 		foreach ( $similar as $rank => $item ) {
 			$wpdb->insert(
@@ -567,7 +569,7 @@ class VectorStorageLocal {
 		$now = current_time( 'mysql' );
 
 		$wpdb->query( $wpdb->prepare(
-			"DELETE FROM " . WPF()->tables->ai_embeddings_cache . " WHERE expires_at < %s",
+			"DELETE FROM " . esc_sql( WPF()->tables->ai_embeddings_cache ) . " WHERE expires_at < %s",
 			$now
 		) );
 	}
@@ -596,7 +598,7 @@ class VectorStorageLocal {
 				COUNT(DISTINCT topicid) as total_topics,
 				COUNT(DISTINCT postid) as total_posts,
 				MAX(updated_at) as last_indexed_at
-			FROM " . WPF()->tables->ai_embeddings,
+			FROM " . esc_sql( WPF()->tables->ai_embeddings ),
 			ARRAY_A
 		);
 		if ( $combined ) {
@@ -608,7 +610,7 @@ class VectorStorageLocal {
 
 		// Cache entries (separate table)
 		$stats['cache_entries'] = (int) $wpdb->get_var(
-			"SELECT COUNT(*) FROM " . WPF()->tables->ai_embeddings_cache
+			"SELECT COUNT(*) FROM " . esc_sql( WPF()->tables->ai_embeddings_cache )
 		);
 
 		// Storage size (approximate)
@@ -642,7 +644,7 @@ class VectorStorageLocal {
 
 		$results = $wpdb->get_results(
 			"SELECT content_type, COUNT(*) as cnt
-			 FROM " . WPF()->tables->ai_embeddings . "
+			 FROM " . esc_sql( WPF()->tables->ai_embeddings ) . "
 			 WHERE content_type != 'forum'
 			 GROUP BY content_type",
 			ARRAY_A
@@ -671,7 +673,7 @@ class VectorStorageLocal {
 		}
 
 		$results = $wpdb->get_col(
-			"SELECT DISTINCT postid FROM " . WPF()->tables->ai_embeddings . " WHERE content_type != 'forum'"
+			"SELECT DISTINCT postid FROM " . esc_sql( WPF()->tables->ai_embeddings ) . " WHERE content_type != 'forum'"
 		);
 
 		return array_map( 'intval', $results );

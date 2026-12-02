@@ -29,19 +29,19 @@ $childs = apply_filters( 'wpforo_forum_list_threaded_layout', $childs );
 $cover_styles = wpforo_get_forum_cover_styles( $cat );
 ?>
 
-<div id="wpf-cat-<?php echo $cat['forumid'] ?>" class="wpfl-4 wpforo-section <?php if( wpfval( WPF()->current_object, 'forumid' ) ) echo 'wpf-category-page' ?>">
-    <div class="wpforo-category" <?php echo $cover_styles['cover'] ?>>
-        <div class="wpforo-cat-panel" <?php echo $cover_styles['blur'] ?>>
-            <div class="cat-title" title="<?php echo esc_attr( strip_tags( $cat['description'] ) ); ?>" <?php echo $cover_styles['title'] ?>>
+<div id="wpf-cat-<?php echo esc_attr( $cat['forumid'] ) ?>" class="wpfl-4 wpforo-section <?php if( wpfval( WPF()->current_object, 'forumid' ) ) echo 'wpf-category-page' ?>">
+    <div class="wpforo-category" <?php echo $cover_styles['cover'] // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Inline style attribute built in wpforo_get_forum_cover_styles(), URL passed through esc_attr(). ?>>
+        <div class="wpforo-cat-panel" <?php echo $cover_styles['blur'] // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Inline style attribute built in wpforo_get_forum_cover_styles(), URL passed through esc_attr(). ?>>
+            <div class="cat-title" title="<?php echo esc_attr( wp_strip_all_tags( $cat['description'] ) ); ?>" <?php echo $cover_styles['title'] // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Inline style attribute built in wpforo_get_forum_cover_styles(), URL passed through esc_attr(). ?>>
             <span class="cat-icon">
-                <i class="<?php echo $cat['icon'] ?>"></i>
+                <i class="<?php echo esc_attr( $cat['icon'] ) ?>"></i>
             </span>
                 <span class="cat-name">
                 <?php echo esc_html( $cat['title'] ); ?>
             </span>
             </div>
-            <div id="wpf-buttons-<?php echo $cat['forumid'] ?>" class="wpf-head-bar-left wpf-load-threads">
-                <span class="wpf-forums" <?php echo $cover_styles['button'] ?>><i
+            <div id="wpf-buttons-<?php echo esc_attr( $cat['forumid'] ) ?>" class="wpf-head-bar-left wpf-load-threads">
+                <span class="wpf-forums" <?php echo $cover_styles['button'] // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Inline style attribute built in wpforo_get_forum_cover_styles(), URL passed through esc_attr(). ?>><i
                             class="fas <?php echo( wpforo_setting( 'forums', 'layout_threaded_intro_topics_toggle' ) ? 'fa-chevron-up' : 'fa-chevron-down' ) ?>"></i></span>
             </div>
 			<?php wpforo_template_add_topic_button( $cat['forumid'] ); ?>
@@ -50,25 +50,25 @@ $cover_styles = wpforo_get_forum_cover_styles( $cat );
 	
 	<?php wpforo_template_topic_portable_form( $cat['forumid'] ); ?>
 
-    <div id="wpf-forums-<?php echo $cat['forumid'] ?>" class="wpf-cat-forums" style="display: <?php echo( wpforo_setting( 'forums', 'layout_threaded_intro_topics_toggle' ) ? 'block' : 'none' ) ?>;">
+    <div id="wpf-forums-<?php echo esc_attr( $cat['forumid'] ) ?>" class="wpf-cat-forums" style="display: <?php echo( wpforo_setting( 'forums', 'layout_threaded_intro_topics_toggle' ) ? 'block' : 'none' ) ?>;">
         <div class="wpf-cat-forum-list">
 			<?php if( ! empty( $childs ) ): ?>
 				<?php foreach( $childs as $child ) : ?>
 					<?php if( $child == $cat['forumid'] || ! WPF()->perm->forum_can( 'vf', $child ) ) continue;
 					$forum = wpforo_forum( $child ); ?>
                     <div class="wpf-forum-item <?php wpforo_unread( $child, 'forum' ); ?>">
-                        <span class="wpf-circle wpf-s" style="color: <?php echo $forum['color'] ?>; display: inline-flex;">
-                            <i class="<?php echo $forum['icon'] ?>"></i>
+                        <span class="wpf-circle wpf-s" style="color: <?php echo esc_attr( $forum['color'] ) ?>; display: inline-flex;">
+                            <i class="<?php echo esc_attr( $forum['icon'] ) ?>"></i>
                         </span>
 						<?php $forum_description = ( wpfval( $forum, 'description' ) ) ? 'wpf-tooltip="' . esc_attr(
-								strip_tags( (string) $forum['description'] )
+								wp_strip_all_tags( (string) $forum['description'] )
 							) . '"  wpf-tooltip-size="long"' : ''; ?>
-                        <a href="<?php echo esc_url( (string) $forum['url'] ); ?>" <?php echo $forum_description ?>>
+                        <a href="<?php echo esc_url( (string) $forum['url'] ); ?>" <?php echo $forum_description // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Tooltip attributes built above with esc_attr(). ?>>
 							<?php echo esc_html( $forum['title'] ); ?>
                         </a>
-                        <span class="wpf-forum-item-stat">&nbsp;<?php echo '<span wpf-tooltip="' . esc_attr( wpforo_phrase( 'Threads', false ) ) . '">' . wpforo_print_number(
+                        <span class="wpf-forum-item-stat">&nbsp;<?php echo '<span wpf-tooltip="' . esc_attr( wpforo_phrase( 'Threads', false ) ) . '">' . esc_html( wpforo_print_number(
 									$forum['topics']
-								) . '</span> <sep>/</sep> <span wpf-tooltip="' . esc_attr( wpforo_phrase( 'Posts', false ) ) . '">' . wpforo_print_number( $forum['posts'] ) . '</span>' ?></span>
+								) ) . '</span> <sep>/</sep> <span wpf-tooltip="' . esc_attr( wpforo_phrase( 'Posts', false ) ) . '">' . esc_html( wpforo_print_number( $forum['posts'] ) ) . '</span>' ?></span>
                     </div>
 				<?php endforeach; ?>
 			<?php else: ?>

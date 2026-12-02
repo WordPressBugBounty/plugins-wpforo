@@ -7,14 +7,14 @@ if( ! WPF()->usergroup->can( 'vm' ) ) exit;
 <div id="wpf-admin-wrap" class="wrap">
 	<?php wpforo_screen_option() ?>
     <div id="icon-users" class="icon32"><br></div>
-    <h2 style="padding:30px 0px 0px 0px;line-height: 20px; margin-bottom:15px;"><?php _e( 'Members', 'wpforo' ); ?></h2>
+    <h2 style="padding:30px 0px 0px 0px;line-height: 20px; margin-bottom:15px;"><?php esc_html_e( 'Members', 'wpforo' ); ?></h2>
 	<?php WPF()->notice->show() ?>
 
     <form method="get">
-        <input type="hidden" name="page" value="<?php echo wpforo_prefix_slug( 'members' ) ?>">
+        <input type="hidden" name="page" value="<?php echo esc_attr( wpforo_prefix_slug( 'members' ) ) ?>">
 		<?php WPF()->member->list_table->groups_dropdown() ?>
 		<?php WPF()->member->list_table->status_dropdown() ?>
-        <input type="submit" value="<?php _e( 'Filter', 'wpforo' ) ?>" class="button button-large">
+        <input type="submit" value="<?php esc_html_e( 'Filter', 'wpforo' ) ?>" class="button button-large">
 
 		<?php WPF()->member->list_table->search_box( 'Search Members', 'wpf-member-search' ) ?>
     </form>
@@ -47,34 +47,34 @@ if( ! WPF()->usergroup->can( 'vm' ) ) exit;
 	?>
     <ul class="subsubsub">
         <li>
-            <a href="<?php echo $all_href ?>" <?php echo $all_attr ?>>
-				<?php _e( 'All', 'wpforo' ); ?>
-                <span class="count">(<?php echo $all_count; ?>)</span>
+            <a href="<?php echo esc_url( $all_href ) ?>" <?php echo $all_attr // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static attribute string set above. ?>>
+				<?php esc_html_e( 'All', 'wpforo' ); ?>
+                <span class="count">(<?php echo esc_html( $all_count ); ?>)</span>
             </a> |
         </li>
         <li>
-            <a href="<?php echo $active_href ?>" <?php echo $active_attr ?>>
-				<?php _e( 'Active', 'wpforo' ); ?>
-                <span class="count">(<?php echo $active_count; ?>)</span>
+            <a href="<?php echo esc_url( $active_href ) ?>" <?php echo $active_attr // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static attribute string set above. ?>>
+				<?php esc_html_e( 'Active', 'wpforo' ); ?>
+                <span class="count">(<?php echo esc_html( $active_count ); ?>)</span>
             </a> |
         </li>
         <li>
-            <a href="<?php echo $inactive_href ?>" <?php echo $inactive_attr ?>>
-				<?php _e( 'Inactive', 'wpforo' ); ?>
-                <span class="count">(<?php echo $inactive_count; ?>)</span>
+            <a href="<?php echo esc_url( $inactive_href ) ?>" <?php echo $inactive_attr // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static attribute string set above. ?>>
+				<?php esc_html_e( 'Inactive', 'wpforo' ); ?>
+                <span class="count">(<?php echo esc_html( $inactive_count ); ?>)</span>
             </a> |
         </li>
         <li>
-            <a href="<?php echo $banned_href ?>" <?php echo $banned_attr ?>>
-				<?php _e( 'Banned', 'wpforo' ); ?>
-                <span class="count">(<?php echo $banned_count; ?>)</span>
+            <a href="<?php echo esc_url( $banned_href ) ?>" <?php echo $banned_attr // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static attribute string set above. ?>>
+				<?php esc_html_e( 'Banned', 'wpforo' ); ?>
+                <span class="count">(<?php echo esc_html( $banned_count ); ?>)</span>
             </a>
         </li>
     </ul>
     <!-- Forms are NOT created automatically, so you need to wrap the table in one to use features like bulk actions -->
     <form id="wpf-dashboard-members-page" method="GET">
         <!-- For plugins, we also need to ensure that the form posts back to our current page -->
-        <input type="hidden" name="page" value="<?php echo wpforo_prefix_slug( 'members' ) ?>">
+        <input type="hidden" name="page" value="<?php echo esc_attr( wpforo_prefix_slug( 'members' ) ) ?>">
         <input type="hidden" name="wpfaction" value="bulk_members">
 
         <!-- Now we can render the completed list table -->

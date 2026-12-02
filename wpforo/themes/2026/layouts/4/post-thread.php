@@ -7,11 +7,11 @@ function wpforo_thread_reply_template( $post, $topic = array(), $forum = array()
     $member = wpforo_member($post);
     $wpf_is_anon = function_exists('wpforo_is_anonymous_mask_member') ? wpforo_is_anonymous_mask_member($member) : false;
     ?>
-    <div id="post-<?php echo wpforo_bigintval($post['postid']) ?>" data-postid="<?php echo wpforo_bigintval($post['postid']) ?>" data-userid="<?php echo wpforo_bigintval($member['userid']) ?>" data-mention="<?php echo esc_attr( ( wpforo_setting( 'profiles', 'mention_nicknames' ) ? $member['user_nicename'] : '') ) ?>" data-isowner="<?php echo esc_attr( (int) (bool) wpforo_is_owner($member['userid']) ) ?>" class="reply-wrap">
+    <div id="post-<?php echo esc_attr( wpforo_bigintval($post['postid']) ) ?>" data-postid="<?php echo esc_attr( wpforo_bigintval($post['postid']) ) ?>" data-userid="<?php echo esc_attr( wpforo_bigintval($member['userid']) ) ?>" data-mention="<?php echo esc_attr( ( wpforo_setting( 'profiles', 'mention_nicknames' ) ? $member['user_nicename'] : '') ) ?>" data-isowner="<?php echo esc_attr( (int) (bool) wpforo_is_owner($member['userid']) ) ?>" class="reply-wrap">
         <div class="wpforo-post wpf-child-post wpfcl-1">
             <div class="wpf-reply-head">
                 <?php if( WPF()->usergroup->can('va') && wpforo_setting( 'profiles', 'avatars' ) ): ?>
-                    <div class="wpf-author-avatar"><?php echo wpforo_user_avatar( $member, 80 ) ?></div>
+                    <div class="wpf-author-avatar"><?php echo wpforo_user_avatar( $member, 80 ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Avatar <img> markup returned by WPF()->member->get_avatar(). ?></div>
                 <?php endif ?>
                 <div class="wpf-author">
                     <div class="wpf-author-head">

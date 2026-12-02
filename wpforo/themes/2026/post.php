@@ -1,4 +1,6 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 if( ( ( $topic = WPF()->current_object['topic'] ) && wpforo_is_owner( $topic['userid'], $topic['email'] ) ) || ( WPF()->perm->forum_can( 'vt' ) && WPF()->perm->forum_can( 'ent' ) ) ):
 	
 	if( ( $forum = WPF()->current_object['forum'] ) && ( $topic = WPF()->current_object['topic'] ) && ( $posts = WPF()->current_object['posts'] ) ) :
@@ -39,12 +41,12 @@ if( ( ( $topic = WPF()->current_object['topic'] ) && wpforo_is_owner( $topic['us
 else : ?>
     <p class="wpf-p-error">
 		<?php if( WPF()->current_userid ): ?>
-			<?php echo apply_filters( 'wpforo_no_topic_access_message_for_users', wpforo_phrase( "Your user level does not have appropriate permission to view the content", false ) ); ?>
+			<?php echo wp_kses_post( apply_filters( 'wpforo_no_topic_access_message_for_users', wpforo_phrase( "Your user level does not have appropriate permission to view the content", false ) ) ); ?>
 		<?php else: ?>
-			<?php echo apply_filters(
+			<?php echo wp_kses_post( apply_filters(
 				'wpforo_no_topic_access_message_for_guests',
 				wpforo_phrase( "You do not have permission to view the content", false ) . '<br>' . wpforo_get_login_or_register_notice_text()
-			); ?>
+			) ); ?>
 		<?php endif; ?>
     </p>
 <?php endif;

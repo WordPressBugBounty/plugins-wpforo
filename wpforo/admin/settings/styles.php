@@ -9,8 +9,8 @@ WPF()->settings->form_field( 'styles', 'custom_css' );
 $colorids = apply_filters( 'wpforo_manageable_colorids', [ 1, 3, 9, 11, 12, 14, 15, 18 ] );
 ?>
 
-<h3 style="margin:20px 0 0; padding:10px 0; border-bottom:3px solid #F5F5F5; font-size: 15px;" data-wpf-opt="style"><?php _e( 'Forum Styles', 'wpforo' ); ?> &nbsp;<a href="https://wpforo.com/docs/wpforo-v3/wpforo-settings/style-settings/" title="<?php _e( 'Read the documentation', 'wpforo' ) ?>" target="_blank" style="font-size: 14px;"><i class="far fa-question-circle"></i></a> &nbsp;|&nbsp; <a href="https://wpforo.com/docs/wpforo-v3/forum-themes/theme-styles/" target="_blank"
-                                                                                                                                                                                                                                                                                                                                                                                                         style="font-size:13px; text-decoration:none;"><?php _e( 'Colors Documentation', 'wpforo' ); ?> &raquo;</a>
+<h3 style="margin:20px 0 0; padding:10px 0; border-bottom:3px solid #F5F5F5; font-size: 15px;" data-wpf-opt="style"><?php esc_html_e( 'Forum Styles', 'wpforo' ); ?> &nbsp;<a href="https://wpforo.com/docs/wpforo-v3/wpforo-settings/style-settings/" title="<?php esc_html_e( 'Read the documentation', 'wpforo' ) ?>" target="_blank" style="font-size: 14px;"><i class="far fa-question-circle"></i></a> &nbsp;|&nbsp; <a href="https://wpforo.com/docs/wpforo-v3/forum-themes/theme-styles/" target="_blank"
+                                                                                                                                                                                                                                                                                                                                                                                                         style="font-size:13px; text-decoration:none;"><?php esc_html_e( 'Colors Documentation', 'wpforo' ); ?> &raquo;</a>
 </h3>
 <table style="width:95%; border:none; padding:5px; margin-left:10px; margin-top:15px;">
     <tbody>
@@ -22,7 +22,7 @@ $colorids = apply_filters( 'wpforo_manageable_colorids', [ 1, 3, 9, 11, 12, 14, 
                 </tr>
 				<?php
 				foreach( $colorids as $colorid ) {
-					printf( '<tr><td><div class="wpfo-settings-style-colorid">%1$d</div></td></tr>', $colorid );
+					printf( '<tr><td><div class="wpfo-settings-style-colorid">%1$d</div></td></tr>', esc_html( $colorid ) );
 				}
 				?>
             </table>
@@ -34,7 +34,7 @@ $colorids = apply_filters( 'wpforo_manageable_colorids', [ 1, 3, 9, 11, 12, 14, 
                             <div style="float: left; text-align: center; width: 27px;">
                                 <input style="margin: 0;" <?php checked( $color_style === wpforo_setting( 'styles', 'color_style' ) ) ?> type="radio" name="styles[color_style]" value="<?php wpfo( $color_style ) ?>" id="wpforo_stle_<?php wpfo( $color_style ) ?>">
                             </div>
-                            <div style="text-transform: uppercase; text-align: left; float: left; font-weight: bold; font-size: 13px; padding-bottom: 5px;"><label for="wpforo_stle_<?php wpfo( $color_style ) ?>">&nbsp;<?php _e( $color_style, 'wpforo' ); ?></label></div>
+                            <div style="text-transform: uppercase; text-align: left; float: left; font-weight: bold; font-size: 13px; padding-bottom: 5px;"><label for="wpforo_stle_<?php wpfo( $color_style ) ?>">&nbsp;<?php esc_html_e( $color_style, 'wpforo' ); ?></label></div>
                             <div style="clear: both;"></div>
                         </td>
                     </tr>
@@ -56,54 +56,54 @@ $colorids = apply_filters( 'wpforo_manageable_colorids', [ 1, 3, 9, 11, 12, 14, 
             <div style="clear:both;"></div>
             <div class="wpf-color-desc">
                 <ul>
-                    <li><strong style="text-transform: uppercase;"><?php _e( 'Color', 'wpforo' ) ?> #1</strong>
+                    <li><strong style="text-transform: uppercase;"><?php esc_html_e( 'Color', 'wpforo' ) ?> #1</strong>
                         <ul>
-                            <li><?php _e( 'Wherever you see white background and white font color', 'wpforo' ) ?></li>
+                            <li><?php esc_html_e( 'Wherever you see white background and white font color', 'wpforo' ) ?></li>
                         </ul>
                     </li>
-                    <li><strong style="text-transform: uppercase;"><?php _e( 'Color', 'wpforo' ) ?> #3</strong>
+                    <li><strong style="text-transform: uppercase;"><?php esc_html_e( 'Color', 'wpforo' ) ?> #3</strong>
                         <ul>
-                            <li><?php _e( 'Post content font color', 'wpforo' ) ?></li>
-                            <li><?php _e( 'Forum menu bar background color', 'wpforo' ) ?></li>
-                            <li><?php _e( 'Footer top bar background color', 'wpforo' ) ?></li>
-                            <li><?php _e( 'Footer bottom "powered by" bar background color', 'wpforo' ) ?></li>
+                            <li><?php esc_html_e( 'Post content font color', 'wpforo' ) ?></li>
+                            <li><?php esc_html_e( 'Forum menu bar background color', 'wpforo' ) ?></li>
+                            <li><?php esc_html_e( 'Footer top bar background color', 'wpforo' ) ?></li>
+                            <li><?php esc_html_e( 'Footer bottom "powered by" bar background color', 'wpforo' ) ?></li>
                         </ul>
                     </li>
-                    <li><strong style="text-transform: uppercase;"><?php _e( 'Color', 'wpforo' ) ?> #9</strong>
+                    <li><strong style="text-transform: uppercase;"><?php esc_html_e( 'Color', 'wpforo' ) ?> #9</strong>
                         <ul>
-                            <li><?php _e( 'The light gray background of almost all sections and boxes (header, menu, topic overview, footer, etc...)', 'wpforo' ) ?></li>
+                            <li><?php esc_html_e( 'The light gray background of almost all sections and boxes (header, menu, topic overview, footer, etc...)', 'wpforo' ) ?></li>
                         </ul>
                     </li>
-                    <li><span style="color: #3366ff; text-transform: uppercase;"><strong><?php _e( 'Color', 'wpforo' ) ?> #11</strong></span>
+                    <li><span style="color: #3366ff; text-transform: uppercase;"><strong><?php esc_html_e( 'Color', 'wpforo' ) ?> #11</strong></span>
                         <ul>
-                            <li><?php _e( "Links' hover/active font color", 'wpforo' ) ?></li>
-                            <li><?php _e( 'Topic/post action link hover color (reply, quote, like, sticky, closed, move, delete)', 'wpforo' ) ?></li>
+                            <li><?php esc_html_e( "Links' hover/active font color", 'wpforo' ) ?></li>
+                            <li><?php esc_html_e( 'Topic/post action link hover color (reply, quote, like, sticky, closed, move, delete)', 'wpforo' ) ?></li>
                         </ul>
                     </li>
-                    <li><span style="color: #3366ff; text-transform: uppercase;"><strong><?php _e( 'Color', 'wpforo' ) ?> #12</strong></span> - <span style="color: #ff0000;"><strong>[ PRIMARY COLOR ]</strong></span>
+                    <li><span style="color: #3366ff; text-transform: uppercase;"><strong><?php esc_html_e( 'Color', 'wpforo' ) ?> #12</strong></span> - <span style="color: #ff0000;"><strong>[ PRIMARY COLOR ]</strong></span>
                         <ul>
-                            <li><?php _e( 'Buttons background color', 'wpforo' ) ?></li>
-                            <li><?php _e( 'Active menu background color', 'wpforo' ) ?></li>
-                            <li><?php _e( 'Category panel background color', 'wpforo' ) ?></li>
-                            <li><?php _e( 'Topic list head panel background color', 'wpforo' ) ?></li>
-                            <li><?php _e( 'Post list head panel background color', 'wpforo' ) ?></li>
-                            <li><?php _e( 'Top right pop-up message background color', 'wpforo' ) ?></li>
+                            <li><?php esc_html_e( 'Buttons background color', 'wpforo' ) ?></li>
+                            <li><?php esc_html_e( 'Active menu background color', 'wpforo' ) ?></li>
+                            <li><?php esc_html_e( 'Category panel background color', 'wpforo' ) ?></li>
+                            <li><?php esc_html_e( 'Topic list head panel background color', 'wpforo' ) ?></li>
+                            <li><?php esc_html_e( 'Post list head panel background color', 'wpforo' ) ?></li>
+                            <li><?php esc_html_e( 'Top right pop-up message background color', 'wpforo' ) ?></li>
                         </ul>
                     </li>
-                    <li><span style="color: #3366ff; text-transform: uppercase;"><strong><?php _e( 'Color', 'wpforo' ) ?> #14</strong></span>
+                    <li><span style="color: #3366ff; text-transform: uppercase;"><strong><?php esc_html_e( 'Color', 'wpforo' ) ?> #14</strong></span>
                         <ul>
-                            <li><?php _e( 'Button border color and button hover background color', 'wpforo' ) ?></li>
+                            <li><?php esc_html_e( 'Button border color and button hover background color', 'wpforo' ) ?></li>
                         </ul>
                     </li>
-                    <li><span style="color: #3366ff; text-transform: uppercase;"><strong><?php _e( 'Color', 'wpforo' ) ?> #15</strong></span>
+                    <li><span style="color: #3366ff; text-transform: uppercase;"><strong><?php esc_html_e( 'Color', 'wpforo' ) ?> #15</strong></span>
                         <ul>
-                            <li><?php _e( 'The color of almost all links', 'wpforo' ) ?></li>
-                            <li><?php _e( 'Topic and post moderation buttons\' color (reply, quote, like, sticky, closed, move, delete, etc...)', 'wpforo' ) ?></li>
+                            <li><?php esc_html_e( 'The color of almost all links', 'wpforo' ) ?></li>
+                            <li><?php esc_html_e( 'Topic and post moderation buttons\' color (reply, quote, like, sticky, closed, move, delete, etc...)', 'wpforo' ) ?></li>
                         </ul>
                     </li>
-                    <li><strong style="text-transform: uppercase;"><?php _e( 'Color', 'wpforo' ) ?> #18</strong>
+                    <li><strong style="text-transform: uppercase;"><?php esc_html_e( 'Color', 'wpforo' ) ?> #18</strong>
                         <ul>
-                            <li><?php _e( 'The lightest gray background of sections and boxes (forum list, members boxes, reply background, etc...)', 'wpforo' ) ?></li>
+                            <li><?php esc_html_e( 'The lightest gray background of sections and boxes (forum list, members boxes, reply background, etc...)', 'wpforo' ) ?></li>
                         </ul>
                     </li>
                 </ul>
@@ -130,22 +130,22 @@ $colorids = apply_filters( 'wpforo_manageable_colorids', [ 1, 3, 9, 11, 12, 14, 
     <div id="dynamic-css-notice-wrap">
         <div id="dynamic-css-help-steps-wrap">
             <p style="font-size: 15px;">
-                <b><i class="fas fa-info-circle" aria-hidden="true"></i> <?php _e( 'Problems with colors?', 'wpforo' ); ?></b><br>
-				<?php printf( __( 'After changing and saving colors, go to the forum front-end and press %s twice. If you don\'t see any change, please follow to the instruction below.', 'wpforo' ), '<b>CTRL+F5</b>' ); ?>
+                <b><i class="fas fa-info-circle" aria-hidden="true"></i> <?php esc_html_e( 'Problems with colors?', 'wpforo' ); ?></b><br>
+				<?php printf( /* translators: %s: HTML b tag */ esc_html__( 'After changing and saving colors, go to the forum front-end and press %s twice. If you don\'t see any change, please follow to the instruction below.', 'wpforo' ), '<b>CTRL+F5</b>' ); ?>
             </p>
-            <p style="font-size: 15px;"><?php _e( 'In most cases, this problem comes from your server file writing permissions. Files are not permitted to change, thus the forum color provider colors.css file is not updated with your changes. If you cannot fix this issue in hosting server, then the following easy steps can solve your problem:', 'wpforo' ) ?></p>
+            <p style="font-size: 15px;"><?php esc_html_e( 'In most cases, this problem comes from your server file writing permissions. Files are not permitted to change, thus the forum color provider colors.css file is not updated with your changes. If you cannot fix this issue in hosting server, then the following easy steps can solve your problem:', 'wpforo' ) ?></p>
             <ol>
-                <li style="font-size: 14px; margin-bottom: 1px; line-height: 1.5"><?php printf( __( 'Create colors.css file or simply download %s file with the CSS code provided in the textarea below,', 'wpforo' ), '<code>colors.css</code>' ) ?></li>
-                <li style="font-size: 14px; margin-bottom: 1px; line-height: 1.5"><?php printf( __( 'Upload and replace %s file in %s directory,', 'wpforo' ), '<code>colors.css</code>', '<code>' . WPF()->tpl->template_dir . DIRECTORY_SEPARATOR . '</code>' ) ?></li>
-                <li style="font-size: 14px; margin-bottom: 1px; line-height: 1.5"><?php printf( __( 'Delete website cache, reset CSS file optimizer and minifier plugins caches, purge CDN data (if you have), then go to the forum front-end and press %s twice.', 'wpforo' ), '<b>CTRL+F5</b>' ) ?></li>
+                <li style="font-size: 14px; margin-bottom: 1px; line-height: 1.5"><?php printf( /* translators: %s: HTML code tag */ esc_html__( 'Create colors.css file or simply download %s file with the CSS code provided in the textarea below,', 'wpforo' ), '<code>colors.css</code>' ) ?></li>
+                <li style="font-size: 14px; margin-bottom: 1px; line-height: 1.5"><?php printf( /* translators: 1: HTML code tag, 2: HTML code tag */ esc_html__( 'Upload and replace %s file in %s directory,', 'wpforo' ), '<code>colors.css</code>', '<code>' . esc_html( WPF()->tpl->template_dir ) . esc_html( DIRECTORY_SEPARATOR ) . '</code>' ) ?></li>
+                <li style="font-size: 14px; margin-bottom: 1px; line-height: 1.5"><?php printf( /* translators: %s: HTML b tag */ esc_html__( 'Delete website cache, reset CSS file optimizer and minifier plugins caches, purge CDN data (if you have), then go to the forum front-end and press %s twice.', 'wpforo' ), '<b>CTRL+F5</b>' ) ?></li>
             </ol>
         </div>
         <div id="dynamic-css-code-wrap">
             <label for="colors_css" class="dynamic-css-fname"><i class="fas fa-file-code"></i>&nbsp;colors.css</label>
-            <textarea id="colors_css" readonly class="dynamic-css-code" rows="10" onclick="wpforo_input_select_all_and_copy(this)"><?php echo $dynamic_css ?></textarea>
-            <div class="wpf_copied_txt"><span><?php _e( 'Copied', 'wpforo' ) ?></span></div>
+            <textarea id="colors_css" readonly class="dynamic-css-code" rows="10" onclick="wpforo_input_select_all_and_copy(this)"><?php echo esc_textarea( $dynamic_css ) ?></textarea>
+            <div class="wpf_copied_txt"><span><?php esc_html_e( 'Copied', 'wpforo' ) ?></span></div>
         </div>
-        <a style="font-size: 14px; text-decoration: none;" href="<?php echo wp_nonce_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'settings' ) . '&tab=styles&wpfaction=colors_css_download' ), 'dynamic_css_download' ) ?>"><i class="fas fa-file-download"></i> <?php _e( 'Download', 'wpforo' ) ?> colors.css</a>
+        <a style="font-size: 14px; text-decoration: none;" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'settings' ) . '&tab=styles&wpfaction=colors_css_download' ), 'dynamic_css_download' ) ) ?>"><i class="fas fa-file-download"></i> <?php esc_html_e( 'Download', 'wpforo' ) ?> colors.css</a>
         <br style="clear: both">
     </div>
 <?php endif; ?>

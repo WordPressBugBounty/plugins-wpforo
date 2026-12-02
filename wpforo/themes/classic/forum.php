@@ -1,4 +1,6 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 if( ! $forum = WPF()->current_object['forum'] ) : ?>
     <h1 id="wpforo-title">
 		<?php echo esc_html( WPF()->board->get_current( 'settings' )['title'] ) ?>

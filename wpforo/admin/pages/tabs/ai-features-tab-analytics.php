@@ -24,17 +24,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param array $status       Tenant status data from API
  */
 function wpforo_ai_render_analytics_tab( $is_connected, $status ) {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 	if ( ! $is_connected ) {
 		?>
 		<div class="wpforo-ai-box wpforo-ai-not-connected-notice">
 			<div class="wpforo-ai-box-body">
 				<div class="wpforo-ai-status-badge status-warning">
 					<span class="dashicons dashicons-warning"></span>
-					<?php _e( 'Not Connected', 'wpforo' ); ?>
+					<?php esc_html_e( 'Not Connected', 'wpforo' ); ?>
 				</div>
-				<p><?php _e( 'Please connect to wpForo AI API first in the Overview tab to enable Analytics.', 'wpforo' ); ?></p>
+				<p><?php esc_html_e( 'Please connect to wpForo AI API first in the Overview tab to enable Analytics.', 'wpforo' ); ?></p>
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=wpforo-ai&tab=overview' ) ); ?>" class="button button-primary">
-					<?php _e( 'Go to Overview', 'wpforo' ); ?>
+					<?php esc_html_e( 'Go to Overview', 'wpforo' ); ?>
 				</a>
 			</div>
 		</div>
@@ -53,19 +54,19 @@ function wpforo_ai_render_analytics_tab( $is_connected, $status ) {
 			<div class="wpforo-ai-box-body">
 				<div class="wpforo-ai-status-badge status-info">
 					<span class="dashicons dashicons-lock"></span>
-                    <?php _e( 'Upgrade to Professional Plan to Unlock', 'wpforo' ); ?>&nbsp;
+                    <?php esc_html_e( 'Upgrade to Professional Plan to Unlock', 'wpforo' ); ?>&nbsp;
 				</div>
-				<h3><?php _e( 'AI Analytics & Insights', 'wpforo' ); ?></h3>
-				<p><?php _e( 'AI Analytics & Insights are available on Professional, Business, and Enterprise plans.', 'wpforo' ); ?></p>
+				<h3><?php esc_html_e( 'AI Analytics & Insights', 'wpforo' ); ?></h3>
+				<p><?php esc_html_e( 'AI Analytics & Insights are available on Professional, Business, and Enterprise plans.', 'wpforo' ); ?></p>
 				<ul class="wpforo-ai-feature-list">
-					<li><span class="dashicons dashicons-yes-alt"></span> <?php _e( 'Track AI feature usage and credit consumption', 'wpforo' ); ?></li>
-					<li><span class="dashicons dashicons-yes-alt"></span> <?php _e( 'Monitor forum activity and engagement metrics', 'wpforo' ); ?></li>
-					<li><span class="dashicons dashicons-yes-alt"></span> <?php _e( 'Analyze content performance and trends', 'wpforo' ); ?></li>
-					<li><span class="dashicons dashicons-yes-alt"></span> <?php _e( 'Get AI-powered insights and recommendations', 'wpforo' ); ?></li>
+					<li><span class="dashicons dashicons-yes-alt"></span> <?php esc_html_e( 'Track AI feature usage and credit consumption', 'wpforo' ); ?></li>
+					<li><span class="dashicons dashicons-yes-alt"></span> <?php esc_html_e( 'Monitor forum activity and engagement metrics', 'wpforo' ); ?></li>
+					<li><span class="dashicons dashicons-yes-alt"></span> <?php esc_html_e( 'Analyze content performance and trends', 'wpforo' ); ?></li>
+					<li><span class="dashicons dashicons-yes-alt"></span> <?php esc_html_e( 'Get AI-powered insights and recommendations', 'wpforo' ); ?></li>
 				</ul>
 				<p>
 					<a href="<?php echo esc_url( admin_url( 'admin.php?page=wpforo-ai&tab=overview' ) ); ?>" class="button button-primary">
-						<?php _e( 'Upgrade to Professional', 'wpforo' ); ?>
+						<?php esc_html_e( 'Upgrade to Professional', 'wpforo' ); ?>
 					</a>
 				</p>
 			</div>
@@ -102,7 +103,7 @@ function wpforo_ai_render_analytics_tab( $is_connected, $status ) {
 		?>
 		<div class="wpforo-ai-board-tabs">
 			<div class="wpforo-ai-board-current">
-				<?php echo esc_html__( 'Board:', 'wpforo' ); ?> <strong><?php echo $current_board_title; ?></strong>
+				<?php echo esc_html__( 'Board:', 'wpforo' ); ?> <strong><?php echo esc_html( $current_board_title ); ?></strong>
 			</div>
 			<div class="wpforo-ai-board-tabs-list">
 				<?php foreach ( $boards as $board ) :
@@ -117,7 +118,7 @@ function wpforo_ai_render_analytics_tab( $is_connected, $status ) {
 					?>
 					<a href="<?php echo esc_url( $tab_url ); ?>" class="wpforo-ai-board-tab <?php echo esc_attr( $active_class ); ?>">
 						<span class="dashicons dashicons-category"></span>
-						<?php echo $board_label; ?>
+						<?php echo esc_html( $board_label ); ?>
 					</a>
 				<?php endforeach; ?>
 			</div>
@@ -162,7 +163,7 @@ function wpforo_ai_render_analytics_tab( $is_connected, $status ) {
 						   <?php echo $is_disabled ? 'onclick="return false;" title="' . esc_attr__( 'Coming soon', 'wpforo' ) . '"' : ''; ?>>
 							<?php echo esc_html( $subtab_label ); ?>
 							<?php if ( $is_disabled ) : ?>
-								<span class="wpforo-ai-coming-soon"><?php _e( 'Soon', 'wpforo' ); ?></span>
+								<span class="wpforo-ai-coming-soon"><?php esc_html_e( 'Soon', 'wpforo' ); ?></span>
 							<?php endif; ?>
 						</a>
 					<?php endforeach; ?>
@@ -196,6 +197,7 @@ function wpforo_ai_render_analytics_tab( $is_connected, $status ) {
 
 	</div>
 	<?php
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 }
 
 /**
@@ -205,6 +207,7 @@ function wpforo_ai_render_analytics_tab( $is_connected, $status ) {
  * @param array $status   Tenant status data
  */
 function wpforo_ai_render_usage_analytics_subtab( $board_id, $status ) {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 	// Time range presets
 	$time_ranges = array(
 		'today'     => __( 'Today', 'wpforo' ),
@@ -217,8 +220,8 @@ function wpforo_ai_render_usage_analytics_subtab( $board_id, $status ) {
 	);
 
 	$current_range = isset( $_GET['range'] ) ? sanitize_key( $_GET['range'] ) : '7days';
-	$custom_start = isset( $_GET['start_date'] ) ? sanitize_text_field( $_GET['start_date'] ) : '';
-	$custom_end = isset( $_GET['end_date'] ) ? sanitize_text_field( $_GET['end_date'] ) : '';
+	$custom_start = isset( $_GET['start_date'] ) ? sanitize_text_field( wp_unslash( $_GET['start_date'] ) ) : '';
+	$custom_end = isset( $_GET['end_date'] ) ? sanitize_text_field( wp_unslash( $_GET['end_date'] ) ) : '';
 
 	// Calculate time range
 	$time_info = wpforo_ai_calculate_time_range( $current_range, $custom_start, $custom_end );
@@ -230,7 +233,7 @@ function wpforo_ai_render_usage_analytics_subtab( $board_id, $status ) {
 			<div class="wpforo-ai-time-range-selector">
 				<div class="wpforo-ai-time-range-label">
 					<span class="dashicons dashicons-calendar-alt"></span>
-					<?php _e( 'Time Range:', 'wpforo' ); ?>
+					<?php esc_html_e( 'Time Range:', 'wpforo' ); ?>
 				</div>
 				<div class="wpforo-ai-time-range-buttons">
 					<?php foreach ( $time_ranges as $range_key => $range_label ) :
@@ -251,7 +254,7 @@ function wpforo_ai_render_usage_analytics_subtab( $board_id, $status ) {
 						</a>
 					<?php endforeach; ?>
 					<button type="button" class="wpforo-ai-time-range-btn wpforo-ai-custom-range-toggle <?php echo $current_range === 'custom' ? 'active' : ''; ?>">
-						<?php _e( 'Custom', 'wpforo' ); ?>
+						<?php esc_html_e( 'Custom', 'wpforo' ); ?>
 					</button>
 				</div>
 				<div class="wpforo-ai-custom-range-picker" style="<?php echo $current_range === 'custom' ? '' : 'display: none;'; ?>">
@@ -262,15 +265,15 @@ function wpforo_ai_render_usage_analytics_subtab( $board_id, $status ) {
 						<input type="hidden" name="boardid" value="<?php echo esc_attr( $board_id ); ?>">
 						<input type="hidden" name="range" value="custom">
 						<label>
-							<?php _e( 'From:', 'wpforo' ); ?>
+							<?php esc_html_e( 'From:', 'wpforo' ); ?>
 							<input type="date" name="start_date" value="<?php echo esc_attr( $custom_start ); ?>" required>
 						</label>
 						<label>
-							<?php _e( 'To:', 'wpforo' ); ?>
+							<?php esc_html_e( 'To:', 'wpforo' ); ?>
 							<input type="date" name="end_date" value="<?php echo esc_attr( $custom_end ); ?>" required>
 						</label>
 						<button type="submit" class="button button-primary">
-							<?php _e( 'Apply', 'wpforo' ); ?>
+							<?php esc_html_e( 'Apply', 'wpforo' ); ?>
 						</button>
 					</form>
 				</div>
@@ -286,7 +289,7 @@ function wpforo_ai_render_usage_analytics_subtab( $board_id, $status ) {
 	<!-- Main Loading Overlay -->
 	<div class="wpforo-ai-analytics-main-loading" id="wpforo-ai-analytics-main-loading">
 		<span class="wpforo-ai-loading-spinner"></span>
-		<span><?php _e( 'Loading analytics data...', 'wpforo' ); ?></span>
+		<span><?php esc_html_e( 'Loading analytics data...', 'wpforo' ); ?></span>
 	</div>
 
 	<!-- Analytics Content (hidden until loaded) -->
@@ -302,7 +305,7 @@ function wpforo_ai_render_usage_analytics_subtab( $board_id, $status ) {
 				<div class="wpforo-ai-analytics-card-value" id="total-credits-used">
 					<span class="wpforo-ai-loading-spinner"></span>
 				</div>
-				<div class="wpforo-ai-analytics-card-label"><?php _e( 'Total Credits Used', 'wpforo' ); ?></div>
+				<div class="wpforo-ai-analytics-card-label"><?php esc_html_e( 'Total Credits Used', 'wpforo' ); ?></div>
 			</div>
 		</div>
 		<div class="wpforo-ai-analytics-card">
@@ -313,7 +316,7 @@ function wpforo_ai_render_usage_analytics_subtab( $board_id, $status ) {
 				<div class="wpforo-ai-analytics-card-value" id="avg-credits-day">
 					<span class="wpforo-ai-loading-spinner"></span>
 				</div>
-				<div class="wpforo-ai-analytics-card-label"><?php _e( 'Average per Day', 'wpforo' ); ?></div>
+				<div class="wpforo-ai-analytics-card-label"><?php esc_html_e( 'Average per Day', 'wpforo' ); ?></div>
 			</div>
 		</div>
 		<div class="wpforo-ai-analytics-card">
@@ -324,7 +327,7 @@ function wpforo_ai_render_usage_analytics_subtab( $board_id, $status ) {
 				<div class="wpforo-ai-analytics-card-value" id="total-api-calls">
 					<span class="wpforo-ai-loading-spinner"></span>
 				</div>
-				<div class="wpforo-ai-analytics-card-label"><?php _e( 'API Calls', 'wpforo' ); ?></div>
+				<div class="wpforo-ai-analytics-card-label"><?php esc_html_e( 'API Calls', 'wpforo' ); ?></div>
 			</div>
 		</div>
 		<div class="wpforo-ai-analytics-card">
@@ -335,7 +338,7 @@ function wpforo_ai_render_usage_analytics_subtab( $board_id, $status ) {
 				<div class="wpforo-ai-analytics-card-value" id="success-rate">
 					<span class="wpforo-ai-loading-spinner"></span>
 				</div>
-				<div class="wpforo-ai-analytics-card-label"><?php _e( 'Success Rate', 'wpforo' ); ?></div>
+				<div class="wpforo-ai-analytics-card-label"><?php esc_html_e( 'Success Rate', 'wpforo' ); ?></div>
 			</div>
 		</div>
 	</div>
@@ -347,7 +350,7 @@ function wpforo_ai_render_usage_analytics_subtab( $board_id, $status ) {
 			<div class="wpforo-ai-box-header">
 				<h3>
 					<span class="dashicons dashicons-chart-area"></span>
-					<?php _e( 'Credits Usage Over Time', 'wpforo' ); ?>
+					<?php esc_html_e( 'Credits Usage Over Time', 'wpforo' ); ?>
 				</h3>
 			</div>
 			<div class="wpforo-ai-box-body">
@@ -356,7 +359,7 @@ function wpforo_ai_render_usage_analytics_subtab( $board_id, $status ) {
 				</div>
 				<div class="wpforo-ai-chart-loading" id="credits-usage-loading">
 					<span class="wpforo-ai-loading-spinner"></span>
-					<span><?php _e( 'Loading chart data...', 'wpforo' ); ?></span>
+					<span><?php esc_html_e( 'Loading chart data...', 'wpforo' ); ?></span>
 				</div>
 			</div>
 		</div>
@@ -368,7 +371,7 @@ function wpforo_ai_render_usage_analytics_subtab( $board_id, $status ) {
 			<div class="wpforo-ai-box-header">
 				<h3>
 					<span class="dashicons dashicons-chart-pie"></span>
-					<?php _e( 'Credits by Feature', 'wpforo' ); ?>
+					<?php esc_html_e( 'Credits by Feature', 'wpforo' ); ?>
 				</h3>
 			</div>
 			<div class="wpforo-ai-box-body">
@@ -377,7 +380,7 @@ function wpforo_ai_render_usage_analytics_subtab( $board_id, $status ) {
 				</div>
 				<div class="wpforo-ai-chart-loading" id="credits-feature-loading">
 					<span class="wpforo-ai-loading-spinner"></span>
-					<span><?php _e( 'Loading...', 'wpforo' ); ?></span>
+					<span><?php esc_html_e( 'Loading...', 'wpforo' ); ?></span>
 				</div>
 			</div>
 		</div>
@@ -387,7 +390,7 @@ function wpforo_ai_render_usage_analytics_subtab( $board_id, $status ) {
 			<div class="wpforo-ai-box-header">
 				<h3>
 					<span class="dashicons dashicons-shield"></span>
-					<?php _e( 'Moderation Statistics', 'wpforo' ); ?>
+					<?php esc_html_e( 'Moderation Statistics', 'wpforo' ); ?>
 				</h3>
 			</div>
 			<div class="wpforo-ai-box-body">
@@ -396,7 +399,7 @@ function wpforo_ai_render_usage_analytics_subtab( $board_id, $status ) {
 				</div>
 				<div class="wpforo-ai-chart-loading" id="moderation-loading">
 					<span class="wpforo-ai-loading-spinner"></span>
-					<span><?php _e( 'Loading...', 'wpforo' ); ?></span>
+					<span><?php esc_html_e( 'Loading...', 'wpforo' ); ?></span>
 				</div>
 			</div>
 		</div>
@@ -407,25 +410,25 @@ function wpforo_ai_render_usage_analytics_subtab( $board_id, $status ) {
 		<div class="wpforo-ai-box-header">
 			<h3>
 				<span class="dashicons dashicons-list-view"></span>
-				<?php _e( 'Feature Usage Details', 'wpforo' ); ?>
+				<?php esc_html_e( 'Feature Usage Details', 'wpforo' ); ?>
 			</h3>
 		</div>
 		<div class="wpforo-ai-box-body">
 			<table class="wpforo-ai-usage-table widefat striped" id="feature-usage-table">
 				<thead>
 					<tr>
-						<th><?php _e( 'Feature', 'wpforo' ); ?></th>
-						<th><?php _e( 'Requests', 'wpforo' ); ?></th>
-						<th><?php _e( 'Credits', 'wpforo' ); ?></th>
-						<th><?php _e( 'Avg Response', 'wpforo' ); ?></th>
-						<th><?php _e( 'Success Rate', 'wpforo' ); ?></th>
+						<th><?php esc_html_e( 'Feature', 'wpforo' ); ?></th>
+						<th><?php esc_html_e( 'Requests', 'wpforo' ); ?></th>
+						<th><?php esc_html_e( 'Credits', 'wpforo' ); ?></th>
+						<th><?php esc_html_e( 'Avg Response', 'wpforo' ); ?></th>
+						<th><?php esc_html_e( 'Success Rate', 'wpforo' ); ?></th>
 					</tr>
 				</thead>
 				<tbody id="feature-usage-tbody">
 					<tr class="wpforo-ai-loading-row">
 						<td colspan="5">
 							<span class="wpforo-ai-loading-spinner"></span>
-							<?php _e( 'Loading usage data...', 'wpforo' ); ?>
+							<?php esc_html_e( 'Loading usage data...', 'wpforo' ); ?>
 						</td>
 					</tr>
 				</tbody>
@@ -463,6 +466,7 @@ function wpforo_ai_render_usage_analytics_subtab( $board_id, $status ) {
 		var wpforoAIAnalytics = <?php echo wp_json_encode( $analytics_data ); ?>;
 	</script>
 	<?php
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 }
 
 /**
@@ -516,9 +520,9 @@ function wpforo_ai_calculate_time_range( $range, $custom_start = '', $custom_end
 			break;
 
 		case 'this_year':
-			$start = strtotime( 'first day of January ' . date( 'Y', $now ) . ' midnight' );
+			$start = strtotime( 'first day of January ' . gmdate( 'Y', $now ) . ' midnight' );
 			$end = $today_end;
-			$display = sprintf( __( 'Year %s', 'wpforo' ), date( 'Y', $now ) );
+			$display = sprintf( /* translators: %s: gmdate Y */ __( 'Year %s', 'wpforo' ), gmdate( 'Y', $now ) );
 			break;
 
 		case 'all_time':
@@ -640,6 +644,7 @@ function wpforo_ai_get_feature_colors() {
  * @param int $board_id Current board ID
  */
 function wpforo_ai_render_forum_activity_subtab( $board_id ) {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 	// Time range presets
 	$time_ranges = array(
 		'today'     => __( 'Today', 'wpforo' ),
@@ -652,8 +657,8 @@ function wpforo_ai_render_forum_activity_subtab( $board_id ) {
 	);
 
 	$current_range = isset( $_GET['range'] ) ? sanitize_key( $_GET['range'] ) : '7days';
-	$custom_start  = isset( $_GET['start_date'] ) ? sanitize_text_field( $_GET['start_date'] ) : '';
-	$custom_end    = isset( $_GET['end_date'] ) ? sanitize_text_field( $_GET['end_date'] ) : '';
+	$custom_start  = isset( $_GET['start_date'] ) ? sanitize_text_field( wp_unslash( $_GET['start_date'] ) ) : '';
+	$custom_end    = isset( $_GET['end_date'] ) ? sanitize_text_field( wp_unslash( $_GET['end_date'] ) ) : '';
 
 	// Calculate time range
 	$time_info = wpforo_ai_calculate_time_range( $current_range, $custom_start, $custom_end );
@@ -668,7 +673,7 @@ function wpforo_ai_render_forum_activity_subtab( $board_id ) {
 			<div class="wpforo-ai-time-range-selector">
 				<div class="wpforo-ai-time-range-label">
 					<span class="dashicons dashicons-calendar-alt"></span>
-					<?php _e( 'Time Range:', 'wpforo' ); ?>
+					<?php esc_html_e( 'Time Range:', 'wpforo' ); ?>
 				</div>
 				<div class="wpforo-ai-time-range-buttons">
 					<?php foreach ( $time_ranges as $range_key => $range_label ) :
@@ -689,7 +694,7 @@ function wpforo_ai_render_forum_activity_subtab( $board_id ) {
 						</a>
 					<?php endforeach; ?>
 					<button type="button" class="wpforo-ai-time-range-btn wpforo-ai-custom-range-toggle <?php echo $current_range === 'custom' ? 'active' : ''; ?>">
-						<?php _e( 'Custom', 'wpforo' ); ?>
+						<?php esc_html_e( 'Custom', 'wpforo' ); ?>
 					</button>
 				</div>
 				<div class="wpforo-ai-custom-range-picker" style="<?php echo $current_range === 'custom' ? '' : 'display: none;'; ?>">
@@ -700,15 +705,15 @@ function wpforo_ai_render_forum_activity_subtab( $board_id ) {
 						<input type="hidden" name="boardid" value="<?php echo esc_attr( $board_id ); ?>">
 						<input type="hidden" name="range" value="custom">
 						<label>
-							<?php _e( 'From:', 'wpforo' ); ?>
+							<?php esc_html_e( 'From:', 'wpforo' ); ?>
 							<input type="date" name="start_date" value="<?php echo esc_attr( $custom_start ); ?>" required>
 						</label>
 						<label>
-							<?php _e( 'To:', 'wpforo' ); ?>
+							<?php esc_html_e( 'To:', 'wpforo' ); ?>
 							<input type="date" name="end_date" value="<?php echo esc_attr( $custom_end ); ?>" required>
 						</label>
 						<button type="submit" class="button button-primary">
-							<?php _e( 'Apply', 'wpforo' ); ?>
+							<?php esc_html_e( 'Apply', 'wpforo' ); ?>
 						</button>
 					</form>
 				</div>
@@ -731,7 +736,7 @@ function wpforo_ai_render_forum_activity_subtab( $board_id ) {
 				<div class="wpforo-ai-analytics-card-value">
 					<?php echo number_format( $activity_data['summary']['total_topics'] ); ?>
 				</div>
-				<div class="wpforo-ai-analytics-card-label"><?php _e( 'New Topics', 'wpforo' ); ?></div>
+				<div class="wpforo-ai-analytics-card-label"><?php esc_html_e( 'New Topics', 'wpforo' ); ?></div>
 			</div>
 		</div>
 		<div class="wpforo-ai-analytics-card">
@@ -742,7 +747,7 @@ function wpforo_ai_render_forum_activity_subtab( $board_id ) {
 				<div class="wpforo-ai-analytics-card-value">
 					<?php echo number_format( $activity_data['summary']['total_replies'] ); ?>
 				</div>
-				<div class="wpforo-ai-analytics-card-label"><?php _e( 'Replies', 'wpforo' ); ?></div>
+				<div class="wpforo-ai-analytics-card-label"><?php esc_html_e( 'Replies', 'wpforo' ); ?></div>
 			</div>
 		</div>
 		<div class="wpforo-ai-analytics-card">
@@ -753,7 +758,7 @@ function wpforo_ai_render_forum_activity_subtab( $board_id ) {
 				<div class="wpforo-ai-analytics-card-value">
 					<?php echo number_format( $activity_data['summary']['active_users'] ); ?>
 				</div>
-				<div class="wpforo-ai-analytics-card-label"><?php _e( 'Active Users', 'wpforo' ); ?></div>
+				<div class="wpforo-ai-analytics-card-label"><?php esc_html_e( 'Active Users', 'wpforo' ); ?></div>
 			</div>
 		</div>
 		<div class="wpforo-ai-analytics-card">
@@ -764,7 +769,7 @@ function wpforo_ai_render_forum_activity_subtab( $board_id ) {
 				<div class="wpforo-ai-analytics-card-value">
 					<?php echo number_format( $activity_data['summary']['avg_replies_per_topic'], 1 ); ?>
 				</div>
-				<div class="wpforo-ai-analytics-card-label"><?php _e( 'Avg Replies/Topic', 'wpforo' ); ?></div>
+				<div class="wpforo-ai-analytics-card-label"><?php esc_html_e( 'Avg Replies/Topic', 'wpforo' ); ?></div>
 			</div>
 		</div>
 	</div>
@@ -775,7 +780,7 @@ function wpforo_ai_render_forum_activity_subtab( $board_id ) {
 			<div class="wpforo-ai-box-header">
 				<h3>
 					<span class="dashicons dashicons-chart-area"></span>
-					<?php _e( 'Posts Over Time', 'wpforo' ); ?>
+					<?php esc_html_e( 'Posts Over Time', 'wpforo' ); ?>
 				</h3>
 			</div>
 			<div class="wpforo-ai-box-body">
@@ -793,7 +798,7 @@ function wpforo_ai_render_forum_activity_subtab( $board_id ) {
 			<div class="wpforo-ai-box-header">
 				<h3>
 					<span class="dashicons dashicons-calendar"></span>
-					<?php _e( 'Activity Heatmap', 'wpforo' ); ?>
+					<?php esc_html_e( 'Activity Heatmap', 'wpforo' ); ?>
 				</h3>
 			</div>
 			<div class="wpforo-ai-box-body">
@@ -808,7 +813,7 @@ function wpforo_ai_render_forum_activity_subtab( $board_id ) {
 			<div class="wpforo-ai-box-header">
 				<h3>
 					<span class="dashicons dashicons-category"></span>
-					<?php _e( 'Top Forums by Activity', 'wpforo' ); ?>
+					<?php esc_html_e( 'Top Forums by Activity', 'wpforo' ); ?>
 				</h3>
 			</div>
 			<div class="wpforo-ai-box-body">
@@ -824,18 +829,18 @@ function wpforo_ai_render_forum_activity_subtab( $board_id ) {
 		<div class="wpforo-ai-box-header">
 			<h3>
 				<span class="dashicons dashicons-list-view"></span>
-				<?php _e( 'Forum Activity Breakdown', 'wpforo' ); ?>
+				<?php esc_html_e( 'Forum Activity Breakdown', 'wpforo' ); ?>
 			</h3>
 		</div>
 		<div class="wpforo-ai-box-body">
 			<table class="wpforo-ai-usage-table widefat striped">
 				<thead>
 					<tr>
-						<th><?php _e( 'Forum', 'wpforo' ); ?></th>
-						<th><?php _e( 'New Topics', 'wpforo' ); ?></th>
-						<th><?php _e( 'Replies', 'wpforo' ); ?></th>
-						<th><?php _e( 'Active Users', 'wpforo' ); ?></th>
-						<th><?php _e( 'Total Views', 'wpforo' ); ?></th>
+						<th><?php esc_html_e( 'Forum', 'wpforo' ); ?></th>
+						<th><?php esc_html_e( 'New Topics', 'wpforo' ); ?></th>
+						<th><?php esc_html_e( 'Replies', 'wpforo' ); ?></th>
+						<th><?php esc_html_e( 'Active Users', 'wpforo' ); ?></th>
+						<th><?php esc_html_e( 'Total Views', 'wpforo' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -854,7 +859,7 @@ function wpforo_ai_render_forum_activity_subtab( $board_id ) {
 					<?php else : ?>
 						<tr>
 							<td colspan="5" class="wpforo-ai-no-data">
-								<?php _e( 'No forum activity in this period', 'wpforo' ); ?>
+								<?php esc_html_e( 'No forum activity in this period', 'wpforo' ); ?>
 							</td>
 						</tr>
 					<?php endif; ?>
@@ -879,6 +884,7 @@ function wpforo_ai_render_forum_activity_subtab( $board_id ) {
 		var wpforoForumActivity = <?php echo wp_json_encode( $chart_data ); ?>;
 	</script>
 	<?php
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 }
 
 /**
@@ -890,8 +896,8 @@ function wpforo_ai_render_forum_activity_subtab( $board_id ) {
  * @return array Activity data
  */
 function wpforo_ai_get_forum_activity_data( $board_id, $start_time, $end_time ) {
-	$start_date = date( 'Y-m-d H:i:s', $start_time );
-	$end_date   = date( 'Y-m-d H:i:s', $end_time );
+	$start_date = gmdate( 'Y-m-d H:i:s', $start_time );
+	$end_date   = gmdate( 'Y-m-d H:i:s', $end_time );
 
 	// Get summary stats
 	$summary = wpforo_ai_get_activity_summary( $start_date, $end_date );
@@ -980,8 +986,8 @@ function wpforo_ai_get_posts_time_series( $start_date, $end_date ) {
 
 	// Fill in missing dates with zeros
 	$time_series = array();
-	$current     = strtotime( date( 'Y-m-d', strtotime( $start_date ) ) );
-	$end         = strtotime( date( 'Y-m-d', strtotime( $end_date ) ) );
+	$current     = strtotime( gmdate( 'Y-m-d', strtotime( $start_date ) ) );
+	$end         = strtotime( gmdate( 'Y-m-d', strtotime( $end_date ) ) );
 
 	// Create a lookup for results
 	$data_lookup = array();
@@ -991,7 +997,7 @@ function wpforo_ai_get_posts_time_series( $start_date, $end_date ) {
 
 	// Fill in all dates
 	while ( $current <= $end ) {
-		$date_str = date( 'Y-m-d', $current );
+		$date_str = gmdate( 'Y-m-d', $current );
 		if ( isset( $data_lookup[ $date_str ] ) ) {
 			$time_series[] = array(
 				'date'    => $date_str,
@@ -1106,7 +1112,7 @@ function wpforo_ai_render_activity_heatmap( $heatmap_data ) {
 		<div class="wpforo-ai-heatmap-header">
 			<div class="wpforo-ai-heatmap-day-label"></div>
 			<?php for ( $hour = 0; $hour < 24; $hour += 3 ) : ?>
-				<div class="wpforo-ai-heatmap-hour-label"><?php echo sprintf( '%02d:00', $hour ); ?></div>
+				<div class="wpforo-ai-heatmap-hour-label"><?php echo sprintf( '%02d:00', esc_html( $hour ) ); ?></div>
 			<?php endfor; ?>
 		</div>
 		<?php foreach ( $days as $day_num => $day_name ) : ?>
@@ -1121,22 +1127,22 @@ function wpforo_ai_render_activity_heatmap( $heatmap_data ) {
 						?>
 						<div class="wpforo-ai-heatmap-cell"
 						     style="background-color: <?php echo esc_attr( $bg_color ); ?>"
-						     title="<?php echo esc_attr( sprintf( __( '%s %d:00 - %d posts', 'wpforo' ), $day_name, $hour, $count ) ); ?>">
+						     title="<?php echo esc_attr( sprintf( /* translators: 1: day name, 2: hour, 3: count */ __( '%s %d:00 - %d posts', 'wpforo' ), $day_name, $hour, $count ) ); ?>">
 						</div>
 					<?php endfor; ?>
 				</div>
 			</div>
 		<?php endforeach; ?>
 		<div class="wpforo-ai-heatmap-legend">
-			<span class="wpforo-ai-heatmap-legend-label"><?php _e( 'Less', 'wpforo' ); ?></span>
+			<span class="wpforo-ai-heatmap-legend-label"><?php esc_html_e( 'Less', 'wpforo' ); ?></span>
 			<div class="wpforo-ai-heatmap-legend-scale">
 				<?php for ( $i = 0; $i <= 4; $i++ ) :
 					$opacity = 0.1 + ( $i * 0.225 );
 					?>
-					<div class="wpforo-ai-heatmap-legend-cell" style="background-color: rgba(76, 175, 80, <?php echo $opacity; ?>)"></div>
+					<div class="wpforo-ai-heatmap-legend-cell" style="background-color: rgba(76, 175, 80, <?php echo esc_attr( $opacity ); ?>)"></div>
 				<?php endfor; ?>
 			</div>
-			<span class="wpforo-ai-heatmap-legend-label"><?php _e( 'More', 'wpforo' ); ?></span>
+			<span class="wpforo-ai-heatmap-legend-label"><?php esc_html_e( 'More', 'wpforo' ); ?></span>
 		</div>
 	</div>
 	<?php
@@ -1150,6 +1156,7 @@ function wpforo_ai_render_activity_heatmap( $heatmap_data ) {
  * @param int $board_id Current board ID
  */
 function wpforo_ai_render_user_engagement_subtab( $board_id ) {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 	// Time range presets
 	$time_ranges = array(
 		'today'     => __( 'Today', 'wpforo' ),
@@ -1162,8 +1169,8 @@ function wpforo_ai_render_user_engagement_subtab( $board_id ) {
 	);
 
 	$current_range = isset( $_GET['range'] ) ? sanitize_key( $_GET['range'] ) : '30days';
-	$custom_start  = isset( $_GET['start_date'] ) ? sanitize_text_field( $_GET['start_date'] ) : '';
-	$custom_end    = isset( $_GET['end_date'] ) ? sanitize_text_field( $_GET['end_date'] ) : '';
+	$custom_start  = isset( $_GET['start_date'] ) ? sanitize_text_field( wp_unslash( $_GET['start_date'] ) ) : '';
+	$custom_end    = isset( $_GET['end_date'] ) ? sanitize_text_field( wp_unslash( $_GET['end_date'] ) ) : '';
 
 	// Calculate time range
 	$time_info = wpforo_ai_calculate_time_range( $current_range, $custom_start, $custom_end );
@@ -1178,7 +1185,7 @@ function wpforo_ai_render_user_engagement_subtab( $board_id ) {
 			<div class="wpforo-ai-time-range-selector">
 				<div class="wpforo-ai-time-range-label">
 					<span class="dashicons dashicons-calendar-alt"></span>
-					<?php _e( 'Time Range:', 'wpforo' ); ?>
+					<?php esc_html_e( 'Time Range:', 'wpforo' ); ?>
 				</div>
 				<div class="wpforo-ai-time-range-buttons">
 					<?php foreach ( $time_ranges as $range_key => $range_label ) :
@@ -1199,7 +1206,7 @@ function wpforo_ai_render_user_engagement_subtab( $board_id ) {
 						</a>
 					<?php endforeach; ?>
 					<button type="button" class="wpforo-ai-time-range-btn wpforo-ai-custom-range-toggle <?php echo $current_range === 'custom' ? 'active' : ''; ?>">
-						<?php _e( 'Custom', 'wpforo' ); ?>
+						<?php esc_html_e( 'Custom', 'wpforo' ); ?>
 					</button>
 				</div>
 				<div class="wpforo-ai-custom-range-picker" style="<?php echo $current_range === 'custom' ? '' : 'display: none;'; ?>">
@@ -1210,15 +1217,15 @@ function wpforo_ai_render_user_engagement_subtab( $board_id ) {
 						<input type="hidden" name="boardid" value="<?php echo esc_attr( $board_id ); ?>">
 						<input type="hidden" name="range" value="custom">
 						<label>
-							<?php _e( 'From:', 'wpforo' ); ?>
+							<?php esc_html_e( 'From:', 'wpforo' ); ?>
 							<input type="date" name="start_date" value="<?php echo esc_attr( $custom_start ); ?>" required>
 						</label>
 						<label>
-							<?php _e( 'To:', 'wpforo' ); ?>
+							<?php esc_html_e( 'To:', 'wpforo' ); ?>
 							<input type="date" name="end_date" value="<?php echo esc_attr( $custom_end ); ?>" required>
 						</label>
 						<button type="submit" class="button button-primary">
-							<?php _e( 'Apply', 'wpforo' ); ?>
+							<?php esc_html_e( 'Apply', 'wpforo' ); ?>
 						</button>
 					</form>
 				</div>
@@ -1241,7 +1248,7 @@ function wpforo_ai_render_user_engagement_subtab( $board_id ) {
 				<div class="wpforo-ai-analytics-card-value">
 					<?php echo number_format( $engagement_data['summary']['new_members'] ); ?>
 				</div>
-				<div class="wpforo-ai-analytics-card-label"><?php _e( 'New Members', 'wpforo' ); ?></div>
+				<div class="wpforo-ai-analytics-card-label"><?php esc_html_e( 'New Members', 'wpforo' ); ?></div>
 			</div>
 		</div>
 		<div class="wpforo-ai-analytics-card">
@@ -1252,7 +1259,7 @@ function wpforo_ai_render_user_engagement_subtab( $board_id ) {
 				<div class="wpforo-ai-analytics-card-value">
 					<?php echo number_format( $engagement_data['summary']['active_members'] ); ?>
 				</div>
-				<div class="wpforo-ai-analytics-card-label"><?php _e( 'Active Members', 'wpforo' ); ?></div>
+				<div class="wpforo-ai-analytics-card-label"><?php esc_html_e( 'Active Members', 'wpforo' ); ?></div>
 			</div>
 		</div>
 		<div class="wpforo-ai-analytics-card">
@@ -1263,7 +1270,7 @@ function wpforo_ai_render_user_engagement_subtab( $board_id ) {
 				<div class="wpforo-ai-analytics-card-value">
 					<?php echo number_format( $engagement_data['summary']['engagement_rate'], 1 ); ?>%
 				</div>
-				<div class="wpforo-ai-analytics-card-label"><?php _e( 'Engagement Rate', 'wpforo' ); ?></div>
+				<div class="wpforo-ai-analytics-card-label"><?php esc_html_e( 'Engagement Rate', 'wpforo' ); ?></div>
 			</div>
 		</div>
 		<div class="wpforo-ai-analytics-card">
@@ -1274,7 +1281,7 @@ function wpforo_ai_render_user_engagement_subtab( $board_id ) {
 				<div class="wpforo-ai-analytics-card-value wpforo-ai-card-value-small">
 					<?php echo esc_html( $engagement_data['summary']['top_contributor_name'] ?: '-' ); ?>
 				</div>
-				<div class="wpforo-ai-analytics-card-label"><?php _e( 'Top Contributor', 'wpforo' ); ?></div>
+				<div class="wpforo-ai-analytics-card-label"><?php esc_html_e( 'Top Contributor', 'wpforo' ); ?></div>
 			</div>
 		</div>
 	</div>
@@ -1285,7 +1292,7 @@ function wpforo_ai_render_user_engagement_subtab( $board_id ) {
 			<div class="wpforo-ai-box-header">
 				<h3>
 					<span class="dashicons dashicons-chart-line"></span>
-					<?php _e( 'New Registrations Over Time', 'wpforo' ); ?>
+					<?php esc_html_e( 'New Registrations Over Time', 'wpforo' ); ?>
 				</h3>
 			</div>
 			<div class="wpforo-ai-box-body">
@@ -1303,7 +1310,7 @@ function wpforo_ai_render_user_engagement_subtab( $board_id ) {
 			<div class="wpforo-ai-box-header">
 				<h3>
 					<span class="dashicons dashicons-awards"></span>
-					<?php _e( 'Top Contributors', 'wpforo' ); ?>
+					<?php esc_html_e( 'Top Contributors', 'wpforo' ); ?>
 				</h3>
 			</div>
 			<div class="wpforo-ai-box-body">
@@ -1312,16 +1319,16 @@ function wpforo_ai_render_user_engagement_subtab( $board_id ) {
 						<div class="wpforo-ai-contributor-header">
 							<div class="wpforo-ai-contributor-rank-header">#</div>
 							<div class="wpforo-ai-contributor-avatar-header"></div>
-							<div class="wpforo-ai-contributor-name-header"><?php _e( 'User', 'wpforo' ); ?></div>
-							<div class="wpforo-ai-contributor-group-header"><?php _e( 'Group', 'wpforo' ); ?></div>
-							<div class="wpforo-ai-contributor-topics-header"><?php _e( 'Topics', 'wpforo' ); ?></div>
-							<div class="wpforo-ai-contributor-posts-header"><?php _e( 'Posts', 'wpforo' ); ?></div>
+							<div class="wpforo-ai-contributor-name-header"><?php esc_html_e( 'User', 'wpforo' ); ?></div>
+							<div class="wpforo-ai-contributor-group-header"><?php esc_html_e( 'Group', 'wpforo' ); ?></div>
+							<div class="wpforo-ai-contributor-topics-header"><?php esc_html_e( 'Topics', 'wpforo' ); ?></div>
+							<div class="wpforo-ai-contributor-posts-header"><?php esc_html_e( 'Posts', 'wpforo' ); ?></div>
 						</div>
 						<?php foreach ( $engagement_data['top_contributors'] as $index => $contributor ) :
 							$profile_url = WPF()->member->get_profile_url( $contributor['userid'] );
 							?>
 							<div class="wpforo-ai-contributor-row">
-								<div class="wpforo-ai-contributor-rank"><?php echo $index + 1; ?></div>
+								<div class="wpforo-ai-contributor-rank"><?php echo esc_html( $index + 1 ); ?></div>
 								<div class="wpforo-ai-contributor-avatar-col">
 									<?php echo get_avatar( $contributor['userid'], 32, '', '', array( 'class' => 'wpforo-ai-contributor-avatar' ) ); ?>
 								</div>
@@ -1340,7 +1347,7 @@ function wpforo_ai_render_user_engagement_subtab( $board_id ) {
 							</div>
 						<?php endforeach; ?>
 					<?php else : ?>
-						<div class="wpforo-ai-no-data"><?php _e( 'No contributors in this period', 'wpforo' ); ?></div>
+						<div class="wpforo-ai-no-data"><?php esc_html_e( 'No contributors in this period', 'wpforo' ); ?></div>
 					<?php endif; ?>
 				</div>
 			</div>
@@ -1351,7 +1358,7 @@ function wpforo_ai_render_user_engagement_subtab( $board_id ) {
 			<div class="wpforo-ai-box-header">
 				<h3>
 					<span class="dashicons dashicons-chart-pie"></span>
-					<?php _e( 'User Activity Distribution', 'wpforo' ); ?>
+					<?php esc_html_e( 'User Activity Distribution', 'wpforo' ); ?>
 				</h3>
 			</div>
 			<div class="wpforo-ai-box-body">
@@ -1381,6 +1388,7 @@ function wpforo_ai_render_user_engagement_subtab( $board_id ) {
 		var wpforoUserEngagement = <?php echo wp_json_encode( $chart_data ); ?>;
 	</script>
 	<?php
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 }
 
 /**
@@ -1392,8 +1400,8 @@ function wpforo_ai_render_user_engagement_subtab( $board_id ) {
  * @return array Engagement data
  */
 function wpforo_ai_get_user_engagement_data( $board_id, $start_time, $end_time ) {
-	$start_date = date( 'Y-m-d H:i:s', $start_time );
-	$end_date   = date( 'Y-m-d H:i:s', $end_time );
+	$start_date = gmdate( 'Y-m-d H:i:s', $start_time );
+	$end_date   = gmdate( 'Y-m-d H:i:s', $end_time );
 
 	// Get summary stats
 	$summary = wpforo_ai_get_engagement_summary( $start_date, $end_date );
@@ -1430,6 +1438,7 @@ function wpforo_ai_get_engagement_summary( $start_date, $end_date ) {
 	global $wpdb;
 
 	// New members registered in period
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Registration figures for the admin analytics screen: WP_User_Query cannot aggregate by registration date, and the screen shows current numbers.
 	$new_members = (int) $wpdb->get_var( $wpdb->prepare(
 		"SELECT COUNT(*) FROM {$wpdb->users}
 		 WHERE user_registered BETWEEN %s AND %s",
@@ -1446,6 +1455,7 @@ function wpforo_ai_get_engagement_summary( $start_date, $end_date ) {
 	) );
 
 	// Total registered users
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Plain user count for the admin analytics screen; count_users() would also build the per-role breakdown, which is not needed here.
 	$total_users = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->users}" );
 
 	// Engagement rate (active / total)
@@ -1484,6 +1494,7 @@ function wpforo_ai_get_engagement_summary( $start_date, $end_date ) {
 function wpforo_ai_get_registrations_time_series( $start_date, $end_date ) {
 	global $wpdb;
 
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Registration figures for the admin analytics screen: WP_User_Query cannot aggregate by registration date, and the screen shows current numbers.
 	$results = $wpdb->get_results( $wpdb->prepare(
 		"SELECT DATE(user_registered) as date, COUNT(*) as count
 		 FROM {$wpdb->users}
@@ -1495,8 +1506,8 @@ function wpforo_ai_get_registrations_time_series( $start_date, $end_date ) {
 
 	// Fill in missing dates with zeros
 	$time_series = array();
-	$current     = strtotime( date( 'Y-m-d', strtotime( $start_date ) ) );
-	$end         = strtotime( date( 'Y-m-d', strtotime( $end_date ) ) );
+	$current     = strtotime( gmdate( 'Y-m-d', strtotime( $start_date ) ) );
+	$end         = strtotime( gmdate( 'Y-m-d', strtotime( $end_date ) ) );
 
 	$data_lookup = array();
 	foreach ( $results as $row ) {
@@ -1504,7 +1515,7 @@ function wpforo_ai_get_registrations_time_series( $start_date, $end_date ) {
 	}
 
 	while ( $current <= $end ) {
-		$date_str      = date( 'Y-m-d', $current );
+		$date_str      = gmdate( 'Y-m-d', $current );
 		$time_series[] = array(
 			'date'  => $date_str,
 			'count' => isset( $data_lookup[ $date_str ] ) ? $data_lookup[ $date_str ] : 0,
@@ -1598,6 +1609,7 @@ function wpforo_ai_get_user_activity_distribution( $start_date, $end_date ) {
 	}
 
 	// Count lurkers (users registered in period who haven't posted)
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Registration figures for the admin analytics screen: WP_User_Query cannot aggregate by registration date, and the screen shows current numbers.
 	$registered_users = $wpdb->get_var( $wpdb->prepare(
 		"SELECT COUNT(*) FROM {$wpdb->users}
 		 WHERE user_registered BETWEEN %s AND %s",
@@ -1626,6 +1638,7 @@ function wpforo_ai_get_user_activity_distribution( $start_date, $end_date ) {
 function wpforo_ai_get_recent_registrations( $start_date, $end_date ) {
 	global $wpdb;
 
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Latest registrations in a date range for the admin analytics screen, read in one query; the screen shows current data.
 	$users = $wpdb->get_results( $wpdb->prepare(
 		"SELECT ID, display_name, user_registered
 		 FROM {$wpdb->users}
@@ -1665,6 +1678,7 @@ function wpforo_ai_get_recent_registrations( $start_date, $end_date ) {
  * @param int $board_id Current board ID
  */
 function wpforo_ai_render_content_performance_subtab( $board_id ) {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 	// Time range presets
 	$time_ranges = array(
 		'today'     => __( 'Today', 'wpforo' ),
@@ -1677,8 +1691,8 @@ function wpforo_ai_render_content_performance_subtab( $board_id ) {
 	);
 
 	$current_range = isset( $_GET['range'] ) ? sanitize_key( $_GET['range'] ) : '30days';
-	$custom_start  = isset( $_GET['start_date'] ) ? sanitize_text_field( $_GET['start_date'] ) : '';
-	$custom_end    = isset( $_GET['end_date'] ) ? sanitize_text_field( $_GET['end_date'] ) : '';
+	$custom_start  = isset( $_GET['start_date'] ) ? sanitize_text_field( wp_unslash( $_GET['start_date'] ) ) : '';
+	$custom_end    = isset( $_GET['end_date'] ) ? sanitize_text_field( wp_unslash( $_GET['end_date'] ) ) : '';
 
 	// Calculate time range
 	$time_info = wpforo_ai_calculate_time_range( $current_range, $custom_start, $custom_end );
@@ -1693,7 +1707,7 @@ function wpforo_ai_render_content_performance_subtab( $board_id ) {
 			<div class="wpforo-ai-time-range-selector">
 				<div class="wpforo-ai-time-range-label">
 					<span class="dashicons dashicons-calendar-alt"></span>
-					<?php _e( 'Time Range:', 'wpforo' ); ?>
+					<?php esc_html_e( 'Time Range:', 'wpforo' ); ?>
 				</div>
 				<div class="wpforo-ai-time-range-buttons">
 					<?php foreach ( $time_ranges as $range_key => $range_label ) :
@@ -1714,7 +1728,7 @@ function wpforo_ai_render_content_performance_subtab( $board_id ) {
 						</a>
 					<?php endforeach; ?>
 					<button type="button" class="wpforo-ai-time-range-btn wpforo-ai-custom-range-toggle <?php echo $current_range === 'custom' ? 'active' : ''; ?>">
-						<?php _e( 'Custom', 'wpforo' ); ?>
+						<?php esc_html_e( 'Custom', 'wpforo' ); ?>
 					</button>
 				</div>
 				<div class="wpforo-ai-custom-range-picker" style="<?php echo $current_range === 'custom' ? '' : 'display: none;'; ?>">
@@ -1725,15 +1739,15 @@ function wpforo_ai_render_content_performance_subtab( $board_id ) {
 						<input type="hidden" name="boardid" value="<?php echo esc_attr( $board_id ); ?>">
 						<input type="hidden" name="range" value="custom">
 						<label>
-							<?php _e( 'From:', 'wpforo' ); ?>
+							<?php esc_html_e( 'From:', 'wpforo' ); ?>
 							<input type="date" name="start_date" value="<?php echo esc_attr( $custom_start ); ?>" required>
 						</label>
 						<label>
-							<?php _e( 'To:', 'wpforo' ); ?>
+							<?php esc_html_e( 'To:', 'wpforo' ); ?>
 							<input type="date" name="end_date" value="<?php echo esc_attr( $custom_end ); ?>" required>
 						</label>
 						<button type="submit" class="button button-primary">
-							<?php _e( 'Apply', 'wpforo' ); ?>
+							<?php esc_html_e( 'Apply', 'wpforo' ); ?>
 						</button>
 					</form>
 				</div>
@@ -1756,7 +1770,7 @@ function wpforo_ai_render_content_performance_subtab( $board_id ) {
 				<div class="wpforo-ai-analytics-card-value">
 					<?php echo number_format( $content_data['summary']['total_views'] ); ?>
 				</div>
-				<div class="wpforo-ai-analytics-card-label"><?php _e( 'Total Views', 'wpforo' ); ?></div>
+				<div class="wpforo-ai-analytics-card-label"><?php esc_html_e( 'Total Views', 'wpforo' ); ?></div>
 			</div>
 		</div>
 		<div class="wpforo-ai-analytics-card">
@@ -1767,7 +1781,7 @@ function wpforo_ai_render_content_performance_subtab( $board_id ) {
 				<div class="wpforo-ai-analytics-card-value">
 					<?php echo number_format( $content_data['summary']['total_topics'] ); ?>
 				</div>
-				<div class="wpforo-ai-analytics-card-label"><?php _e( 'New Topics', 'wpforo' ); ?></div>
+				<div class="wpforo-ai-analytics-card-label"><?php esc_html_e( 'New Topics', 'wpforo' ); ?></div>
 			</div>
 		</div>
 		<div class="wpforo-ai-analytics-card">
@@ -1778,7 +1792,7 @@ function wpforo_ai_render_content_performance_subtab( $board_id ) {
 				<div class="wpforo-ai-analytics-card-value">
 					<?php echo number_format( $content_data['summary']['unanswered_count'] ); ?>
 				</div>
-				<div class="wpforo-ai-analytics-card-label"><?php _e( 'Unanswered', 'wpforo' ); ?></div>
+				<div class="wpforo-ai-analytics-card-label"><?php esc_html_e( 'Unanswered', 'wpforo' ); ?></div>
 			</div>
 		</div>
 		<div class="wpforo-ai-analytics-card">
@@ -1789,7 +1803,7 @@ function wpforo_ai_render_content_performance_subtab( $board_id ) {
 				<div class="wpforo-ai-analytics-card-value">
 					<?php echo number_format( $content_data['summary']['solved_rate'], 1 ); ?>%
 				</div>
-				<div class="wpforo-ai-analytics-card-label"><?php _e( 'Solved Rate', 'wpforo' ); ?></div>
+				<div class="wpforo-ai-analytics-card-label"><?php esc_html_e( 'Solved Rate', 'wpforo' ); ?></div>
 			</div>
 		</div>
 	</div>
@@ -1799,22 +1813,22 @@ function wpforo_ai_render_content_performance_subtab( $board_id ) {
 		<!-- Most Viewed Topics -->
 		<div class="wpforo-ai-box wpforo-ai-chart-box">
 			<div class="wpforo-ai-box-header">
-				<h3><?php _e( 'Most Viewed Topics', 'wpforo' ); ?></h3>
+				<h3><?php esc_html_e( 'Most Viewed Topics', 'wpforo' ); ?></h3>
 			</div>
 			<div class="wpforo-ai-box-body">
 				<?php if ( ! empty( $content_data['most_viewed'] ) ) : ?>
 					<div class="wpforo-ai-content-perf-list">
 						<div class="wpforo-ai-content-perf-header">
 							<span class="wpforo-ai-content-perf-col-rank">#</span>
-							<span class="wpforo-ai-content-perf-col-title"><?php _e( 'Topic', 'wpforo' ); ?></span>
-							<span class="wpforo-ai-content-perf-col-views"><?php _e( 'Views', 'wpforo' ); ?></span>
-							<span class="wpforo-ai-content-perf-col-replies"><?php _e( 'Replies', 'wpforo' ); ?></span>
+							<span class="wpforo-ai-content-perf-col-title"><?php esc_html_e( 'Topic', 'wpforo' ); ?></span>
+							<span class="wpforo-ai-content-perf-col-views"><?php esc_html_e( 'Views', 'wpforo' ); ?></span>
+							<span class="wpforo-ai-content-perf-col-replies"><?php esc_html_e( 'Replies', 'wpforo' ); ?></span>
 						</div>
 						<?php foreach ( $content_data['most_viewed'] as $index => $topic ) :
 							$topic_url = WPF()->topic->get_url( $topic['topicid'] );
 							?>
 							<div class="wpforo-ai-content-perf-row">
-								<span class="wpforo-ai-content-perf-col-rank"><?php echo $index + 1; ?></span>
+								<span class="wpforo-ai-content-perf-col-rank"><?php echo esc_html( $index + 1 ); ?></span>
 								<span class="wpforo-ai-content-perf-col-title">
 									<a href="<?php echo esc_url( $topic_url ); ?>" target="_blank" rel="noopener">
 										<?php echo esc_html( wp_trim_words( $topic['title'], 10 ) ); ?>
@@ -1827,7 +1841,7 @@ function wpforo_ai_render_content_performance_subtab( $board_id ) {
 						<?php endforeach; ?>
 					</div>
 				<?php else : ?>
-					<div class="wpforo-ai-no-data"><?php _e( 'No topics in this period', 'wpforo' ); ?></div>
+					<div class="wpforo-ai-no-data"><?php esc_html_e( 'No topics in this period', 'wpforo' ); ?></div>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -1835,22 +1849,22 @@ function wpforo_ai_render_content_performance_subtab( $board_id ) {
 		<!-- Most Discussed Topics -->
 		<div class="wpforo-ai-box wpforo-ai-chart-box">
 			<div class="wpforo-ai-box-header">
-				<h3><?php _e( 'Most Discussed Topics', 'wpforo' ); ?></h3>
+				<h3><?php esc_html_e( 'Most Discussed Topics', 'wpforo' ); ?></h3>
 			</div>
 			<div class="wpforo-ai-box-body">
 				<?php if ( ! empty( $content_data['most_discussed'] ) ) : ?>
 					<div class="wpforo-ai-content-perf-list">
 						<div class="wpforo-ai-content-perf-header">
 							<span class="wpforo-ai-content-perf-col-rank">#</span>
-							<span class="wpforo-ai-content-perf-col-title"><?php _e( 'Topic', 'wpforo' ); ?></span>
-							<span class="wpforo-ai-content-perf-col-replies"><?php _e( 'Replies', 'wpforo' ); ?></span>
-							<span class="wpforo-ai-content-perf-col-views"><?php _e( 'Views', 'wpforo' ); ?></span>
+							<span class="wpforo-ai-content-perf-col-title"><?php esc_html_e( 'Topic', 'wpforo' ); ?></span>
+							<span class="wpforo-ai-content-perf-col-replies"><?php esc_html_e( 'Replies', 'wpforo' ); ?></span>
+							<span class="wpforo-ai-content-perf-col-views"><?php esc_html_e( 'Views', 'wpforo' ); ?></span>
 						</div>
 						<?php foreach ( $content_data['most_discussed'] as $index => $topic ) :
 							$topic_url = WPF()->topic->get_url( $topic['topicid'] );
 							?>
 							<div class="wpforo-ai-content-perf-row">
-								<span class="wpforo-ai-content-perf-col-rank"><?php echo $index + 1; ?></span>
+								<span class="wpforo-ai-content-perf-col-rank"><?php echo esc_html( $index + 1 ); ?></span>
 								<span class="wpforo-ai-content-perf-col-title">
 									<a href="<?php echo esc_url( $topic_url ); ?>" target="_blank" rel="noopener">
 										<?php echo esc_html( wp_trim_words( $topic['title'], 10 ) ); ?>
@@ -1863,7 +1877,7 @@ function wpforo_ai_render_content_performance_subtab( $board_id ) {
 						<?php endforeach; ?>
 					</div>
 				<?php else : ?>
-					<div class="wpforo-ai-no-data"><?php _e( 'No topics in this period', 'wpforo' ); ?></div>
+					<div class="wpforo-ai-no-data"><?php esc_html_e( 'No topics in this period', 'wpforo' ); ?></div>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -1872,7 +1886,7 @@ function wpforo_ai_render_content_performance_subtab( $board_id ) {
 	<!-- Content by Forum Distribution -->
 	<div class="wpforo-ai-box wpforo-ai-usage-table-box">
 		<div class="wpforo-ai-box-header">
-			<h3><?php _e( 'Content by Forum', 'wpforo' ); ?></h3>
+			<h3><?php esc_html_e( 'Content by Forum', 'wpforo' ); ?></h3>
 		</div>
 		<div class="wpforo-ai-box-body">
 			<div class="wpforo-ai-chart-container wpforo-ai-chart-pie-container">
@@ -1884,7 +1898,7 @@ function wpforo_ai_render_content_performance_subtab( $board_id ) {
 	<!-- Popular Tags -->
 	<div class="wpforo-ai-box wpforo-ai-usage-table-box">
 		<div class="wpforo-ai-box-header">
-			<h3><?php _e( 'Popular Tags', 'wpforo' ); ?></h3>
+			<h3><?php esc_html_e( 'Popular Tags', 'wpforo' ); ?></h3>
 		</div>
 		<div class="wpforo-ai-box-body">
 			<?php if ( ! empty( $content_data['popular_tags'] ) ) : ?>
@@ -1899,14 +1913,14 @@ function wpforo_ai_render_content_performance_subtab( $board_id ) {
 							'wpfs'  => $tag['tag'],
 						), $forum_url );
 						?>
-						<a href="<?php echo esc_url( $tag_url ); ?>" class="wpforo-ai-tag" target="_blank" rel="noopener" style="font-size: <?php echo $size; ?>em;">
+						<a href="<?php echo esc_url( $tag_url ); ?>" class="wpforo-ai-tag" target="_blank" rel="noopener" style="font-size: <?php echo esc_attr( $size ); ?>em;">
 							<?php echo esc_html( $tag['tag'] ); ?>
 							<span class="wpforo-ai-tag-count"><?php echo number_format( $tag['count'] ); ?></span>
 						</a>
 					<?php endforeach; ?>
 				</div>
 			<?php else : ?>
-				<div class="wpforo-ai-no-data"><?php _e( 'No tags found', 'wpforo' ); ?></div>
+				<div class="wpforo-ai-no-data"><?php esc_html_e( 'No tags found', 'wpforo' ); ?></div>
 			<?php endif; ?>
 		</div>
 	</div>
@@ -1924,6 +1938,7 @@ function wpforo_ai_render_content_performance_subtab( $board_id ) {
 		var wpforoContentPerformance = <?php echo wp_json_encode( $chart_data ); ?>;
 	</script>
 	<?php
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 }
 
 /**
@@ -1935,8 +1950,8 @@ function wpforo_ai_render_content_performance_subtab( $board_id ) {
  * @return array Content performance data
  */
 function wpforo_ai_get_content_performance_data( $board_id, $start_time, $end_time ) {
-	$start_date = date( 'Y-m-d H:i:s', $start_time );
-	$end_date   = date( 'Y-m-d H:i:s', $end_time );
+	$start_date = gmdate( 'Y-m-d H:i:s', $start_time );
+	$end_date   = gmdate( 'Y-m-d H:i:s', $end_time );
 
 	// Get summary stats
 	$summary = wpforo_ai_get_content_summary( $start_date, $end_date );
@@ -2265,7 +2280,7 @@ function wpforo_ai_render_ai_insights_subtab( $board_id, $status ) {
 							<?php echo esc_html( $insight['label'] ); ?>
 						</h3>
 						<span class="wpforo-ai-insights-credits-cost">
-							<?php echo esc_html( $insight['credits'] ); ?> <?php _e( 'credits', 'wpforo' ); ?>
+							<?php echo esc_html( $insight['credits'] ); ?> <?php esc_html_e( 'credits', 'wpforo' ); ?>
 						</span>
 					</div>
 					<div class="wpforo-ai-box-body">
@@ -2285,7 +2300,7 @@ function wpforo_ai_render_ai_insights_subtab( $board_id, $status ) {
 									<span class="dashicons dashicons-clock"></span>
 									<?php
 									/* translators: %s: time ago */
-									printf( __( 'Cached %s ago', 'wpforo' ), $cached_time );
+									printf( esc_html__( 'Cached %s ago', 'wpforo' ), esc_html( $cached_time ) );
 									?>
 								</div>
 							<?php endif; ?>
@@ -2294,7 +2309,7 @@ function wpforo_ai_render_ai_insights_subtab( $board_id, $status ) {
 						<!-- Loading State -->
 						<div class="wpforo-ai-insights-loading" style="display: none;">
 							<span class="spinner is-active"></span>
-							<span><?php _e( 'Analyzing...', 'wpforo' ); ?></span>
+							<span><?php esc_html_e( 'Analyzing...', 'wpforo' ); ?></span>
 						</div>
 
 						<!-- Error Message -->
@@ -2309,21 +2324,21 @@ function wpforo_ai_render_ai_insights_subtab( $board_id, $status ) {
 								<?php echo $credits_remaining < $insight['credits'] ? 'disabled' : ''; ?>>
 								<?php if ( $has_cached ) : ?>
 									<span class="dashicons dashicons-update"></span>
-									<?php _e( 'Refresh Analysis', 'wpforo' ); ?>
+									<?php esc_html_e( 'Refresh Analysis', 'wpforo' ); ?>
 								<?php else : ?>
 									<span class="dashicons dashicons-yes"></span>
-									<?php _e( 'Run Analysis', 'wpforo' ); ?>
+									<?php esc_html_e( 'Run Analysis', 'wpforo' ); ?>
 								<?php endif; ?>
 							</button>
 							<?php if ( $is_outdated ) : ?>
 								<span class="wpforo-ai-insights-outdated-notice">
 									<span class="dashicons dashicons-warning"></span>
-									<?php _e( 'Data may be outdated. Refresh for current information.', 'wpforo' ); ?>
+									<?php esc_html_e( 'Data may be outdated. Refresh for current information.', 'wpforo' ); ?>
 								</span>
 							<?php endif; ?>
 							<?php if ( $credits_remaining < $insight['credits'] ) : ?>
 								<span class="wpforo-ai-insights-insufficient">
-									<?php _e( 'Insufficient credits', 'wpforo' ); ?>
+									<?php esc_html_e( 'Insufficient credits', 'wpforo' ); ?>
 								</span>
 							<?php endif; ?>
 						</div>
@@ -2346,8 +2361,8 @@ function wpforo_ai_render_ai_insights_subtab( $board_id, $status ) {
 			$used_today       = false;
 			if ( $has_daily_limit && $has_cached && isset( $cached_data['timestamp'] ) ) {
 				// Check if cached result is from today
-				$cached_date = date( 'Y-m-d', $cached_data['timestamp'] );
-				$today_date  = date( 'Y-m-d', current_time( 'timestamp' ) );
+				$cached_date = gmdate( 'Y-m-d', $cached_data['timestamp'] );
+				$today_date  = gmdate( 'Y-m-d', current_time( 'timestamp' ) );
 				$used_today  = ( $cached_date === $today_date );
 			}
 			?>
@@ -2361,9 +2376,9 @@ function wpforo_ai_render_ai_insights_subtab( $board_id, $status ) {
 					</h3>
 					<span class="wpforo-ai-insights-credits-cost wpforo-ai-insights-credits-cost-premium">
 						<span class="dashicons dashicons-star-filled"></span>
-						<?php echo esc_html( $insight['credits'] ); ?> <?php _e( 'credits', 'wpforo' ); ?>
+						<?php echo esc_html( $insight['credits'] ); ?> <?php esc_html_e( 'credits', 'wpforo' ); ?>
 						<?php if ( $has_daily_limit ) : ?>
-							<span class="wpforo-ai-daily-limit-badge"><?php _e( 'Can be refreshed one time per day', 'wpforo' ); ?></span>
+							<span class="wpforo-ai-daily-limit-badge"><?php esc_html_e( 'Can be refreshed one time per day', 'wpforo' ); ?></span>
 						<?php endif; ?>
 					</span>
 				</div>
@@ -2384,7 +2399,7 @@ function wpforo_ai_render_ai_insights_subtab( $board_id, $status ) {
 								<span class="dashicons dashicons-clock"></span>
 								<?php
 								/* translators: %s: time ago */
-								printf( __( 'Cached %s ago', 'wpforo' ), $cached_time );
+								printf( esc_html__( 'Cached %s ago', 'wpforo' ), esc_html( $cached_time ) );
 								?>
 							</div>
 						<?php endif; ?>
@@ -2393,7 +2408,7 @@ function wpforo_ai_render_ai_insights_subtab( $board_id, $status ) {
 					<!-- Loading State -->
 					<div class="wpforo-ai-insights-loading" style="display: none;">
 						<span class="spinner is-active"></span>
-						<span><?php _e( 'Analyzing... This may take a moment for comprehensive analysis.', 'wpforo' ); ?></span>
+						<span><?php esc_html_e( 'Analyzing... This may take a moment for comprehensive analysis.', 'wpforo' ); ?></span>
 					</div>
 
 					<!-- Error Message -->
@@ -2411,26 +2426,26 @@ function wpforo_ai_render_ai_insights_subtab( $board_id, $status ) {
 							<?php echo $btn_disabled ? 'disabled' : ''; ?>>
 							<?php if ( $has_cached ) : ?>
 								<span class="dashicons dashicons-update"></span>
-								<?php _e( 'Refresh Analysis', 'wpforo' ); ?>
+								<?php esc_html_e( 'Refresh Analysis', 'wpforo' ); ?>
 							<?php else : ?>
 								<span class="dashicons dashicons-yes"></span>
-								<?php _e( 'Run Analysis', 'wpforo' ); ?>
+								<?php esc_html_e( 'Run Analysis', 'wpforo' ); ?>
 							<?php endif; ?>
 						</button>
 						<?php if ( $is_outdated ) : ?>
 							<span class="wpforo-ai-insights-outdated-notice">
 								<span class="dashicons dashicons-warning"></span>
-								<?php _e( 'Data may be outdated. Refresh for current information.', 'wpforo' ); ?>
+								<?php esc_html_e( 'Data may be outdated. Refresh for current information.', 'wpforo' ); ?>
 							</span>
 						<?php endif; ?>
 						<?php if ( $used_today ) : ?>
 							<span class="wpforo-ai-insights-daily-used">
 								<span class="dashicons dashicons-calendar-alt"></span>
-								<?php _e( 'Available again tomorrow', 'wpforo' ); ?>
+								<?php esc_html_e( 'Available again tomorrow', 'wpforo' ); ?>
 							</span>
 						<?php elseif ( $credits_remaining < $insight['credits'] ) : ?>
 							<span class="wpforo-ai-insights-insufficient">
-								<?php _e( 'Insufficient credits', 'wpforo' ); ?>
+								<?php esc_html_e( 'Insufficient credits', 'wpforo' ); ?>
 							</span>
 						<?php endif; ?>
 					</div>
@@ -2442,11 +2457,11 @@ function wpforo_ai_render_ai_insights_subtab( $board_id, $status ) {
 		<!-- Additional Info Section -->
 		<div class="wpforo-ai-box wpforo-ai-insights-info-box">
 			<div class="wpforo-ai-box-body">
-				<h4><span class="dashicons dashicons-info"></span> <?php _e( 'About AI Insights', 'wpforo' ); ?></h4>
+				<h4><span class="dashicons dashicons-info"></span> <?php esc_html_e( 'About AI Insights', 'wpforo' ); ?></h4>
 				<ul class="wpforo-ai-insights-info-list">
-					<li><?php _e( 'AI insights analyze your recent forum posts and topics to generate actionable intelligence.', 'wpforo' ); ?></li>
-					<li><?php _e( 'Results are stored permanently until you click "Refresh" to get updated analysis. A warning will appear after 15 days to indicate data may be outdated.', 'wpforo' ); ?></li>
-					<li><?php _e( 'The analysis considers the last 100-500 posts depending on forum activity level.', 'wpforo' ); ?></li>
+					<li><?php esc_html_e( 'AI insights analyze your recent forum posts and topics to generate actionable intelligence.', 'wpforo' ); ?></li>
+					<li><?php esc_html_e( 'Results are stored permanently until you click "Refresh" to get updated analysis. A warning will appear after 15 days to indicate data may be outdated.', 'wpforo' ); ?></li>
+					<li><?php esc_html_e( 'The analysis considers the last 100-500 posts depending on forum activity level.', 'wpforo' ); ?></li>
 				</ul>
 			</div>
 		</div>
@@ -2462,7 +2477,7 @@ function wpforo_ai_render_ai_insights_subtab( $board_id, $status ) {
 		'creditsRemaining' => $credits_remaining,
 		'i18n'             => array(
 			'confirmTitle'    => __( 'Run AI Analysis', 'wpforo' ),
-			'confirmMessage'  => __( 'This will use %d credit(s) from your balance.', 'wpforo' ),
+			'confirmMessage'  => /* translators: %d: number */ __( 'This will use %d credit(s) from your balance.', 'wpforo' ),
 			'confirmButton'   => __( 'Run Analysis', 'wpforo' ),
 			'cancelButton'    => __( 'Cancel', 'wpforo' ),
 			'analyzing'       => __( 'Analyzing...', 'wpforo' ),
@@ -2577,7 +2592,7 @@ function wpforo_ai_render_trending_results( $data ) {
 					$topic_heat  = isset( $topic['heat'] ) ? (int) $topic['heat'] : 0;
 					?>
 					<li class="wpforo-ai-trending-item">
-						<span class="wpforo-ai-trending-rank"><?php echo $index + 1; ?></span>
+						<span class="wpforo-ai-trending-rank"><?php echo esc_html( $index + 1 ); ?></span>
 						<span class="wpforo-ai-trending-title"><?php echo esc_html( $topic_title ); ?></span>
 						<?php if ( $topic_heat > 0 ) : ?>
 							<span class="wpforo-ai-trending-heat" title="<?php esc_attr_e( 'Heat score', 'wpforo' ); ?>">
@@ -2588,7 +2603,7 @@ function wpforo_ai_render_trending_results( $data ) {
 				<?php endforeach; ?>
 			</ol>
 		<?php else : ?>
-			<p class="wpforo-ai-no-data"><?php _e( 'No trending topics detected.', 'wpforo' ); ?></p>
+			<p class="wpforo-ai-no-data"><?php esc_html_e( 'No trending topics detected.', 'wpforo' ); ?></p>
 		<?php endif; ?>
 		<?php if ( $summary ) : ?>
 			<div class="wpforo-ai-trending-summary">
@@ -2635,7 +2650,7 @@ function wpforo_ai_render_recommendations_results( $data ) {
 				<?php endforeach; ?>
 			</ul>
 		<?php else : ?>
-			<p class="wpforo-ai-no-data"><?php _e( 'No recommendations available.', 'wpforo' ); ?></p>
+			<p class="wpforo-ai-no-data"><?php esc_html_e( 'No recommendations available.', 'wpforo' ); ?></p>
 		<?php endif; ?>
 		<?php if ( $summary ) : ?>
 			<div class="wpforo-ai-recommendations-summary">
@@ -2662,24 +2677,24 @@ function wpforo_ai_render_deep_analysis_results( $data ) {
 	<div class="wpforo-ai-deep-analysis-results">
 		<!-- User Engagement Section -->
 		<div class="wpforo-ai-deep-section">
-			<h4><span class="dashicons dashicons-groups"></span> <?php _e( 'User Engagement', 'wpforo' ); ?></h4>
+			<h4><span class="dashicons dashicons-groups"></span> <?php esc_html_e( 'User Engagement', 'wpforo' ); ?></h4>
 			<div class="wpforo-ai-deep-metrics">
 				<div class="wpforo-ai-metric">
 					<span class="wpforo-ai-metric-value"><?php echo esc_html( number_format( floatval( $user_engagement['avg_replies_per_user'] ?? 0 ), 1 ) ); ?></span>
-					<span class="wpforo-ai-metric-label"><?php _e( 'Avg Replies/User', 'wpforo' ); ?></span>
+					<span class="wpforo-ai-metric-label"><?php esc_html_e( 'Avg Replies/User', 'wpforo' ); ?></span>
 				</div>
 				<div class="wpforo-ai-metric">
 					<span class="wpforo-ai-metric-value"><?php echo esc_html( intval( $user_engagement['active_users_percent'] ?? 0 ) ); ?>%</span>
-					<span class="wpforo-ai-metric-label"><?php _e( 'Active Users', 'wpforo' ); ?></span>
+					<span class="wpforo-ai-metric-label"><?php esc_html_e( 'Active Users', 'wpforo' ); ?></span>
 				</div>
 				<div class="wpforo-ai-metric">
 					<span class="wpforo-ai-metric-value"><?php echo esc_html( number_format( floatval( $user_engagement['avg_response_time_hours'] ?? 0 ), 1 ) ); ?>h</span>
-					<span class="wpforo-ai-metric-label"><?php _e( 'Avg Response Time', 'wpforo' ); ?></span>
+					<span class="wpforo-ai-metric-label"><?php esc_html_e( 'Avg Response Time', 'wpforo' ); ?></span>
 				</div>
 			</div>
 			<?php if ( ! empty( $user_engagement['top_repliers'] ) ) : ?>
 				<div class="wpforo-ai-top-repliers">
-					<strong><?php _e( 'Top Repliers:', 'wpforo' ); ?></strong>
+					<strong><?php esc_html_e( 'Top Repliers:', 'wpforo' ); ?></strong>
 					<?php foreach ( array_slice( $user_engagement['top_repliers'], 0, 5 ) as $replier ) : ?>
 						<span class="wpforo-ai-replier-badge sentiment-<?php echo esc_attr( strtolower( $replier['sentiment'] ?? 'neutral' ) ); ?>">
 							<?php echo esc_html( $replier['username'] ?? 'Unknown' ); ?> (<?php echo esc_html( $replier['reply_count'] ?? 0 ); ?>)
@@ -2694,19 +2709,19 @@ function wpforo_ai_render_deep_analysis_results( $data ) {
 
 		<!-- Content Metrics Section -->
 		<div class="wpforo-ai-deep-section">
-			<h4><span class="dashicons dashicons-media-document"></span> <?php _e( 'Content Metrics', 'wpforo' ); ?></h4>
+			<h4><span class="dashicons dashicons-media-document"></span> <?php esc_html_e( 'Content Metrics', 'wpforo' ); ?></h4>
 			<div class="wpforo-ai-deep-metrics">
 				<div class="wpforo-ai-metric">
 					<span class="wpforo-ai-metric-value"><?php echo esc_html( intval( $content_metrics['avg_topic_length_words'] ?? 0 ) ); ?></span>
-					<span class="wpforo-ai-metric-label"><?php _e( 'Avg Topic Length', 'wpforo' ); ?></span>
+					<span class="wpforo-ai-metric-label"><?php esc_html_e( 'Avg Topic Length', 'wpforo' ); ?></span>
 				</div>
 				<div class="wpforo-ai-metric">
 					<span class="wpforo-ai-metric-value"><?php echo esc_html( intval( $content_metrics['avg_reply_length_words'] ?? 0 ) ); ?></span>
-					<span class="wpforo-ai-metric-label"><?php _e( 'Avg Reply Length', 'wpforo' ); ?></span>
+					<span class="wpforo-ai-metric-label"><?php esc_html_e( 'Avg Reply Length', 'wpforo' ); ?></span>
 				</div>
 				<div class="wpforo-ai-metric">
 					<span class="wpforo-ai-metric-value"><?php echo esc_html( intval( $content_metrics['detailed_discussions_percent'] ?? 0 ) ); ?>%</span>
-					<span class="wpforo-ai-metric-label"><?php _e( 'Detailed Discussions', 'wpforo' ); ?></span>
+					<span class="wpforo-ai-metric-label"><?php esc_html_e( 'Detailed Discussions', 'wpforo' ); ?></span>
 				</div>
 			</div>
 			<?php if ( ! empty( $content_metrics['summary'] ) ) : ?>
@@ -2717,7 +2732,7 @@ function wpforo_ai_render_deep_analysis_results( $data ) {
 		<!-- Keyword Hotspots Section -->
 		<?php if ( ! empty( $keyword_hotspots ) ) : ?>
 		<div class="wpforo-ai-deep-section">
-			<h4><span class="dashicons dashicons-tag"></span> <?php _e( 'Keyword Sentiment Hotspots', 'wpforo' ); ?></h4>
+			<h4><span class="dashicons dashicons-tag"></span> <?php esc_html_e( 'Keyword Sentiment Hotspots', 'wpforo' ); ?></h4>
 			<div class="wpforo-ai-keyword-hotspots">
 				<?php foreach ( array_slice( $keyword_hotspots, 0, 10 ) as $hotspot ) :
 					$heat = isset( $hotspot['heat'] ) ? intval( $hotspot['heat'] ) : 50;
@@ -2743,8 +2758,8 @@ function wpforo_ai_render_deep_analysis_results( $data ) {
 
 		<!-- Top Contributors Mood Section -->
 		<div class="wpforo-ai-deep-section">
-			<h4><span class="dashicons dashicons-admin-users"></span> <?php _e( 'Top Contributors Mood', 'wpforo' ); ?></h4>
-			<p class="wpforo-ai-section-note"><?php _e( 'Sentiment analysis of your most active community members (excluding admins/moderators).', 'wpforo' ); ?></p>
+			<h4><span class="dashicons dashicons-admin-users"></span> <?php esc_html_e( 'Top Contributors Mood', 'wpforo' ); ?></h4>
+			<p class="wpforo-ai-section-note"><?php esc_html_e( 'Sentiment analysis of your most active community members (excluding admins/moderators).', 'wpforo' ); ?></p>
 			<?php
 			$overall_sentiment = strtolower( $contributors_mood['overall_sentiment'] ?? 'neutral' );
 			$positive_pct = intval( $contributors_mood['positive_percent'] ?? 0 );
@@ -2757,7 +2772,7 @@ function wpforo_ai_render_deep_analysis_results( $data ) {
 					<div class="wpforo-ai-mood-stat-icon">😊</div>
 					<div class="wpforo-ai-mood-stat-info">
 						<div class="wpforo-ai-mood-stat-value"><?php echo esc_html( $positive_pct ); ?>%</div>
-						<div class="wpforo-ai-mood-stat-label"><?php _e( 'Positive', 'wpforo' ); ?></div>
+						<div class="wpforo-ai-mood-stat-label"><?php esc_html_e( 'Positive', 'wpforo' ); ?></div>
 					</div>
 					<div class="wpforo-ai-mood-stat-bar">
 						<div class="wpforo-ai-mood-stat-bar-fill positive" style="width: <?php echo esc_attr( $positive_pct ); ?>%;"></div>
@@ -2768,7 +2783,7 @@ function wpforo_ai_render_deep_analysis_results( $data ) {
 					<div class="wpforo-ai-mood-stat-icon">😐</div>
 					<div class="wpforo-ai-mood-stat-info">
 						<div class="wpforo-ai-mood-stat-value"><?php echo esc_html( $neutral_pct ); ?>%</div>
-						<div class="wpforo-ai-mood-stat-label"><?php _e( 'Neutral', 'wpforo' ); ?></div>
+						<div class="wpforo-ai-mood-stat-label"><?php esc_html_e( 'Neutral', 'wpforo' ); ?></div>
 					</div>
 					<div class="wpforo-ai-mood-stat-bar">
 						<div class="wpforo-ai-mood-stat-bar-fill neutral" style="width: <?php echo esc_attr( $neutral_pct ); ?>%;"></div>
@@ -2779,7 +2794,7 @@ function wpforo_ai_render_deep_analysis_results( $data ) {
 					<div class="wpforo-ai-mood-stat-icon">😟</div>
 					<div class="wpforo-ai-mood-stat-info">
 						<div class="wpforo-ai-mood-stat-value"><?php echo esc_html( $negative_pct ); ?>%</div>
-						<div class="wpforo-ai-mood-stat-label"><?php _e( 'Negative', 'wpforo' ); ?></div>
+						<div class="wpforo-ai-mood-stat-label"><?php esc_html_e( 'Negative', 'wpforo' ); ?></div>
 					</div>
 					<div class="wpforo-ai-mood-stat-bar">
 						<div class="wpforo-ai-mood-stat-bar-fill negative" style="width: <?php echo esc_attr( $negative_pct ); ?>%;"></div>
@@ -2788,7 +2803,7 @@ function wpforo_ai_render_deep_analysis_results( $data ) {
 			</div>
 			<?php if ( ! empty( $contributors_mood['influence_summary'] ) ) : ?>
 				<div class="wpforo-ai-mood-influence">
-					<strong><?php _e( 'Impact:', 'wpforo' ); ?></strong>
+					<strong><?php esc_html_e( 'Impact:', 'wpforo' ); ?></strong>
 					<?php echo esc_html( $contributors_mood['influence_summary'] ); ?>
 				</div>
 			<?php endif; ?>
@@ -2796,23 +2811,23 @@ function wpforo_ai_render_deep_analysis_results( $data ) {
 
 		<!-- Activity Patterns Section -->
 		<div class="wpforo-ai-deep-section">
-			<h4><span class="dashicons dashicons-clock"></span> <?php _e( 'Activity Patterns', 'wpforo' ); ?></h4>
+			<h4><span class="dashicons dashicons-clock"></span> <?php esc_html_e( 'Activity Patterns', 'wpforo' ); ?></h4>
 			<div class="wpforo-ai-activity-patterns">
 				<?php if ( ! empty( $activity_patterns['peak_hours'] ) ) : ?>
 					<div class="wpforo-ai-pattern-item">
-						<span class="wpforo-ai-pattern-label"><?php _e( 'Peak Hours:', 'wpforo' ); ?></span>
+						<span class="wpforo-ai-pattern-label"><?php esc_html_e( 'Peak Hours:', 'wpforo' ); ?></span>
 						<span class="wpforo-ai-pattern-value"><?php echo esc_html( implode( ', ', (array) $activity_patterns['peak_hours'] ) ); ?></span>
 					</div>
 				<?php endif; ?>
 				<?php if ( ! empty( $activity_patterns['peak_days'] ) ) : ?>
 					<div class="wpforo-ai-pattern-item">
-						<span class="wpforo-ai-pattern-label"><?php _e( 'Peak Days:', 'wpforo' ); ?></span>
+						<span class="wpforo-ai-pattern-label"><?php esc_html_e( 'Peak Days:', 'wpforo' ); ?></span>
 						<span class="wpforo-ai-pattern-value"><?php echo esc_html( implode( ', ', (array) $activity_patterns['peak_days'] ) ); ?></span>
 					</div>
 				<?php endif; ?>
 				<?php if ( ! empty( $activity_patterns['trend'] ) ) : ?>
 					<div class="wpforo-ai-pattern-item">
-						<span class="wpforo-ai-pattern-label"><?php _e( 'Trend:', 'wpforo' ); ?></span>
+						<span class="wpforo-ai-pattern-label"><?php esc_html_e( 'Trend:', 'wpforo' ); ?></span>
 						<?php
 						$trend = strtolower( $activity_patterns['trend'] );
 						$trend_icon = '';
@@ -2879,7 +2894,7 @@ function wpforo_ai_render_sentiment_trend_results( $data ) {
 		if ( ! $timestamp ) {
 			return $date_str;
 		}
-		$day = date( 'j', $timestamp );
+		$day = gmdate( 'j', $timestamp );
 		// Add ordinal suffix (st, nd, rd, th)
 		$suffix = 'th';
 		if ( ! in_array( ( $day % 100 ), array( 11, 12, 13 ) ) ) {
@@ -2890,9 +2905,9 @@ function wpforo_ai_render_sentiment_trend_results( $data ) {
 			}
 		}
 		if ( $short ) {
-			return $day . ' ' . date( 'M', $timestamp );
+			return $day . ' ' . gmdate( 'M', $timestamp );
 		}
-		return $day . $suffix . ' ' . date( 'M Y', $timestamp );
+		return $day . $suffix . ' ' . gmdate( 'M Y', $timestamp );
 	};
 
 	// Trend direction SVG icons and colors
@@ -2924,10 +2939,10 @@ function wpforo_ai_render_sentiment_trend_results( $data ) {
 		<!-- Trend Overview -->
 		<div class="wpforo-ai-trend-overview">
 			<div class="wpforo-ai-trend-direction" style="border-color: <?php echo esc_attr( $trend_info['color'] ); ?>;">
-				<span class="wpforo-ai-trend-icon" style="color: <?php echo esc_attr( $trend_info['color'] ); ?>;"><?php echo $trend_info['icon']; ?></span>
+				<span class="wpforo-ai-trend-icon" style="color: <?php echo esc_attr( $trend_info['color'] ); ?>;"><?php echo $trend_info['icon']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static inline SVG icon defined in code. ?></span>
 				<span class="wpforo-ai-trend-label"><?php echo esc_html( $trend_info['label'] ); ?></span>
 				<div class="wpforo-ai-trend-strength">
-					<span class="wpforo-ai-strength-label"><?php _e( 'Strength:', 'wpforo' ); ?></span>
+					<span class="wpforo-ai-strength-label"><?php esc_html_e( 'Strength:', 'wpforo' ); ?></span>
 					<div class="wpforo-ai-strength-bar">
 						<div class="wpforo-ai-strength-fill" style="width: <?php echo esc_attr( $trend_strength * 10 ); ?>%; background: <?php echo esc_attr( $trend_info['color'] ); ?>;"></div>
 					</div>
@@ -2941,21 +2956,21 @@ function wpforo_ai_render_sentiment_trend_results( $data ) {
 				<?php if ( ! empty( $peaks['most_positive_period'] ) && $peaks['most_positive_period'] !== 'N/A' ) : ?>
 					<div class="wpforo-ai-peak-item positive">
 						<span class="wpforo-ai-peak-emoji">😊</span>
-						<span class="wpforo-ai-peak-label"><?php _e( 'Most Positive:', 'wpforo' ); ?></span>
+						<span class="wpforo-ai-peak-label"><?php esc_html_e( 'Most Positive:', 'wpforo' ); ?></span>
 						<span class="wpforo-ai-peak-value"><?php echo esc_html( $format_date( $peaks['most_positive_period'] ) ); ?></span>
 					</div>
 				<?php endif; ?>
 				<?php if ( ! empty( $peaks['most_negative_period'] ) && $peaks['most_negative_period'] !== 'N/A' ) : ?>
 					<div class="wpforo-ai-peak-item negative">
 						<span class="wpforo-ai-peak-emoji">😟</span>
-						<span class="wpforo-ai-peak-label"><?php _e( 'Most Negative:', 'wpforo' ); ?></span>
+						<span class="wpforo-ai-peak-label"><?php esc_html_e( 'Most Negative:', 'wpforo' ); ?></span>
 						<span class="wpforo-ai-peak-value"><?php echo esc_html( $format_date( $peaks['most_negative_period'] ) ); ?></span>
 					</div>
 				<?php endif; ?>
 				<?php if ( ! empty( $peaks['most_active_period'] ) && $peaks['most_active_period'] !== 'N/A' ) : ?>
 					<div class="wpforo-ai-peak-item active">
 						<span class="wpforo-ai-peak-emoji">🔥</span>
-						<span class="wpforo-ai-peak-label"><?php _e( 'Most Active:', 'wpforo' ); ?></span>
+						<span class="wpforo-ai-peak-label"><?php esc_html_e( 'Most Active:', 'wpforo' ); ?></span>
 						<span class="wpforo-ai-peak-value"><?php echo esc_html( $format_date( $peaks['most_active_period'] ) ); ?></span>
 					</div>
 				<?php endif; ?>
@@ -2966,7 +2981,7 @@ function wpforo_ai_render_sentiment_trend_results( $data ) {
 		<!-- Time Series Chart -->
 		<?php if ( ! empty( $time_series ) ) : ?>
 		<div class="wpforo-ai-trend-chart-container">
-			<h4><?php _e( 'Sentiment Over Time', 'wpforo' ); ?> <span class="wpforo-ai-chart-subtitle">(<?php _e( 'posts per day by dominant mood', 'wpforo' ); ?>)</span></h4>
+			<h4><?php esc_html_e( 'Sentiment Over Time', 'wpforo' ); ?> <span class="wpforo-ai-chart-subtitle">(<?php esc_html_e( 'posts per day by dominant mood', 'wpforo' ); ?>)</span></h4>
 			<div class="wpforo-ai-trend-chart" id="wpforo-sentiment-trend-chart">
 				<?php
 				$max_posts = max( array_column( $time_series, 'post_count' ) );
@@ -3048,7 +3063,7 @@ function wpforo_ai_render_sentiment_trend_results( $data ) {
 		<!-- Mood Shifts -->
 		<?php if ( ! empty( $mood_shifts ) ) : ?>
 		<div class="wpforo-ai-mood-shifts">
-			<h4><?php _e( 'Significant Mood Shifts', 'wpforo' ); ?></h4>
+			<h4><?php esc_html_e( 'Significant Mood Shifts', 'wpforo' ); ?></h4>
 			<div class="wpforo-ai-shifts-list">
 				<?php foreach ( array_slice( $mood_shifts, 0, 5 ) as $shift ) :
 					$magnitude = strtolower( $shift['magnitude'] ?? 'minor' );
@@ -3076,10 +3091,10 @@ function wpforo_ai_render_sentiment_trend_results( $data ) {
 		<!-- Patterns -->
 		<?php if ( ! empty( $patterns ) && ! empty( $patterns['pattern_description'] ) ) : ?>
 		<div class="wpforo-ai-trend-patterns">
-			<h4><?php _e( 'Detected Patterns', 'wpforo' ); ?></h4>
+			<h4><?php esc_html_e( 'Detected Patterns', 'wpforo' ); ?></h4>
 			<div class="wpforo-ai-pattern-info">
 				<?php if ( ! empty( $patterns['cyclical'] ) ) : ?>
-					<span class="wpforo-ai-cyclical-badge"><?php _e( '🔄 Cyclical Pattern Detected', 'wpforo' ); ?></span>
+					<span class="wpforo-ai-cyclical-badge"><?php esc_html_e( '🔄 Cyclical Pattern Detected', 'wpforo' ); ?></span>
 				<?php endif; ?>
 				<p><?php echo esc_html( $patterns['pattern_description'] ); ?></p>
 			</div>
@@ -3090,13 +3105,13 @@ function wpforo_ai_render_sentiment_trend_results( $data ) {
 		<div class="wpforo-ai-trend-summary-section">
 			<?php if ( $summary ) : ?>
 				<div class="wpforo-ai-trend-summary">
-					<h4><?php _e( 'Summary', 'wpforo' ); ?></h4>
+					<h4><?php esc_html_e( 'Summary', 'wpforo' ); ?></h4>
 					<p><?php echo esc_html( $summary ); ?></p>
 				</div>
 			<?php endif; ?>
 			<?php if ( $forecast ) : ?>
 				<div class="wpforo-ai-trend-forecast">
-					<h4><span class="dashicons dashicons-chart-line"></span> <?php _e( 'Forecast', 'wpforo' ); ?></h4>
+					<h4><span class="dashicons dashicons-chart-line"></span> <?php esc_html_e( 'Forecast', 'wpforo' ); ?></h4>
 					<p><?php echo esc_html( $forecast ); ?></p>
 				</div>
 			<?php endif; ?>

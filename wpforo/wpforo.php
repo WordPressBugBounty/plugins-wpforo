@@ -1,20 +1,22 @@
 <?php
 /*
-* Plugin Name: wpForo
+* Plugin Name: wpForo Forum
 * Plugin URI: https://wpforo.com
 * Description: WordPress Forum plugin. wpForo is the only AI powered forum solution for your community. Modern design and 5 forum layouts.
 * Author: gVectors Team
 * Author URI: https://gvectors.com/
-* Version: 3.2.5
+* Version: 3.2.6
 * Requires at least: 5.2
-* Requires PHP: 7.1
+* Requires PHP: 7.2
+* License: GPLv2 or later
+* License URI: https://www.gnu.org/licenses/gpl-2.0.html
 * Text Domain: wpforo
 * Domain Path: /languages
 */
 
 namespace wpforo;
 
-define( 'WPFORO_VERSION', '3.2.5' );
+define( 'WPFORO_VERSION', '3.2.6' );
 
 //Exit if accessed directly
 if( ! defined( 'ABSPATH' ) ) exit;
@@ -413,16 +415,19 @@ final class wpforo {
 			}
 		} );
 		
+		// This runs while plugins are loading, before WordPress adds slashes to the superglobals.
+		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only matched against fixed patterns to decide when to initialise; never output or stored.
+
 		// WP Cron: Ensure classes are initialized early for cron hook callbacks
-		if ( wp_doing_cron() || isset( $_GET['doing_wp_cron'] ) ) {
+		if ( wp_doing_cron() || isset( $_GET['doing_wp_cron'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 			add_action( 'init', [ $this, 'init' ], 1 ); // Priority 1 - before cron runs
-		} elseif( is_admin() || strpos( (string) $_SERVER['REQUEST_URI'], '/peepsoajax/' ) === 0 || preg_match(
+		} elseif( is_admin() || strpos( $request_uri, '/peepsoajax/' ) === 0 || preg_match(
 				'#^/?(?:([^\s/?&=<>:\'\"*\\\|]*/)(?1)*)?[^\s/?&=<>:\'\"*\\\|]+\.(?:php|js|css|jpe?g|png|gif|bmp|webp|svg|tiff)/?(?:\?[^/]*)?$#iu',
-				(string) $_SERVER['REQUEST_URI']
+				$request_uri
 			) ) {
 			add_action( 'init', [ $this, 'init' ], 99 );
 			add_action( 'admin_init', [ $this, 'admin_init' ] );
-		} elseif( strpos( (string) $_SERVER['REQUEST_URI'], '/wp-json/' ) !== false ) {
+		} elseif( strpos( $request_uri, '/wp-json/' ) !== false ) {
 			// A URI can contain /wp-json/ without being a REST request; the REST filter never fires then.
 			$init_once = function() {
 				static $done = false;
@@ -584,7 +589,7 @@ final class wpforo {
 		//Make sure tables structures are correct for current version
 		$wpforo_version_db = wpforo_get_option( 'version_db', null, false );
 		if( ! $wpforo_version_db || version_compare( $wpforo_version_db, WPFORO_VERSION, '<' ) || wpforo_setting( 'general', 'debug_mode' ) ) {
-			if( 'tables' !== wpfval( $_GET, 'view' ) ) {
+			if( 'tables' !== wpfval( $_GET, 'view' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 				$db_note  = false;
 				$problems = wpforo_database_check();
 				if( ! empty( $problems ) ) {
@@ -715,8 +720,8 @@ final class wpforo {
 		
 		$url = wpforo_fix_url( $url );
 		$url = preg_replace( '#\#[^/?&]*$#iu', '', $url );
-		parse_str( (string) parse_url( $url, PHP_URL_QUERY ), $get );
-		$get = array_merge( (array) $get, $_GET );
+		parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $get );
+		$get = array_merge( (array) $get, $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 		$get = wp_unslash( $get );
 		
 		if( ! $this->canonical_url ) $this->canonical_url = $this->current_url;
@@ -927,6 +932,7 @@ final class wpforo {
 	}
 	
 	public function init_current_object() {
+		// phpcs:disable WordPress.Security.NonceVerification -- Read-only: routing parameters, and re-filling forms with the values the visitor just submitted.
 		$this->reset_current_object();
 		$this->current_object['items_per_page'] = $this->post->get_option_items_per_page();
 		$url                                    = $this->current_url;
@@ -1647,6 +1653,7 @@ final class wpforo {
 		} else {
 			$this->current_object['is_404'] = true;
 		}
+		// phpcs:enable WordPress.Security.NonceVerification
 	}
 	
 	public function get_version() {

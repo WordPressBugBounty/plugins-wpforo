@@ -6,7 +6,7 @@ if( ! WPF()->usergroup->can( 'mth' ) ) exit;
 
 <div id="wpf-admin-wrap" class="wrap wpforo-themes">
     <h2 style="padding:20px 0 0; line-height: 20px; margin-bottom:15px;">
-		<?php _e( 'Forum Themes', 'wpforo' ); ?>
+		<?php esc_html_e( 'Forum Themes', 'wpforo' ); ?>
     </h2>
 	<?php WPF()->notice->show() ?>
 
@@ -44,13 +44,13 @@ if( ! WPF()->usergroup->can( 'mth' ) ) exit;
                 <div class="wpf-div-tr">
                     <div class="wpf-div-td" style="width:50%; border-bottom:1px dotted #ddd;">
 						<?php if( $is_active ): ?>
-                            <span style="color:#279800; font-weight:bold; text-transform:uppercase;"><?php _e( 'Current active theme', 'wpforo' ); ?></span>
+                            <span style="color:#279800; font-weight:bold; text-transform:uppercase;"><?php esc_html_e( 'Current active theme', 'wpforo' ); ?></span>
 						<?php else: ?>
-                            <span style="color:#555555; font-weight:bold; text-transform:uppercase;"><?php _e( 'Inactive', 'wpforo' ); ?></span>
+                            <span style="color:#555555; font-weight:bold; text-transform:uppercase;"><?php esc_html_e( 'Inactive', 'wpforo' ); ?></span>
 						<?php endif; ?>
                     </div>
                     <div class="wpf-div-td" style="width:50%; border-bottom:1px dotted #ddd;">
-						<?php _e( 'LAYOUTS', 'wpforo' ); ?> (<?php echo count( $layouts ) ?>)
+						<?php esc_html_e( 'LAYOUTS', 'wpforo' ); ?> (<?php echo count( $layouts ) ?>)
                     </div>
                 </div>
                 <div class="wpf-div-tr">
@@ -59,13 +59,13 @@ if( ! WPF()->usergroup->can( 'mth' ) ) exit;
                         <div class="wpf-theme-info">
                             <h3 style="margin-top:5px; margin-bottom:10px;"><?php echo esc_html( wpforo_text( $theme['name']['value'], 30, false ) ) ?> | <?php echo ( $theme['version']['value'] ) ? 'version ' . esc_html( $theme['version']['value'] ) : ''; ?></h3>
                             <p style="font-size:14px;" title="<?php echo esc_attr( $theme['author']['value'] ) ?>"><?php echo ( $theme['author']['value'] ) ? '<strong>Author:</strong>&nbsp; ' . esc_html( wpforo_text( $theme['author']['value'], 30, false ) ) : ''; ?></p>
-                            <p style="font-size:14px;" title="<?php echo esc_attr( $theme['theme_url']['value'] ) ?>"><?php echo ( $theme['theme_url']['value'] ) ? '<strong>URI:</strong>&nbsp; <a href="' . esc_url( (string) $theme['theme_url']['value'] ) . '" target="_blank">' . mb_substr( (string) $theme['theme_url']['value'], 0, 30 ) . '</a>' : ''; ?></p>
+                            <p style="font-size:14px;" title="<?php echo esc_attr( $theme['theme_url']['value'] ) ?>"><?php echo ( $theme['theme_url']['value'] ) ? '<strong>URI:</strong>&nbsp; <a href="' . esc_url( (string) $theme['theme_url']['value'] ) . '" target="_blank">' . esc_html( mb_substr( (string) $theme['theme_url']['value'], 0, 30 ) ) . '</a>' : ''; ?></p>
                             <p style="margin-top:5px;"><?php echo ( $theme['description']['value'] ) ? esc_html( wpforo_text( $theme['description']['value'], 200, false ) ) : ''; ?></p>
                         </div>
                         <div class="wpf-theme-actions">
 							<?php if( count( $themes ) > 1 && ! $is_active ): ?>
-                                <a href="<?php echo wp_nonce_url( admin_url( 'admin.php?page=wpforo-themes&wpfaction=theme_activate&theme=' . sanitize_text_field( $theme_folder ) ), 'wpforo-theme-activate' ) ?>" class="wpf-action button"><?php _e( 'Activate', 'wpforo' ); ?></a>
-                                <a href="<?php echo wp_nonce_url( admin_url( 'admin.php?page=wpforo-themes&wpfaction=theme_delete&theme=' . sanitize_text_field( $theme_folder ) ), 'wpforo-theme-delete' ) ?>" class="wpf-delete button" onclick="return confirm('<?php _e( 'Are you sure you want to delete this theme files?' ) ?>')"><?php _e( 'Delete', 'wpforo' ); ?></a>
+                                <a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?page=wpforo-themes&wpfaction=theme_activate&theme=' . sanitize_text_field( $theme_folder ) ), 'wpforo-theme-activate' ) ) ?>" class="wpf-action button"><?php esc_html_e( 'Activate', 'wpforo' ); ?></a>
+                                <a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?page=wpforo-themes&wpfaction=theme_delete&theme=' . sanitize_text_field( $theme_folder ) ), 'wpforo-theme-delete' ) ) ?>" class="wpf-delete button" onclick="return confirm('<?php echo esc_js( __( 'Are you sure you want to delete this theme files?', 'wpforo' ) ) ?>')"><?php esc_html_e( 'Delete', 'wpforo' ); ?></a>
 							<?php endif; ?>
                         </div>
                     </div>
@@ -82,7 +82,7 @@ if( ! WPF()->usergroup->can( 'mth' ) ) exit;
 							}
 						} else {
 							?>
-                            <div class="wpf-layout-info"><p style="text-align:center;"><? _e( 'No layout found', 'wpforo' ); ?></p></div><?php
+                            <div class="wpf-layout-info"><p style="text-align:center;"><?php esc_html_e( 'No layout found', 'wpforo' ); ?></p></div><?php
 						}
 						?>
                     </div>
@@ -93,7 +93,7 @@ if( ! WPF()->usergroup->can( 'mth' ) ) exit;
         <div class="wpf-div-table">
             <div class="wpf-div-tr">
                 <div class="wpf-div-td">
-                    <p style="text-align:center;"><?php _e( 'No theme found', 'wpforo' ); ?></p>
+                    <p style="text-align:center;"><?php esc_html_e( 'No theme found', 'wpforo' ); ?></p>
                 </div>
             </div>
         </div>

@@ -513,6 +513,11 @@ function wpforo_uninstall() {
 		if( $gv_news_config ) \gVectors\News\NewsModule::uninstall( $gv_news_config );
 	}
 
+	// gVectors License module cleanup: this plugin's addon licenses, caches and scheduled checks
+	if( is_callable( [ \gVectors\License\LicenseModule::class, 'uninstall' ] ) ) {
+		\gVectors\License\LicenseModule::uninstall( WPFORO_BASEFOLDER );
+	}
+
 	deactivate_plugins( WPFORO_BASENAME );
 }
 
@@ -534,9 +539,9 @@ function wpforo_profile_notice() {
 	$button  = '<a href="' . $url . '" class="button button-primary button-large" style="font-size:14px;">' . $btext . ' &gt;&gt;</a>';
 	$header  = __( 'wpForo Forum Installation | ', 'wpforo' );
 	$message = __( 'Forum users\' profile data are not synchronized yet, this step is required! Please click the button below to complete installation.', 'wpforo' );
-	echo '<div class="' . $class . '" style="padding:15px 20px;"><h2 style="margin:0;">' . esc_html(
+	echo '<div class="' . esc_attr( $class ) . '" style="padding:15px 20px;"><h2 style="margin:0;">' . esc_html(
 			$header
-		) . $status . ' </h2><p style="font-size:15px;margin:5px 0;">' . $message . '</p><p style="margin:0 0 10px 0;">' . $button . '</p><hr /><p style="margin:0;color:#dd0000;">' . $note . '</p></div>';
+		) . esc_html( $status ) . ' </h2><p style="font-size:15px;margin:5px 0;">' . wp_kses_post( $message ) . '</p><p style="margin:0 0 10px 0;">' . wp_kses_post( $button ) . '</p><hr /><p style="margin:0;color:#dd0000;">' . wp_kses_post( $note ) . '</p></div>';
 }
 
 function wpforo_database_notice() {
@@ -545,9 +550,9 @@ function wpforo_database_notice() {
 	$button  = '<a href="' . $url . '" class="button button-primary button-large" style="font-size:13px;">Go to Database Troubleshooter &gt;&gt;</a>';
 	$header  = __( 'wpForo Database Update Problem - Action Required!', 'wpforo' );
 	$message = __( 'Forum database is not updated properly. Please click the button below for further instruction.', 'wpforo' );
-	echo '<div class="' . $class . '" style="padding:15px 20px;"><h2 style="margin:0;">' . esc_html(
+	echo '<div class="' . esc_attr( $class ) . '" style="padding:15px 20px;"><h2 style="margin:0;">' . esc_html(
 			$header
-		) . ' </h2><p style="font-size:15px;margin:5px 0;">' . $message . '</p><p style="margin:15px 0 0 0;">' . $button . '</p></div>';
+		) . ' </h2><p style="font-size:15px;margin:5px 0;">' . wp_kses_post( $message ) . '</p><p style="margin:15px 0 0 0;">' . wp_kses_post( $button ) . '</p></div>';
 }
 
 function wpforo_cache_information() {
@@ -557,7 +562,7 @@ function wpforo_cache_information() {
 	if( ! empty( $not_excluded_plugins ) ) {
 		foreach( $not_excluded_plugins as $key => $plugin ) {
 			$plugin_names[ $key ] = '&laquo;' . $plugin['name'] . '&raquo;';
-			$plugin_steps[ $key ] = '<h4 style="margin: 0; font-size: 14px;">' . __( 'Exclude forum page(s) from' ) . ' ' . $plugin['name'] . ' ' . __(
+			$plugin_steps[ $key ] = '<h4 style="margin: 0; font-size: 14px;">' . __( 'Exclude forum page(s) from', 'wpforo' ) . ' ' . $plugin['name'] . ' ' . __(
 					'plugin',
 					'wpforo'
 				) . '</h4><ol style="font-size: 14px; color: #6203a2;"><li style="margin-bottom: 4px;">' . implode( '</li><li style="margin-bottom: 4px;">', $plugin['steps'] ) . '</ol></li>';
@@ -565,7 +570,7 @@ function wpforo_cache_information() {
 	}
 	$class   = 'wpforo-cache-conflict-note notice notice-error is-dismissible';
 	$note    = sprintf(
-		__( 'If you have already excluded the forum page from your cache plugin please ignore and close this message using the top %s (x) button.', 'wpforo' ),
+		/* translators: %s: is rtl left */ __( 'If you have already excluded the forum page from your cache plugin please ignore and close this message using the top %s (x) button.', 'wpforo' ),
 		( is_rtl() ? __( 'left', 'wpforo' ) : __( 'right', 'wpforo' ) )
 	);
 	$info    = __( 'Please find more information here: ', 'wpforo' ) . '<a href="https://wpforo.com/community/faq/wpforo-and-cache-plugins/" target="_blank">wpForo and Cache Plugins</a>';
@@ -575,9 +580,9 @@ function wpforo_cache_information() {
 		           'wpforo'
 	           ) . '<br />' . implode( '<br>', $plugin_steps );
 
-	echo '<div class="' . $class . '" style="padding:15px 20px;"><h2 style="margin:0;">' . esc_html(
+	echo '<div class="' . esc_attr( $class ) . '" style="padding:15px 20px;"><h2 style="margin:0;">' . esc_html(
 			$header
-		) . ' </h2><p style="font-size:15px;margin:10px 0;">' . $message . '</p><hr /><p style="margin:0;color:#dd0000; font-size:14px;">' . $note . '</p><p style="margin:0;font-size:12px;">' . $info . '</p></div>';
+		) . ' </h2><p style="font-size:15px;margin:10px 0;">' . wp_kses_post( $message ) . '</p><hr /><p style="margin:0;color:#dd0000; font-size:14px;">' . wp_kses_post( $note ) . '</p><p style="margin:0;font-size:12px;">' . wp_kses_post( $info ) . '</p></div>';
 	echo "<script>jQuery(document).on('click', '.wpforo-cache-conflict-note .notice-dismiss', function () {jQuery.ajax({ url: ajaxurl, data: { action: 'dismiss_wpforo_cache_conflict_note' } })})</script>";
 }
 
@@ -1440,29 +1445,31 @@ function wpforo_db_check( $args = [] ) {
 
 	global $wpdb;
 
-	$col   = esc_sql( trim( (string) wpfval( $args, 'col' ) ) );
-	$table = esc_sql( trim( (string) wpfval( $args, 'table' ) ) );
+	$col   = trim( (string) wpfval( $args, 'col' ) );
+	$table = trim( (string) wpfval( $args, 'table' ) );
 
 	$result = null;
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery -- Schema introspection (SHOW TABLES / COLUMNS / KEYS) for the installer and the database checker; the result is kept in wpForo's RAM cache by this function.
 	switch( trim( (string) wpfval( $args, 'check' ) ) ) {
 		case 'table_exists':
-			$result = (bool) $wpdb->get_var( "SHOW TABLES LIKE '$table'" );
+			$result = (bool) $wpdb->get_var( "SHOW TABLES LIKE '" . esc_sql( $table ) . "'" );
 		break;
 		case 'col_exists':
-			$result = (bool) $wpdb->get_var( "SHOW COLUMNS FROM `$table` LIKE '$col'" );
+			$result = (bool) $wpdb->get_var( "SHOW COLUMNS FROM `" . esc_sql( $table ) . "` LIKE '" . esc_sql( $col ) . "'" );
 		break;
 		case 'key_exists':
-			$result = (bool) $wpdb->get_var( "SHOW KEYS FROM `$table` WHERE `Key_name` = '$col'" );
+			$result = (bool) $wpdb->get_var( "SHOW KEYS FROM `" . esc_sql( $table ) . "` WHERE `Key_name` = '" . esc_sql( $col ) . "'" );
 		break;
 		case 'default_value':
-			$c      = (array) $wpdb->get_row( "SHOW COLUMNS FROM `$table` LIKE '$col'", ARRAY_A );
+			$c      = (array) $wpdb->get_row( "SHOW COLUMNS FROM `" . esc_sql( $table ) . "` LIKE '" . esc_sql( $col ) . "'", ARRAY_A );
 			$result = wpfval( $c, 'Default' );
 		break;
 		case 'col_type':
-			$c      = (array) $wpdb->get_row( "SHOW COLUMNS FROM `$table` LIKE '$col'", ARRAY_A );
+			$c      = (array) $wpdb->get_row( "SHOW COLUMNS FROM `" . esc_sql( $table ) . "` LIKE '" . esc_sql( $col ) . "'", ARRAY_A );
 			$result = wpfval( $c, 'Type' );
 		break;
 	}
+	// phpcs:enable WordPress.DB.DirectDatabaseQuery
 
 	WPF()->ram_cache->set( $key, $result );
 

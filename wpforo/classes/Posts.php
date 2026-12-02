@@ -36,7 +36,7 @@ class Posts {
 				$remaining = WPF()->perm->get_flood_ban_remaining();
 				$minutes = ceil( $remaining / 60 );
 				return sprintf(
-					__( 'You have been temporarily blocked for posting too quickly. Please wait %d minute(s) before trying again.', 'wpforo' ),
+					/* translators: %d: minutes */ __( 'You have been temporarily blocked for posting too quickly. Please wait %d minute(s) before trying again.', 'wpforo' ),
 					$minutes
 				);
 			case 'per_minute':
@@ -93,6 +93,7 @@ class Posts {
 	}
 	
 	public function add( $args = [] ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Request fallback for calls without arguments; the callers are nonce-verified action handlers.
 		
 		$root_exists = wpforo_root_exist();
 		
@@ -101,7 +102,7 @@ class Posts {
 			
 			return false;
 		}
-		if( empty( $args ) && ! empty( $_REQUEST['post'] ) ) $args = $_REQUEST['post'];
+		if( empty( $args ) && ! empty( $_REQUEST['post'] ) ) $args = $_REQUEST['post']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Request fallback when called without arguments; each field is unslashed and sanitised below.
 		if( ! isset( $args['body'] ) || ! $args['body'] ) {
 			WPF()->notice->add( 'Post is empty', 'error' );
 			
@@ -110,7 +111,7 @@ class Posts {
 		if( ! wpfval( $args, 'title' ) && wpfval( $args, 'topicid' ) ) {
 			$args['title'] = wpforo_phrase( 'RE', false ) . ': ' . wpforo_topic( $args['topicid'], 'title' );
 		}
-		$args['name']  = ( isset( $args['name'] ) ? strip_tags( (string) $args['name'] ) : '' );
+		$args['name']  = ( isset( $args['name'] ) ? wp_strip_all_tags( (string) $args['name'] ) : '' );
 		$args['email'] = ( isset( $args['email'] ) ? sanitize_email( $args['email'] ) : '' );
 
 		// Security: read only expected keys from the request-supplied $args to prevent variable injection
@@ -218,8 +219,8 @@ class Posts {
 		if( isset( $body ) ) $body = wpforo_kses( trim( (string) $body ), 'post' );
 		$status  = ( isset( $status ) && $status ? 1 : 0 );
 		$private = ( isset( $topic['private'] ) && $topic['private'] ? 1 : 0 );
-		if( isset( $name ) ) $name = strip_tags( trim( (string) $name ) );
-		if( isset( $email ) ) $email = strip_tags( trim( (string) $email ) );
+		if( isset( $name ) ) $name = wp_strip_all_tags( trim( (string) $name ) );
+		if( isset( $email ) ) $email = wp_strip_all_tags( trim( (string) $email ) );
 		
 		do_action( 'wpforo_before_add_post', $post );
 		
@@ -279,17 +280,19 @@ class Posts {
 		WPF()->notice->add( 'Reply request error', 'error' );
 		
 		return false;
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	
 	public function edit( $args = [] ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Request fallback for calls without arguments; the callers are nonce-verified action handlers.
 		
 		//This variable will be based on according CAN of guest usergroup once Guest Posing is ready
 		$guestposting = false;
 		
 		if( empty( $args ) && ( ! isset( $_REQUEST['post'] ) || empty( $_REQUEST['post'] ) ) ) return false;
-		if( empty( $args ) && ! empty( $_REQUEST['post'] ) ) $args = $_REQUEST['post'];
+		if( empty( $args ) && ! empty( $_REQUEST['post'] ) ) $args = $_REQUEST['post']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Request fallback when called without arguments; each field is unslashed and sanitised below.
 		if( isset( $args['name'] ) ) {
-			$args['name'] = strip_tags( (string) $args['name'] );
+			$args['name'] = wp_strip_all_tags( (string) $args['name'] );
 		}
 		if( isset( $args['email'] ) ) {
 			$args['email'] = sanitize_email( $args['email'] );
@@ -382,8 +385,8 @@ class Posts {
 		$body    = $body ? stripslashes( (string) $body ) : stripslashes( (string) $post['body'] );
 		$status  = isset( $status ) ? intval( $status ) : intval( $post['status'] );
 		$private = isset( $private ) ? intval( $private ) : intval( $post['private'] );
-		$name    = isset( $name ) ? stripslashes( strip_tags( trim( (string) $name ) ) ) : stripslashes( (string) $post['name'] );
-		$email   = isset( $email ) ? stripslashes( strip_tags( trim( (string) $email ) ) ) : stripslashes( (string) $post['email'] );
+		$name    = isset( $name ) ? stripslashes( wp_strip_all_tags( trim( (string) $name ) ) ) : stripslashes( (string) $post['name'] );
+		$email   = isset( $email ) ? stripslashes( wp_strip_all_tags( trim( (string) $email ) ) ) : stripslashes( (string) $post['email'] );
 		
 		if( false !== WPF()->db->update(
 				WPF()->tables->posts,
@@ -419,6 +422,7 @@ class Posts {
 		WPF()->notice->add( 'Reply request error', 'error' );
 		
 		return false;
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	
 	#################################################################################
@@ -561,6 +565,7 @@ class Posts {
 		
 		$default = [
 			'include'          => [],        // array( 2, 10, 25 )
+			// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- 'exclude' is an argument of wpForo's own query builder (IDs to leave out of a custom-table query), not a WP_Query or get_posts() parameter.
 			'exclude'          => [],        // array( 2, 10, 25 )
 			'forumids'         => [],
 			'topicid'          => null,        // topic id in DB
@@ -690,6 +695,7 @@ class Posts {
 		$table_as_prefix = '`' . WPF()->tables->posts . '`.';
 		
 		$args['include']  = wpforo_parse_args( $args['include'] );
+		// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- 'exclude' is an argument of wpForo's own query builder (IDs to leave out of a custom-table query), not a WP_Query or get_posts() parameter.
 		$args['exclude']  = wpforo_parse_args( $args['exclude'] );
 		$args['forumids'] = wpforo_parse_args( $args['forumids'] );
 		
@@ -789,7 +795,7 @@ class Posts {
 				} else {
 					$class = ' level-' . $level;
 				}
-				echo '<div id="wpf-post-replies-' . intval( $parentid ) . '" class="wpf-post-replies ' . $class . '">';
+				echo '<div id="wpf-post-replies-' . intval( $parentid ) . '" class="wpf-post-replies ' . esc_attr( $class ) . '">';
 				foreach( $posts['posts'] as $post ) {
 					$parents = ( wpfval( $posts, 'parents' ) ) ? $posts['parents'] : [];
 					wpforo_thread_reply( $post, $topic, $forum, $level, $parents );
@@ -1459,7 +1465,7 @@ class Posts {
 						if( is_numeric( $posts ) && $posts == 1 ) {
 							$attachmentid = $this->get_attachment_id( '/' . $filename );
 							if( ! wp_delete_attachment( $attachmentid ) ) {
-								@unlink( $file );
+								wp_delete_file( $file );
 							}
 						}
 					}

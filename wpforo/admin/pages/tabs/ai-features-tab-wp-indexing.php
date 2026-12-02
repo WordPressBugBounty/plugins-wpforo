@@ -27,11 +27,11 @@ function wpforo_ai_render_wp_indexing_tab( $is_connected, $status ) {
 			<div class="wpforo-ai-box-body">
 				<div class="wpforo-ai-status-badge status-warning">
 					<span class="dashicons dashicons-warning"></span>
-					<?php _e( 'Not Connected', 'wpforo' ); ?>
+					<?php esc_html_e( 'Not Connected', 'wpforo' ); ?>
 				</div>
-				<p><?php _e( 'Please connect to wpForo AI API first in the Overview tab to enable WordPress Content Indexing.', 'wpforo' ); ?></p>
+				<p><?php esc_html_e( 'Please connect to wpForo AI API first in the Overview tab to enable WordPress Content Indexing.', 'wpforo' ); ?></p>
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=wpforo-ai&tab=overview' ) ); ?>" class="button button-primary">
-					<?php _e( 'Go to Overview', 'wpforo' ); ?>
+					<?php esc_html_e( 'Go to Overview', 'wpforo' ); ?>
 				</a>
 			</div>
 		</div>
@@ -47,11 +47,11 @@ function wpforo_ai_render_wp_indexing_tab( $is_connected, $status ) {
 			<div class="wpforo-ai-box-body">
 				<div class="wpforo-ai-status-badge status-warning">
 					<span class="dashicons dashicons-lock"></span>
-					<?php _e( 'Business Plan Required', 'wpforo' ); ?>
+					<?php esc_html_e( 'Business Plan Required', 'wpforo' ); ?>
 				</div>
-				<p><?php _e( 'WordPress Content Indexing is available on Business and Enterprise plans. Upgrade to index WordPress posts, pages, and custom post types for AI-powered search.', 'wpforo' ); ?></p>
+				<p><?php esc_html_e( 'WordPress Content Indexing is available on Business and Enterprise plans. Upgrade to index WordPress posts, pages, and custom post types for AI-powered search.', 'wpforo' ); ?></p>
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=wpforo-ai&tab=overview' ) ); ?>" class="button button-primary">
-					<?php _e( 'View Plans', 'wpforo' ); ?>
+					<?php esc_html_e( 'View Plans', 'wpforo' ); ?>
 				</a>
 			</div>
 		</div>
@@ -108,63 +108,63 @@ function wpforo_ai_render_wp_indexing_tab( $is_connected, $status ) {
 			<div class="wpforo-ai-box-header">
 				<h2>
 					<span class="dashicons dashicons-chart-bar"></span>
-					<?php _e( 'Indexing Status', 'wpforo' ); ?>
+					<?php esc_html_e( 'Indexing Status', 'wpforo' ); ?>
 				</h2>
 				<div class="wpforo-ai-header-actions">
 					<button type="button" class="button button-small wpforo-ai-wp-refresh-status" data-loading-text="<?php esc_attr_e( 'Refreshing...', 'wpforo' ); ?>">
 						<span class="dashicons dashicons-update"></span>
-						<?php _e( 'Refresh Status', 'wpforo' ); ?>
+						<?php esc_html_e( 'Refresh Status', 'wpforo' ); ?>
 					</button>
 				</div>
 			</div>
 			<div class="wpforo-ai-box-body">
 				<div class="wpforo-ai-wp-status-grid">
 					<div class="wpforo-ai-wp-status-item">
-						<div class="status-label"><?php _e( 'Storage Mode', 'wpforo' ); ?></div>
+						<div class="status-label"><?php esc_html_e( 'Storage Mode', 'wpforo' ); ?></div>
 						<div class="status-value">
 							<?php if ( $storage_mode === 'cloud' ) : ?>
 								<span class="dashicons dashicons-cloud"></span>
-								<?php _e( 'Cloud (AWS S3 Vectors)', 'wpforo' ); ?>
+								<?php esc_html_e( 'Cloud (AWS S3 Vectors)', 'wpforo' ); ?>
 							<?php else : ?>
 								<span class="dashicons dashicons-database"></span>
-								<?php _e( 'Local (WordPress Database)', 'wpforo' ); ?>
+								<?php esc_html_e( 'Local (WordPress Database)', 'wpforo' ); ?>
 							<?php endif; ?>
 						</div>
 						<div class="status-action">
 							<a href="<?php echo esc_url( admin_url( 'admin.php?page=wpforo-ai&tab=rag_indexing' ) ); ?>">
-								<?php _e( 'Change in AI Content Indexing', 'wpforo' ); ?> &rarr;
+								<?php esc_html_e( 'Change in AI Content Indexing', 'wpforo' ); ?> &rarr;
 							</a>
 						</div>
 					</div>
 
 					<div class="wpforo-ai-wp-status-item wpforo-ai-wp-stat-large">
-						<div class="status-label"><?php _e( 'Current Status', 'wpforo' ); ?></div>
+						<div class="status-label"><?php esc_html_e( 'Current Status', 'wpforo' ); ?></div>
 						<div class="status-value <?php echo $wp_is_indexing ? 'status-active' : 'status-idle'; ?>" id="wp-indexing-status">
 							<?php if ( $wp_is_indexing ) : ?>
 								<span class="dashicons dashicons-update-alt wpforo-wp-indexing-spin"></span>
-								<?php _e( 'Indexing...', 'wpforo' ); ?>
+								<?php esc_html_e( 'Indexing...', 'wpforo' ); ?>
 							<?php else : ?>
 								<span class="dashicons dashicons-yes-alt"></span>
-								<?php _e( 'Idle', 'wpforo' ); ?>
+								<?php esc_html_e( 'Idle', 'wpforo' ); ?>
 							<?php endif; ?>
 						</div>
 					</div>
 
 					<div class="wpforo-ai-wp-status-item wpforo-ai-wp-stat-large">
-						<div class="status-label"><?php _e( 'Last Activity', 'wpforo' ); ?></div>
+						<div class="status-label"><?php esc_html_e( 'Last Activity', 'wpforo' ); ?></div>
 						<div class="status-value" id="wp-last-activity">
 							<?php
 							if ( $wp_last_activity ) {
 								echo esc_html( wpforo_ai_format_date( $wp_last_activity ) );
 							} else {
-								_e( 'No activity yet', 'wpforo' );
+								esc_html_e( 'No activity yet', 'wpforo' );
 							}
 							?>
 						</div>
 					</div>
 
 					<div class="wpforo-ai-wp-status-item wpforo-ai-wp-stat-large">
-						<div class="status-label"><?php _e( 'Remaining Credits', 'wpforo' ); ?></div>
+						<div class="status-label"><?php esc_html_e( 'Remaining Credits', 'wpforo' ); ?></div>
 						<div class="status-value" id="wp-remaining-credits">
 							<?php echo number_format( $remaining_credits ); ?>
 						</div>
@@ -178,13 +178,13 @@ function wpforo_ai_render_wp_indexing_tab( $is_connected, $status ) {
 			<div class="wpforo-ai-box-header">
 				<h2>
 					<span class="dashicons dashicons-wordpress-alt"></span>
-					<?php _e( 'WordPress Content Indexing', 'wpforo' ); ?>
+					<?php esc_html_e( 'WordPress Content Indexing', 'wpforo' ); ?>
 				</h2>
 				<div class="wpforo-ai-header-actions">
 					<!-- Image indexing temporarily disabled - feature not yet implemented -->
 					<label class="wpforo-ai-auto-index-toggle" style="display:none;" title="<?php esc_attr_e( 'Include images in indexing (Business/Enterprise). Posts with images will consume +1 credit.', 'wpforo' ); ?>">
 						<span class="wpforo-ai-auto-index-label">
-							<?php _e( 'Index Images', 'wpforo' ); ?>
+							<?php esc_html_e( 'Index Images', 'wpforo' ); ?>
 						</span>
 						<div class="wpforo-ai-switch">
 							<input type="checkbox" id="wpforo-ai-wp-image-indexing" name="ai_wp_image_indexing_enabled" value="1" <?php checked( $wp_image_indexing_enabled ); ?> data-option-name="ai_wp_image_indexing_enabled">
@@ -193,7 +193,7 @@ function wpforo_ai_render_wp_indexing_tab( $is_connected, $status ) {
 					</label>
 					<!-- Auto-indexing temporarily disabled - will be improved in future release -->
 					<label class="wpforo-ai-auto-index-toggle" style="display:none;" title="<?php esc_attr_e( 'Automatically index new and updated WordPress content', 'wpforo' ); ?>">
-						<span class="wpforo-ai-auto-index-label"><?php _e( 'Automatically index new content', 'wpforo' ); ?></span>
+						<span class="wpforo-ai-auto-index-label"><?php esc_html_e( 'Automatically index new content', 'wpforo' ); ?></span>
 						<div class="wpforo-ai-switch">
 							<input type="checkbox" id="wpforo-ai-wp-auto-indexing" name="ai_wp_auto_indexing_enabled" value="1" <?php checked( $wp_auto_indexing_enabled ); ?> data-option-name="ai_wp_auto_indexing_enabled">
 							<span class="wpforo-ai-switch-slider"></span>
@@ -203,7 +203,7 @@ function wpforo_ai_render_wp_indexing_tab( $is_connected, $status ) {
 			</div>
 			<div class="wpforo-ai-box-body">
 				<p class="wpforo-ai-description">
-					<?php _e( 'Index WordPress posts, pages, and custom post types to enable AI-powered search across all your site content. This works alongside forum content indexing.', 'wpforo' ); ?>
+					<?php esc_html_e( 'Index WordPress posts, pages, and custom post types to enable AI-powered search across all your site content. This works alongside forum content indexing.', 'wpforo' ); ?>
 				</p>
 
 				<!-- WordPress Content Stats -->
@@ -214,7 +214,7 @@ function wpforo_ai_render_wp_indexing_tab( $is_connected, $status ) {
 						</div>
 						<div class="stat-info">
 							<div class="stat-value" id="wp-total-content"><?php echo number_format( $wp_total_content ); ?></div>
-							<div class="stat-label"><?php _e( 'Total WordPress Content', 'wpforo' ); ?></div>
+							<div class="stat-label"><?php esc_html_e( 'Total WordPress Content', 'wpforo' ); ?></div>
 						</div>
 					</div>
 					<div class="rag-stat-item">
@@ -223,7 +223,7 @@ function wpforo_ai_render_wp_indexing_tab( $is_connected, $status ) {
 						</div>
 						<div class="stat-info">
 							<div class="stat-value" id="wp-total-indexed"><?php echo number_format( $wp_initial_indexed ); ?></div>
-							<div class="stat-label"><?php _e( 'Total Indexed', 'wpforo' ); ?></div>
+							<div class="stat-label"><?php esc_html_e( 'Total Indexed', 'wpforo' ); ?></div>
 						</div>
 					</div>
 					<div class="rag-stat-item">
@@ -234,8 +234,8 @@ function wpforo_ai_render_wp_indexing_tab( $is_connected, $status ) {
 							<?php
 							$wp_percentage = $wp_total_content > 0 ? round( ( $wp_initial_indexed / $wp_total_content ) * 100, 1 ) : 0;
 							?>
-							<div class="stat-value" id="wp-indexed-percentage"><?php echo $wp_percentage; ?>%</div>
-							<div class="stat-label"><?php _e( 'Coverage', 'wpforo' ); ?></div>
+							<div class="stat-value" id="wp-indexed-percentage"><?php echo esc_html( $wp_percentage ); ?>%</div>
+							<div class="stat-label"><?php esc_html_e( 'Coverage', 'wpforo' ); ?></div>
 						</div>
 					</div>
 				</div>
@@ -243,16 +243,16 @@ function wpforo_ai_render_wp_indexing_tab( $is_connected, $status ) {
 				<?php if ( empty( $wp_post_types ) ) : ?>
 					<div class="wpforo-ai-notice wpforo-ai-notice-warning">
 						<span class="dashicons dashicons-warning"></span>
-						<p><?php _e( 'No public post types with content found.', 'wpforo' ); ?></p>
+						<p><?php esc_html_e( 'No public post types with content found.', 'wpforo' ); ?></p>
 					</div>
 				<?php else : ?>
 
 					<div class="wpforo-ai-ingest-grid wpforo-ai-wp-ingest-grid">
 						<!-- Taxonomy Selection Column -->
 						<div class="wpforo-ai-ingest-column">
-							<h3><?php _e( 'Index by Categories/Taxonomies', 'wpforo' ); ?></h3>
+							<h3><?php esc_html_e( 'Index by Categories/Taxonomies', 'wpforo' ); ?></h3>
 							<p class="description">
-								<?php _e( 'Select a taxonomy and term to index all content in that category.', 'wpforo' ); ?>
+								<?php esc_html_e( 'Select a taxonomy and term to index all content in that category.', 'wpforo' ); ?>
 							</p>
 
 							<form class="wpforo-ai-wp-taxonomy-form">
@@ -260,23 +260,23 @@ function wpforo_ai_render_wp_indexing_tab( $is_connected, $status ) {
 
 								<!-- Date Range Filter -->
 								<div class="form-row wpforo-ai-date-range">
-									<label><?php _e( 'Date Range (optional)', 'wpforo' ); ?></label>
+									<label><?php esc_html_e( 'Date Range (optional)', 'wpforo' ); ?></label>
 									<div class="wpforo-ai-date-inputs">
 										<input type="date" id="wp-tax-date-from" name="date_from" class="regular-text">
-										<span class="wpforo-ai-date-separator"><?php _e( 'to', 'wpforo' ); ?></span>
+										<span class="wpforo-ai-date-separator"><?php esc_html_e( 'to', 'wpforo' ); ?></span>
 										<input type="date" id="wp-tax-date-to" name="date_to" class="regular-text">
 									</div>
 									<p class="description">
-										<?php _e( 'Filter by content publication date within the selected category.', 'wpforo' ); ?>
+										<?php esc_html_e( 'Filter by content publication date within the selected category.', 'wpforo' ); ?>
 									</p>
 								</div>
 
 								<div class="form-row">
 									<label for="wp-taxonomy-select">
-										<?php _e( 'Taxonomy', 'wpforo' ); ?>
+										<?php esc_html_e( 'Taxonomy', 'wpforo' ); ?>
 									</label>
 									<select id="wp-taxonomy-select" name="taxonomy" class="regular-text">
-										<option value=""><?php _e( 'Select a taxonomy...', 'wpforo' ); ?></option>
+										<option value=""><?php esc_html_e( 'Select a taxonomy...', 'wpforo' ); ?></option>
 										<?php
 										// Get taxonomies for the first post type by default
 										$first_type = reset( $wp_post_types );
@@ -296,19 +296,19 @@ function wpforo_ai_render_wp_indexing_tab( $is_connected, $status ) {
 
 								<div class="form-row">
 									<label>
-										<?php _e( 'Terms/Categories', 'wpforo' ); ?>
+										<?php esc_html_e( 'Terms/Categories', 'wpforo' ); ?>
 									</label>
 									<div id="wp-terms-container" class="wpforo-ai-terms-container">
 										<div class="wpforo-ai-terms-placeholder">
-											<?php _e( 'Select a taxonomy first to load terms...', 'wpforo' ); ?>
+											<?php esc_html_e( 'Select a taxonomy first to load terms...', 'wpforo' ); ?>
 										</div>
 									</div>
 									<div id="wp-terms-actions" class="wpforo-ai-terms-actions" style="display: none;">
 										<button type="button" class="button button-small wpforo-ai-wp-select-all-terms">
-											<?php _e( 'Select All', 'wpforo' ); ?>
+											<?php esc_html_e( 'Select All', 'wpforo' ); ?>
 										</button>
 										<button type="button" class="button button-small wpforo-ai-wp-deselect-all-terms">
-											<?php _e( 'Deselect All', 'wpforo' ); ?>
+											<?php esc_html_e( 'Deselect All', 'wpforo' ); ?>
 										</button>
 									</div>
 								</div>
@@ -316,7 +316,7 @@ function wpforo_ai_render_wp_indexing_tab( $is_connected, $status ) {
 								<div class="form-actions">
 									<button type="submit" class="button button-primary button-large wpforo-ai-wp-index-taxonomy" disabled>
 										<span class="dashicons dashicons-upload"></span>
-										<?php _e( 'Index Selected Terms', 'wpforo' ); ?>
+										<?php esc_html_e( 'Index Selected Terms', 'wpforo' ); ?>
 									</button>
 								</div>
 							</form>
@@ -324,9 +324,9 @@ function wpforo_ai_render_wp_indexing_tab( $is_connected, $status ) {
 
 						<!-- Custom Indexing Column -->
 						<div class="wpforo-ai-ingest-column wpforo-ai-wp-custom-index">
-							<h3><?php _e( 'Index by Content Type', 'wpforo' ); ?></h3>
+							<h3><?php esc_html_e( 'Index by Content Type', 'wpforo' ); ?></h3>
 							<p class="description">
-								<?php _e( 'Select content types and optionally filter by date range.', 'wpforo' ); ?>
+								<?php esc_html_e( 'Select content types and optionally filter by date range.', 'wpforo' ); ?>
 							</p>
 
 							<form class="wpforo-ai-wp-custom-form">
@@ -334,22 +334,22 @@ function wpforo_ai_render_wp_indexing_tab( $is_connected, $status ) {
 
 								<!-- Date Range Filter -->
 								<div class="form-row wpforo-ai-date-range">
-									<label><?php _e( 'Date Range (optional)', 'wpforo' ); ?></label>
+									<label><?php esc_html_e( 'Date Range (optional)', 'wpforo' ); ?></label>
 									<div class="wpforo-ai-date-inputs">
 										<input type="date" id="wp-date-from" name="date_from" class="regular-text">
-										<span class="wpforo-ai-date-separator"><?php _e( 'to', 'wpforo' ); ?></span>
+										<span class="wpforo-ai-date-separator"><?php esc_html_e( 'to', 'wpforo' ); ?></span>
 										<input type="date" id="wp-date-to" name="date_to" class="regular-text">
 									</div>
 									<p class="description">
-										<?php _e( 'Leave empty to index all content of selected types.', 'wpforo' ); ?>
+										<?php esc_html_e( 'Leave empty to index all content of selected types.', 'wpforo' ); ?>
 									</p>
 								</div>
 
 								<!-- Content Types Selection -->
 								<div class="form-row">
-									<label><?php _e( 'Content Types', 'wpforo' ); ?></label>
+									<label><?php esc_html_e( 'Content Types', 'wpforo' ); ?></label>
 									<p class="description">
-										<?php _e( 'Not all posts may be indexed. Content generated dynamically by shortcodes or page builders may not contain indexable text. Posts with very short content (less than 10 characters after stripping HTML and shortcodes) are also skipped. The indexed count may differ from the total if such content exists.', 'wpforo' ); ?>
+										<?php esc_html_e( 'Not all posts may be indexed. Content generated dynamically by shortcodes or page builders may not contain indexable text. Posts with very short content (less than 10 characters after stripping HTML and shortcodes) are also skipped. The indexed count may differ from the total if such content exists.', 'wpforo' ); ?>
 									</p>
 									<div class="wpforo-ai-wp-types-grid wpforo-ai-wp-types-compact">
 										<?php foreach ( $wp_post_types as $type ) : ?>
@@ -369,7 +369,7 @@ function wpforo_ai_render_wp_indexing_tab( $is_connected, $status ) {
 												}
 												?>
 												<span class="type-indexed" id="wp-indexed-<?php echo esc_attr( $type['name'] ); ?>">
-													<span class="indexed-count"><?php echo (int) $type_indexed_count; ?></span> <?php _e( 'indexed', 'wpforo' ); ?>
+													<span class="indexed-count"><?php echo (int) $type_indexed_count; ?></span> <?php esc_html_e( 'indexed', 'wpforo' ); ?>
 												</span>
 											</label>
 										<?php endforeach; ?>
@@ -379,13 +379,13 @@ function wpforo_ai_render_wp_indexing_tab( $is_connected, $status ) {
 								<div class="form-actions">
 									<button type="submit" class="button button-primary button-large wpforo-ai-wp-index-custom">
 										<span class="dashicons dashicons-upload"></span>
-										<?php _e( 'Index Selected Content', 'wpforo' ); ?>
+										<?php esc_html_e( 'Index Selected Content', 'wpforo' ); ?>
 									</button>
 								</div>
 							</form>
 
 							<div class="wpforo-ai-section-divider wpforo-ai-section-divider-small">
-								<span><?php _e( 'Or index by specific IDs:', 'wpforo' ); ?></span>
+								<span><?php esc_html_e( 'Or index by specific IDs:', 'wpforo' ); ?></span>
 							</div>
 
 							<!-- Specific IDs Form (Independent) -->
@@ -394,18 +394,18 @@ function wpforo_ai_render_wp_indexing_tab( $is_connected, $status ) {
 
 								<div class="form-row">
 									<label for="wp-post-ids">
-										<?php _e( 'Post/Page IDs', 'wpforo' ); ?>
+										<?php esc_html_e( 'Post/Page IDs', 'wpforo' ); ?>
 									</label>
 									<textarea id="wp-post-ids" name="post_ids" class="large-text" rows="2" placeholder="<?php esc_attr_e( 'e.g., 123, 456, 789', 'wpforo' ); ?>"></textarea>
 									<p class="description">
-										<?php _e( 'Comma-separated post IDs. Indexes regardless of content type or date.', 'wpforo' ); ?>
+										<?php esc_html_e( 'Comma-separated post IDs. Indexes regardless of content type or date.', 'wpforo' ); ?>
 									</p>
 								</div>
 
 								<div class="form-actions">
 									<button type="submit" class="button button-large  button-secondary wpforo-ai-wp-index-ids">
 										<span class="dashicons dashicons-upload"></span>
-										<?php _e( 'Index by IDs', 'wpforo' ); ?>
+										<?php esc_html_e( 'Index by IDs', 'wpforo' ); ?>
 									</button>
 								</div>
 							</form>
@@ -416,11 +416,11 @@ function wpforo_ai_render_wp_indexing_tab( $is_connected, $status ) {
 					<div class="wpforo-ai-wp-quick-actions">
 						<button type="button" class="button wpforo-ai-wp-cleanup-session" data-confirm="<?php esc_attr_e( 'Reset stuck WordPress indexing session? This clears the pending post queue, cron jobs and cached status. Already-indexed posts are NOT affected.', 'wpforo' ); ?>" title="<?php esc_attr_e( 'Clears pending WordPress post/page indexing queue, WP-Cron jobs and status cache. Use this if WordPress indexing is stuck on "Indexing..." but nothing is progressing. Works for both local and cloud storage modes. Does not delete any indexed data.', 'wpforo' ); ?>">
 							<span class="dashicons dashicons-update-alt"></span>
-							<?php _e( 'Cleanup Indexing Session', 'wpforo' ); ?>
+							<?php esc_html_e( 'Cleanup Indexing Session', 'wpforo' ); ?>
 						</button>
 						<button type="button" class="button button-link-delete wpforo-ai-wp-clear-index" data-confirm="<?php esc_attr_e( 'This will remove all WordPress content from the AI index. Continue?', 'wpforo' ); ?>">
 							<span class="dashicons dashicons-trash"></span>
-							<?php _e( 'Clear WordPress Index', 'wpforo' ); ?>
+							<?php esc_html_e( 'Clear WordPress Index', 'wpforo' ); ?>
 						</button>
 					</div>
 				<?php endif; ?>

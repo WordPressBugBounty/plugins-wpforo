@@ -6,7 +6,7 @@ if( ! defined( 'ABSPATH' ) ) exit;
     <?php do_action( 'wpforo_recent_list_head', WPF()->current_object['args'], wpfval( WPF()->current_object['args'], 'view' ) ); ?>
     <div class="wpf-head-bar">
         <div class="wpf-head-top">
-            <h1 id="wpforo-title"><?php echo wpforo_get_recent_page_title() ?></h1>
+            <h1 id="wpforo-title"><?php echo esc_html( wpforo_get_recent_page_title() ) ?></h1>
             <div class="wpforo-feed" style="float: none;">
 				<?php wpforo_mark_all_read_link();
 				wpforo_rss_feed_links(); ?>
@@ -18,7 +18,7 @@ if( ! defined( 'ABSPATH' ) ) exit;
             </div>
             <div class="wpf-head-buttons">
                 <div class="wpf-head-filter">
-					<?php echo wpforo_get_recent_page_filter_selectbox() ?>
+					<?php echo wpforo_get_recent_page_filter_selectbox() // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Select markup built by wpforo_get_recent_page_filter_selectbox(). ?>
                 </div>
                 <div class="wpf-snavi">
 					<?php wpforo_template_pagenavi( 'wpf-navi-recentpost-top', false ); ?>

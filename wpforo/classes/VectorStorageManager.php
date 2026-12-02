@@ -5,6 +5,8 @@ namespace wpforo\classes;
 // Exit if accessed directly
 if ( ! defined( 'ABSPATH' ) ) exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery -- Works on wpForo's own tables (topics, AI embeddings), which have no WordPress API. Indexing counts are cached in transients here; the remaining queries are writes and index-state checks that need current data.
+
 /**
  * Vector Storage Manager - Unified Abstraction Layer
  *
@@ -191,7 +193,7 @@ class VectorStorageManager {
 		$column = $this->is_local_mode() ? 'local' : 'cloud';
 
 		return (bool) $wpdb->get_var(
-			"SELECT EXISTS( SELECT 1 FROM `" . WPF()->tables->topics . "` WHERE `{$column}` = 1 LIMIT 1 )"
+			"SELECT EXISTS( SELECT 1 FROM `" . esc_sql( WPF()->tables->topics ) . "` WHERE `" . esc_sql( $column ) . "` = 1 LIMIT 1 )"
 		);
 	}
 
@@ -401,7 +403,7 @@ class VectorStorageManager {
 		$total_indexed = get_transient( $cache_key );
 		if ( false === $total_indexed ) {
 			$total_indexed = (int) $wpdb->get_var(
-				"SELECT COUNT(*) FROM `" . WPF()->tables->topics . "` WHERE `cloud` = 1"
+				"SELECT COUNT(*) FROM `" . esc_sql( WPF()->tables->topics ) . "` WHERE `cloud` = 1"
 			);
 			set_transient( $cache_key, $total_indexed, 5 * MINUTE_IN_SECONDS );
 		}
@@ -482,7 +484,7 @@ class VectorStorageManager {
 
 		$results = $wpdb->get_results(
 			"SELECT forumid, COUNT(DISTINCT topicid) as count
-			 FROM " . WPF()->tables->ai_embeddings . "
+			 FROM " . esc_sql( WPF()->tables->ai_embeddings ) . "
 			 GROUP BY forumid",
 			ARRAY_A
 		);
@@ -508,7 +510,7 @@ class VectorStorageManager {
 
 		$results = $wpdb->get_results(
 			"SELECT forumid, COUNT(*) as count
-			 FROM " . WPF()->tables->topics . "
+			 FROM " . esc_sql( WPF()->tables->topics ) . "
 			 WHERE `cloud` = 1
 			 GROUP BY forumid",
 			ARRAY_A
@@ -1227,7 +1229,7 @@ class VectorStorageManager {
 	 */
 	private function build_content_preview( $content, $embedding_result = null, $max_length = 1000 ) {
 		// Start with clean post text (no Lambda markers or shortcodes)
-		$preview = strip_tags( $content );
+		$preview = wp_strip_all_tags( $content );
 		// Strip "Topic: Title" prefix — embedding content includes topic title for better
 		// vector similarity, but previews should show only the post body text.
 		$preview = preg_replace( '/^Topic:\s*[^\n]*\n*/i', '', $preview );
@@ -1490,9 +1492,9 @@ class VectorStorageManager {
 		do {
 			$rows = $wpdb->get_results( $wpdb->prepare(
 				"SELECT e.id, p.body, t.title
-				 FROM {$embeddings_table} e
-				 INNER JOIN {$posts_table} p ON e.postid = p.postid
-				 INNER JOIN {$topics_table} t ON p.topicid = t.topicid
+				 FROM " . esc_sql( $embeddings_table ) . " e
+				 INNER JOIN " . esc_sql( $posts_table ) . " p ON e.postid = p.postid
+				 INNER JOIN " . esc_sql( $topics_table ) . " t ON p.topicid = t.topicid
 				 WHERE e.content_type = 'forum'
 				 LIMIT %d OFFSET %d",
 				$batch_size,
@@ -1615,10 +1617,12 @@ class VectorStorageManager {
 		// Hash is MD5 of "topicid_postcount"
 		// The hash is computed in PHP, the MD5() SQL function is not available on all database servers
 		$topic_ids = array_map( 'intval', $topic_ids );
-		$ids_list = implode( ',', $topic_ids );
 
 		$topics = $wpdb->get_results(
-			"SELECT `topicid`, `posts` FROM `" . WPF()->tables->topics . "` WHERE topicid IN ($ids_list)",
+			$wpdb->prepare(
+				"SELECT `topicid`, `posts` FROM `" . esc_sql( WPF()->tables->topics ) . "` WHERE topicid IN (" . implode( ',', array_fill( 0, count( $topic_ids ), '%d' ) ) . ")",
+				$topic_ids
+			),
 			ARRAY_A
 		);
 		if ( empty( $topics ) ) {
@@ -1637,12 +1641,12 @@ class VectorStorageManager {
 
 		// Update indexed hash and local column in a single query
 		// The hash is calculated as MD5(topicid + '_' + posts)
-		$updated = $wpdb->query(
-			"UPDATE `" . WPF()->tables->topics . "`
+		$update_sql = "UPDATE `" . esc_sql( WPF()->tables->topics ) . "`
 			SET `indexed` = CASE topicid {$case_statement} END,
 			    `local` = 1
-			WHERE topicid IN ($ids_list)"
-		);
+			WHERE topicid IN ($ids_list)";
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- The CASE branches and the ID list are built above from integer-cast topic IDs and md5() hashes.
+		$updated = $wpdb->query( $update_sql );
 
 		if ( $updated > 0 ) {
 			// Clear topic cache to reflect indexed status
@@ -1736,8 +1740,8 @@ class VectorStorageManager {
 	public function clear_all_embeddings() {
 		if ( $this->is_local_mode() ) {
 			global $wpdb;
-			$wpdb->query( "TRUNCATE TABLE " . WPF()->tables->ai_embeddings );
-			$wpdb->query( "TRUNCATE TABLE " . WPF()->tables->ai_embeddings_cache );
+			$wpdb->query( "TRUNCATE TABLE " . esc_sql( WPF()->tables->ai_embeddings ) );
+			$wpdb->query( "TRUNCATE TABLE " . esc_sql( WPF()->tables->ai_embeddings_cache ) );
 			// Also clear indexed status and local column in topics table so topics can be re-indexed
 			WPF()->db->query(
 				"UPDATE `" . WPF()->tables->topics . "` SET `indexed` = NULL, `local` = 0 WHERE `indexed` IS NOT NULL OR `local` = 1"
@@ -1782,18 +1786,16 @@ class VectorStorageManager {
 	private function clear_forum_embeddings_local( $forum_ids ) {
 		global $wpdb;
 
-		$placeholders = implode( ',', array_fill( 0, count( $forum_ids ), '%d' ) );
-
 		$deleted = $wpdb->query(
 			$wpdb->prepare(
-				"DELETE FROM `" . WPF()->tables->ai_embeddings . "` WHERE `forumid` IN ({$placeholders})",
+				"DELETE FROM `" . esc_sql( WPF()->tables->ai_embeddings ) . "` WHERE `forumid` IN (" . implode( ',', array_fill( 0, count( $forum_ids ), '%d' ) ) . ")",
 				...$forum_ids
 			)
 		);
 
 		$topics_cleared = $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE `" . WPF()->tables->topics . "` SET `local` = 0 WHERE `forumid` IN ({$placeholders}) AND `local` = 1",
+				"UPDATE `" . esc_sql( WPF()->tables->topics ) . "` SET `local` = 0 WHERE `forumid` IN (" . implode( ',', array_fill( 0, count( $forum_ids ), '%d' ) ) . ") AND `local` = 1",
 				...$forum_ids
 			)
 		);
@@ -1824,10 +1826,9 @@ class VectorStorageManager {
 			return $result;
 		}
 
-		$placeholders = implode( ',', array_fill( 0, count( $forum_ids ), '%d' ) );
 		$topics_cleared = $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE `" . WPF()->tables->topics . "` SET `cloud` = 0 WHERE `forumid` IN ({$placeholders}) AND `cloud` != 0",
+				"UPDATE `" . esc_sql( WPF()->tables->topics ) . "` SET `cloud` = 0 WHERE `forumid` IN (" . implode( ',', array_fill( 0, count( $forum_ids ), '%d' ) ) . ") AND `cloud` != 0",
 				...$forum_ids
 			)
 		);
@@ -2171,15 +2172,15 @@ class VectorStorageManager {
 
 		// Find the modified date of the most recently indexed topic
 		$last_indexed_modified = $wpdb->get_var(
-			"SELECT `modified` FROM `{$table}` WHERE `{$column}` = 1 ORDER BY `modified` DESC LIMIT 1"
+			"SELECT `modified` FROM `" . esc_sql( $table ) . "` WHERE `" . esc_sql( $column ) . "` = 1 ORDER BY `modified` DESC LIMIT 1"
 		);
 
 		if ( $last_indexed_modified ) {
 			// Select unindexed topics modified after the last indexed topic
 			$topic_ids = $wpdb->get_col(
 				$wpdb->prepare(
-					"SELECT topicid FROM `{$table}`
-					WHERE `{$column}` = 0
+					"SELECT topicid FROM `" . esc_sql( $table ) . "`
+					WHERE `" . esc_sql( $column ) . "` = 0
 					AND `modified` > %s
 					AND `status` = 0
 					AND `private` = 0
@@ -2193,8 +2194,8 @@ class VectorStorageManager {
 			// No indexed topics exist yet — only pick up topics from today forward
 			$topic_ids = $wpdb->get_col(
 				$wpdb->prepare(
-					"SELECT topicid FROM `{$table}`
-					WHERE `{$column}` = 0
+					"SELECT topicid FROM `" . esc_sql( $table ) . "`
+					WHERE `" . esc_sql( $column ) . "` = 0
 					AND `modified` >= CURDATE()
 					AND `status` = 0
 					AND `private` = 0
@@ -2543,7 +2544,7 @@ class VectorStorageManager {
 		global $wpdb;
 
 		$updated = $wpdb->query(
-			"UPDATE `" . WPF()->tables->topics . "` SET `local` = 0 WHERE `local` = 1"
+			"UPDATE `" . esc_sql( WPF()->tables->topics ) . "` SET `local` = 0 WHERE `local` = 1"
 		);
 
 		if ( $updated > 0 ) {
@@ -2945,7 +2946,7 @@ class VectorStorageManager {
 				'post_id'        => (int) $result['postid'],
 				'forum_id'       => (int) $result['forumid'],
 				'title'          => $topic['title'] ?? '',
-				'content'        => preg_replace( '/\[(?:FORUM|SOLVED|BEST ANSWER)[^\]]*\]/', '', $result['content_preview'] ?? preg_replace( '/\[(?:\/)?[a-zA-Z0-9_-]+(?:\s[^\]]*?)?\]/', '', strip_tags( $post['body'] ) ) ),
+				'content'        => preg_replace( '/\[(?:FORUM|SOLVED|BEST ANSWER)[^\]]*\]/', '', $result['content_preview'] ?? preg_replace( '/\[(?:\/)?[a-zA-Z0-9_-]+(?:\s[^\]]*?)?\]/', '', wp_strip_all_tags( $post['body'] ) ) ),
 				'score'          => $base_score, // Original similarity for display
 				'_boost_score'   => $base_score * $boost, // Internal: for sorting only
 				'url'            => WPF()->topic->get_url( $topic ),  // Pass array to avoid extra query
@@ -3060,8 +3061,8 @@ class VectorStorageManager {
 
 		// Set local=1 for topics that have embeddings (single JOIN query)
 		$updated = (int) $wpdb->query(
-			"UPDATE `{$topics_table}` t
-			 INNER JOIN (SELECT DISTINCT topicid FROM `{$embeddings_table}` WHERE topicid > 0) e
+			"UPDATE `" . esc_sql( $topics_table ) . "` t
+			 INNER JOIN (SELECT DISTINCT topicid FROM `" . esc_sql( $embeddings_table ) . "` WHERE topicid > 0) e
 			 ON t.topicid = e.topicid
 			 SET t.`local` = 1
 			 WHERE t.`local` != 1"
@@ -3069,8 +3070,8 @@ class VectorStorageManager {
 
 		// Set local=0 for topics that have no embeddings (single LEFT JOIN query)
 		$cleared = (int) $wpdb->query(
-			"UPDATE `{$topics_table}` t
-			 LEFT JOIN (SELECT DISTINCT topicid FROM `{$embeddings_table}` WHERE topicid > 0) e
+			"UPDATE `" . esc_sql( $topics_table ) . "` t
+			 LEFT JOIN (SELECT DISTINCT topicid FROM `" . esc_sql( $embeddings_table ) . "` WHERE topicid > 0) e
 			 ON t.topicid = e.topicid
 			 SET t.`local` = 0
 			 WHERE e.topicid IS NULL AND t.`local` != 0"
@@ -3078,7 +3079,7 @@ class VectorStorageManager {
 
 		// Count indexed topics
 		$indexed_count = (int) $wpdb->get_var(
-			"SELECT COUNT(DISTINCT topicid) FROM `{$embeddings_table}` WHERE topicid > 0"
+			"SELECT COUNT(DISTINCT topicid) FROM `" . esc_sql( $embeddings_table ) . "` WHERE topicid > 0"
 		);
 
 		// Clear stats cache for fresh counts
@@ -3120,10 +3121,9 @@ class VectorStorageManager {
 
 		if ( ! empty( $indexed_topic_ids ) ) {
 			// Set cloud=1 for topics that are indexed
-			$placeholders = implode( ',', array_fill( 0, count( $indexed_topic_ids ), '%d' ) );
 			$updated = $wpdb->query(
 				$wpdb->prepare(
-					"UPDATE `" . WPF()->tables->topics . "` SET `cloud` = 1 WHERE topicid IN ($placeholders)",
+					"UPDATE `" . esc_sql( WPF()->tables->topics ) . "` SET `cloud` = 1 WHERE topicid IN (" . implode( ',', array_fill( 0, count( $indexed_topic_ids ), '%d' ) ) . ")",
 					$indexed_topic_ids
 				)
 			);
@@ -3131,14 +3131,14 @@ class VectorStorageManager {
 			// Set cloud=0 for topics that are NOT indexed
 			$cleared = $wpdb->query(
 				$wpdb->prepare(
-					"UPDATE `" . WPF()->tables->topics . "` SET `cloud` = 0 WHERE topicid NOT IN ($placeholders)",
+					"UPDATE `" . esc_sql( WPF()->tables->topics ) . "` SET `cloud` = 0 WHERE topicid NOT IN (" . implode( ',', array_fill( 0, count( $indexed_topic_ids ), '%d' ) ) . ")",
 					$indexed_topic_ids
 				)
 			);
 		} else {
 			// No indexed topics - set all to 0
 			$cleared = $wpdb->query(
-				"UPDATE `" . WPF()->tables->topics . "` SET `cloud` = 0 WHERE `cloud` = 1"
+				"UPDATE `" . esc_sql( WPF()->tables->topics ) . "` SET `cloud` = 0 WHERE `cloud` = 1"
 			);
 		}
 
@@ -3242,12 +3242,13 @@ class VectorStorageManager {
 		$column = $this->is_local_mode() ? 'local' : 'cloud';
 
 		// Exclude private topics (private = 1) and unapproved topics (status != 0)
-		$sql = "SELECT topicid FROM `" . WPF()->tables->topics . "` WHERE `{$column}` = 0 AND `status` = 0 AND `private` = 0 ORDER BY topicid ASC";
+		$sql = "SELECT topicid FROM `" . esc_sql( WPF()->tables->topics ) . "` WHERE `" . esc_sql( $column ) . "` = 0 AND `status` = 0 AND `private` = 0 ORDER BY topicid ASC";
 
 		if ( $limit > 0 ) {
 			$sql .= $wpdb->prepare( " LIMIT %d OFFSET %d", $limit, $offset );
 		}
 
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Built above from escaped table and column names; LIMIT and OFFSET are added with $wpdb->prepare().
 		return array_map( 'intval', $wpdb->get_col( $sql ) );
 	}
 
@@ -3263,7 +3264,7 @@ class VectorStorageManager {
 
 		// Exclude private topics (private = 1) and unapproved topics (status != 0)
 		return (int) $wpdb->get_var(
-			"SELECT COUNT(*) FROM `" . WPF()->tables->topics . "` WHERE `{$column}` = 0 AND `status` = 0 AND `private` = 0"
+			"SELECT COUNT(*) FROM `" . esc_sql( WPF()->tables->topics ) . "` WHERE `" . esc_sql( $column ) . "` = 0 AND `status` = 0 AND `private` = 0"
 		);
 	}
 
@@ -3302,11 +3303,11 @@ class VectorStorageManager {
 		$results = $wpdb->get_row(
 			"SELECT
 				COUNT(*) as total,
-				SUM(CASE WHEN `{$column}` = 1 AND `status` = 0 AND `private` = 0 THEN 1 ELSE 0 END) as indexed,
-				SUM(CASE WHEN `{$column}` = 0 AND `status` = 0 AND `private` = 0 THEN 1 ELSE 0 END) as pending,
+				SUM(CASE WHEN `" . esc_sql( $column ) . "` = 1 AND `status` = 0 AND `private` = 0 THEN 1 ELSE 0 END) as indexed,
+				SUM(CASE WHEN `" . esc_sql( $column ) . "` = 0 AND `status` = 0 AND `private` = 0 THEN 1 ELSE 0 END) as pending,
 				SUM(CASE WHEN `private` = 1 THEN 1 ELSE 0 END) as private_topics,
 				SUM(CASE WHEN `status` != 0 AND `private` = 0 THEN 1 ELSE 0 END) as unapproved
-			FROM `{$topics_table}`",
+			FROM `" . esc_sql( $topics_table ) . "`",
 			ARRAY_A
 		);
 
@@ -3365,8 +3366,8 @@ class VectorStorageManager {
 		$topics = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT topicid, title, forumid, posts, created, modified
-				FROM `{$topics_table}`
-				WHERE `{$column}` = 0
+				FROM `" . esc_sql( $topics_table ) . "`
+				WHERE `" . esc_sql( $column ) . "` = 0
 				AND `status` = 0
 				AND `private` = 0
 				ORDER BY topicid DESC

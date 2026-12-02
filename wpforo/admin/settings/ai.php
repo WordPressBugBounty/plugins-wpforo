@@ -25,11 +25,11 @@ WPF()->settings->header( 'ai' );
 <div class="wpf-ai-section-controls" style="margin: 5px 0 5px 0; padding: 5px 0 0 0; text-align: right">
     <button type="button" class="button wpf-ai-collapse-all" style="margin-right: 8px; border: none;">
         <span class="dashicons dashicons-arrow-up-alt2" style="vertical-align: middle; margin-right: 3px;"></span>
-        <?php _e( 'Collapse All', 'wpforo' ); ?>
+        <?php esc_html_e( 'Collapse All', 'wpforo' ); ?>
     </button>
     <button type="button" class="button wpf-ai-expand-all" style="border: none;">
         <span class="dashicons dashicons-arrow-down-alt2" style="vertical-align: middle; margin-right: 3px;"></span>
-        <?php _e( 'Expand All', 'wpforo' ); ?>
+        <?php esc_html_e( 'Expand All', 'wpforo' ); ?>
     </button>
 </div>
 
@@ -37,7 +37,7 @@ WPF()->settings->header( 'ai' );
 <div class="wpf-ai-collapsible-section">
     <div class="wpf-subtitle wpf-ai-section-header">
         <span class="wpf-ai-toggle-icon dashicons dashicons-arrow-down-alt2"></span>
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 5px;"><path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"/></svg> <?php _e( 'AI Assistant', 'wpforo' ) ?>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 5px;"><path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"/></svg> <?php esc_html_e( 'AI Assistant', 'wpforo' ) ?>
     </div>
     <div class="wpf-ai-section-content">
         <?php
@@ -55,7 +55,7 @@ WPF()->settings->header( 'ai' );
 <div class="wpf-ai-collapsible-section">
     <div class="wpf-subtitle wpf-ai-section-header">
         <span class="wpf-ai-toggle-icon dashicons dashicons-arrow-down-alt2"></span>
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 5px;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8a2 2 0 0 0-2 2"/><path d="M11 8V6"/><path d="M11 8h2"/></svg> <?php _e( 'AI Semantic Search', 'wpforo' ) ?>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 5px;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8a2 2 0 0 0-2 2"/><path d="M11 8V6"/><path d="M11 8h2"/></svg> <?php esc_html_e( 'AI Semantic Search', 'wpforo' ) ?>
     </div>
     <div class="wpf-ai-section-content">
         <?php
@@ -74,7 +74,7 @@ WPF()->settings->header( 'ai' );
 <div class="wpf-ai-collapsible-section">
     <div class="wpf-subtitle wpf-ai-section-header">
         <span class="wpf-ai-toggle-icon dashicons dashicons-arrow-down-alt2"></span>
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 5px;"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg> <?php _e( 'AI Translation', 'wpforo' ) ?>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 5px;"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg> <?php esc_html_e( 'AI Translation', 'wpforo' ) ?>
     </div>
     <div class="wpf-ai-section-content">
         <?php
@@ -88,7 +88,7 @@ WPF()->settings->header( 'ai' );
 <div class="wpf-ai-collapsible-section">
     <div class="wpf-subtitle wpf-ai-section-header">
         <span class="wpf-ai-toggle-icon dashicons dashicons-arrow-down-alt2"></span>
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 5px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg> <?php _e( 'AI Topic Summarization', 'wpforo' ) ?>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 5px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg> <?php esc_html_e( 'AI Topic Summarization', 'wpforo' ) ?>
     </div>
     <div class="wpf-ai-section-content">
         <?php
@@ -105,7 +105,7 @@ WPF()->settings->header( 'ai' );
 <div class="wpf-ai-collapsible-section">
     <div class="wpf-subtitle wpf-ai-section-header">
         <span class="wpf-ai-toggle-icon dashicons dashicons-arrow-down-alt2"></span>
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 5px;"><path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg> <?php _e( 'AI Topic Suggestions', 'wpforo' ) ?>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 5px;"><path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg> <?php esc_html_e( 'AI Topic Suggestions', 'wpforo' ) ?>
     </div>
     <div class="wpf-ai-section-content">
         <?php
@@ -127,7 +127,7 @@ WPF()->settings->header( 'ai' );
 <div class="wpf-ai-collapsible-section">
     <div class="wpf-subtitle wpf-ai-section-header">
         <span class="wpf-ai-toggle-icon dashicons dashicons-arrow-down-alt2"></span>
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 5px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg> <?php _e( 'AI Content Moderation - Spam Detection', 'wpforo' ) ?>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 5px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg> <?php esc_html_e( 'AI Content Moderation - Spam Detection', 'wpforo' ) ?>
     </div>
     <div class="wpf-ai-section-content">
         <?php
@@ -156,8 +156,8 @@ WPF()->settings->header( 'ai' );
         ?>
         <div class="wpf-opt-row" data-wpf-opt="moderation_spam_exempt_usergroups">
             <div class="wpf-opt-name">
-                <label><?php _e( 'Usergroups Not Scanned by AI Antispam', 'wpforo' ); ?></label>
-                <p class="wpf-desc"><?php _e( 'Usergroups with the "Dashboard - Moderate Topics & Posts" permission enabled will skip AI spam detection. Edit usergroup permissions to enable or disable this for each group. The "Front - Can pass moderation" permission is only bypass the default "unapproved" status and the post is being scanned by spam filters.', 'wpforo' ); ?></p>
+                <label><?php esc_html_e( 'Usergroups Not Scanned by AI Antispam', 'wpforo' ); ?></label>
+                <p class="wpf-desc"><?php esc_html_e( 'Usergroups with the "Dashboard - Moderate Topics & Posts" permission enabled will skip AI spam detection. Edit usergroup permissions to enable or disable this for each group. The "Front - Can pass moderation" permission is only bypass the default "unapproved" status and the post is being scanned by spam filters.', 'wpforo' ); ?></p>
             </div>
             <div class="wpf-opt-input">
                 <?php if( ! empty( $aup_groups ) ) : ?>
@@ -169,7 +169,7 @@ WPF()->settings->header( 'ai' );
                         <?php endforeach; ?>
                     </ul>
                 <?php else : ?>
-                    <em style="color: #999;"><?php _e( 'No usergroups have "Dashboard - Moderate Topics & Posts" enabled.', 'wpforo' ); ?></em>
+                    <em style="color: #999;"><?php esc_html_e( 'No usergroups have "Dashboard - Moderate Topics & Posts" enabled.', 'wpforo' ); ?></em>
                 <?php endif; ?>
             </div>
             <div class="wpf-opt-doc">&nbsp;</div>
@@ -185,7 +185,7 @@ WPF()->settings->header( 'ai' );
 <div class="wpf-ai-collapsible-section">
     <div class="wpf-subtitle wpf-ai-section-header">
         <span class="wpf-ai-toggle-icon dashicons dashicons-arrow-down-alt2"></span>
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 5px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg> <?php _e( 'AI Content Moderation - Content Safety & Toxicity Detection', 'wpforo' ) ?>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 5px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg> <?php esc_html_e( 'AI Content Moderation - Content Safety & Toxicity Detection', 'wpforo' ) ?>
     </div>
     <div class="wpf-ai-section-content">
         <?php
@@ -210,11 +210,11 @@ WPF()->settings->header( 'ai' );
         $legal_settings = WPF()->settings->legal;
         $policy_enabled = ! empty( $legal_settings['checkbox_forum_privacy'] );
         $policy_text = trim( $legal_settings['forum_privacy_text'] ?? '' );
-        $policy_word_count = $policy_enabled && $policy_text ? str_word_count( strip_tags( $policy_text ) ) : 0;
+        $policy_word_count = $policy_enabled && $policy_text ? str_word_count( wp_strip_all_tags( $policy_text ) ) : 0;
 
         $rules_enabled = ! empty( $legal_settings['rules_checkbox'] );
         $rules_text = trim( $legal_settings['rules_text'] ?? '' );
-        $rules_word_count = $rules_enabled && $rules_text ? str_word_count( strip_tags( $rules_text ) ) : 0;
+        $rules_word_count = $rules_enabled && $rules_text ? str_word_count( wp_strip_all_tags( $rules_text ) ) : 0;
 
         // Get all pages for custom policy/rules dropdowns
         $pages = get_pages( [ 'post_status' => 'publish', 'sort_column' => 'post_title' ] );
@@ -318,9 +318,9 @@ $wpf_ai_bot_reply_available = isset( WPF()->ai_client ) && WPF()->ai_client->is_
 <div class="wpf-ai-collapsible-section">
     <div class="wpf-subtitle wpf-ai-section-header">
         <span class="wpf-ai-toggle-icon dashicons dashicons-arrow-down-alt2"></span>
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 5px;"><rect width="18" height="10" x="3" y="11" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><path d="M8 16h0"/><path d="M16 16h0"/><path d="m2 2 2 2"/><path d="m22 2-2 2"/></svg> <?php _e( 'AI Bot Reply', 'wpforo' ) ?>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 5px;"><rect width="18" height="10" x="3" y="11" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><path d="M8 16h0"/><path d="M16 16h0"/><path d="m2 2 2 2"/><path d="m22 2-2 2"/></svg> <?php esc_html_e( 'AI Bot Reply', 'wpforo' ) ?>
         <?php if ( ! $wpf_ai_bot_reply_available ) : ?>
-            <span class="wpf-plan-badge wpf-plan-professional" style="margin-left: 8px; font-size: 11px; padding: 2px 8px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; border-radius: 10px; font-weight: 500;"><?php _e( 'Professional', 'wpforo' ); ?></span>
+            <span class="wpf-plan-badge wpf-plan-professional" style="margin-left: 8px; font-size: 11px; padding: 2px 8px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; border-radius: 10px; font-weight: 500;"><?php esc_html_e( 'Professional', 'wpforo' ); ?></span>
         <?php endif; ?>
     </div>
     <div class="wpf-ai-section-content">
@@ -338,7 +338,7 @@ $wpf_ai_bot_reply_available = isset( WPF()->ai_client ) && WPF()->ai_client->is_
 
             <div class="wpf-opt-row wpf-opt-subheader">
                 <div class="wpf-opt-name">
-                    <label style="font-weight: 600; color: #1d2327;"><?php _e( 'Bot Settings', 'wpforo' ); ?></label>
+                    <label style="font-weight: 600; color: #1d2327;"><?php esc_html_e( 'Bot Settings', 'wpforo' ); ?></label>
                 </div>
             </div>
 
@@ -347,7 +347,7 @@ $wpf_ai_bot_reply_available = isset( WPF()->ai_client ) && WPF()->ai_client->is_
             <!-- Bot Reply User - Custom autocomplete search field -->
             <div class="wpf-opt-row">
                 <div class="wpf-opt-name">
-                    <label for="wpforo-ai-bot-user-search"><?php _e( 'Bot Reply User', 'wpforo' ); ?></label>
+                    <label for="wpforo-ai-bot-user-search"><?php esc_html_e( 'Bot Reply User', 'wpforo' ); ?></label>
                 </div>
                 <div class="wpf-opt-input">
                     <div class="wpforo-ai-user-search-wrapper" style="max-width: 400px;">
@@ -380,7 +380,7 @@ $wpf_ai_bot_reply_available = isset( WPF()->ai_client ) && WPF()->ai_client->is_
                         <div class="wpforo-ai-user-search-results"></div>
                     </div>
                     <?php wp_nonce_field( 'wpforo_ai_bot_user_search', 'wpforo_ai_bot_user_nonce' ); ?>
-                    <p class="wpf-info"><?php _e( 'Select the WordPress user account that will be used for bot-generated replies. Create a dedicated user account for the bot.', 'wpforo' ); ?></p>
+                    <p class="wpf-info"><?php esc_html_e( 'Select the WordPress user account that will be used for bot-generated replies. Create a dedicated user account for the bot.', 'wpforo' ); ?></p>
                 </div>
                 <div class="wpf-opt-doc">&nbsp;</div>
             </div>
@@ -392,12 +392,12 @@ $wpf_ai_bot_reply_available = isset( WPF()->ai_client ) && WPF()->ai_client->is_
         <?php else : ?>
             <div class="wpf-opt-row">
                 <div class="wpf-opt-name">
-                    <label><?php _e( 'Upgrade Required', 'wpforo' ); ?></label>
+                    <label><?php esc_html_e( 'Upgrade Required', 'wpforo' ); ?></label>
                 </div>
                 <div class="wpf-opt-input">
                     <p style="color: #666; margin: 0;">
-                        <?php _e( 'AI Bot Reply and Reply Suggestion is available on Professional plan and higher.', 'wpforo' ); ?>
-                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'ai#wpforo-ai-plans' ) ) ); ?>" style="margin-left: 5px;"><?php _e( 'View Plans', 'wpforo' ); ?> →</a>
+                        <?php esc_html_e( 'AI Bot Reply and Reply Suggestion is available on Professional plan and higher.', 'wpforo' ); ?>
+                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'ai#wpforo-ai-plans' ) ) ); ?>" style="margin-left: 5px;"><?php esc_html_e( 'View Plans', 'wpforo' ); ?> →</a>
                     </p>
                 </div>
                 <div class="wpf-opt-doc">&nbsp;</div>
@@ -415,9 +415,9 @@ $wpf_ai_chatbot_available = isset( WPF()->ai_client ) && WPF()->ai_client->is_fe
 <div class="wpf-ai-collapsible-section">
     <div class="wpf-subtitle wpf-ai-section-header">
         <span class="wpf-ai-toggle-icon dashicons dashicons-arrow-down-alt2"></span>
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 5px;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/></svg> <?php _e( 'AI Chat Assistant', 'wpforo' ) ?>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 5px;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/></svg> <?php esc_html_e( 'AI Chat Assistant', 'wpforo' ) ?>
         <?php if ( ! $wpf_ai_chatbot_available ) : ?>
-            <span class="wpf-plan-badge wpf-plan-professional" style="margin-left: 8px; font-size: 11px; padding: 2px 8px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; border-radius: 10px; font-weight: 500;"><?php _e( 'Business', 'wpforo' ); ?></span>
+            <span class="wpf-plan-badge wpf-plan-professional" style="margin-left: 8px; font-size: 11px; padding: 2px 8px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; border-radius: 10px; font-weight: 500;"><?php esc_html_e( 'Business', 'wpforo' ); ?></span>
         <?php endif; ?>
     </div>
     <div class="wpf-ai-section-content">
@@ -438,12 +438,12 @@ $wpf_ai_chatbot_available = isset( WPF()->ai_client ) && WPF()->ai_client->is_fe
         <?php else : ?>
             <div class="wpf-opt-row">
                 <div class="wpf-opt-name">
-                    <label><?php _e( 'Upgrade Required', 'wpforo' ); ?></label>
+                    <label><?php esc_html_e( 'Upgrade Required', 'wpforo' ); ?></label>
                 </div>
                 <div class="wpf-opt-input">
                     <p style="color: #666; margin: 0;">
-                        <?php _e( 'AI Chat Assistant is available on Professional plan and higher.', 'wpforo' ); ?>
-                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'ai#wpforo-ai-plans' ) ) ); ?>" style="margin-left: 5px;"><?php _e( 'View Plans', 'wpforo' ); ?> →</a>
+                        <?php esc_html_e( 'AI Chat Assistant is available on Professional plan and higher.', 'wpforo' ); ?>
+                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . wpforo_prefix_slug( 'ai#wpforo-ai-plans' ) ) ); ?>" style="margin-left: 5px;"><?php esc_html_e( 'View Plans', 'wpforo' ); ?> →</a>
                     </p>
                 </div>
                 <div class="wpf-opt-doc">&nbsp;</div>
@@ -456,11 +456,11 @@ $wpf_ai_chatbot_available = isset( WPF()->ai_client ) && WPF()->ai_client->is_fe
 <div class="wpf-ai-collapsible-section">
     <div class="wpf-subtitle wpf-ai-section-header">
         <span class="wpf-ai-toggle-icon dashicons dashicons-arrow-down-alt2"></span>
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 5px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> <?php _e( 'Rate Limiting', 'wpforo' ) ?>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 5px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> <?php esc_html_e( 'Rate Limiting', 'wpforo' ) ?>
     </div>
     <div class="wpf-ai-section-content">
         <p class="wpf-info" style="margin: 10px 0 20px 0;">
-            <?php _e( 'Limit how many AI requests guests and logged-in users can make per day. Moderators are exempt from these limits.', 'wpforo' ); ?>
+            <?php esc_html_e( 'Limit how many AI requests guests and logged-in users can make per day. Moderators are exempt from these limits.', 'wpforo' ); ?>
         </p>
 
         <?php
@@ -477,9 +477,9 @@ $wpf_ai_chatbot_available = isset( WPF()->ai_client ) && WPF()->ai_client->is_fe
         <table class="wpf-rate-limits-table" style="width: 100%; border-collapse: collapse; margin-bottom: 15px;">
             <thead>
                 <tr style="background: #f8f9fa;">
-                    <th style="text-align: left; padding: 10px; font-weight: 600; border-bottom: 2px solid #e0e0e0;"><?php _e( 'Feature', 'wpforo' ); ?></th>
-                    <th style="text-align: center; padding: 10px; font-weight: 600; border-bottom: 2px solid #e0e0e0; width: 150px;"><?php _e( 'Guest Limit/Day', 'wpforo' ); ?></th>
-                    <th style="text-align: center; padding: 10px; font-weight: 600; border-bottom: 2px solid #e0e0e0; width: 150px;"><?php _e( 'User Limit/Day', 'wpforo' ); ?></th>
+                    <th style="text-align: left; padding: 10px; font-weight: 600; border-bottom: 2px solid #e0e0e0;"><?php esc_html_e( 'Feature', 'wpforo' ); ?></th>
+                    <th style="text-align: center; padding: 10px; font-weight: 600; border-bottom: 2px solid #e0e0e0; width: 150px;"><?php esc_html_e( 'Guest Limit/Day', 'wpforo' ); ?></th>
+                    <th style="text-align: center; padding: 10px; font-weight: 600; border-bottom: 2px solid #e0e0e0; width: 150px;"><?php esc_html_e( 'User Limit/Day', 'wpforo' ); ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -496,7 +496,7 @@ $wpf_ai_chatbot_available = isset( WPF()->ai_client ) && WPF()->ai_client->is_fe
                     <td style="padding: 12px 10px;">
                         <strong><?php echo esc_html( $feature_label ); ?></strong>
                         <?php if ( $feature_key === 'chatbot' ) : ?>
-                            <span style="color: #999; font-size: 12px; margin-left: 5px;"><?php _e( '(login required)', 'wpforo' ); ?></span>
+                            <span style="color: #999; font-size: 12px; margin-left: 5px;"><?php esc_html_e( '(login required)', 'wpforo' ); ?></span>
                         <?php endif; ?>
                     </td>
                     <td style="text-align: center; padding: 10px;">
@@ -522,8 +522,8 @@ $wpf_ai_chatbot_available = isset( WPF()->ai_client ) && WPF()->ai_client->is_fe
         </table>
 
         <p class="wpf-desc" style="color: #666; margin: 0;">
-            <strong><?php _e( 'Note:', 'wpforo' ); ?></strong>
-            <?php _e( 'Set to 0 to disable access for that user type. Moderators (users with "ms" permission) are always unlimited. Limits reset daily at midnight.', 'wpforo' ); ?>
+            <strong><?php esc_html_e( 'Note:', 'wpforo' ); ?></strong>
+            <?php esc_html_e( 'Set to 0 to disable access for that user type. Moderators (users with "ms" permission) are always unlimited. Limits reset daily at midnight.', 'wpforo' ); ?>
         </p>
     </div>
 </div>

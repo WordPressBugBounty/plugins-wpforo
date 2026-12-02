@@ -62,10 +62,32 @@ class AdminPage {
      */
     public function add_context( Config $config ): void {
         add_action( $config->get_dashboard_menu_hook(), function( $parent_slug ) use ( $config ) {
+            $slug    = $config->get_core_plugin_slug();
+            $default = __( 'News & Emails', 'gvectors' );
+
+            /**
+             * Label of the News & Emails item in the dashboard menu.
+             *
+             * Every host plugin (wpForo, wpDiscuz…) gets its own menu item, so check
+             * $core_plugin_slug and change only your own plugin's label.
+             *
+             * @param string $menu_title       Default label
+             * @param string $core_plugin_slug Slug of the host plugin this menu item belongs to
+             * @param string $parent_slug      Slug of the parent dashboard menu
+             */
+            $menu_title = apply_filters( 'gvectors_news_menu_title', $default, $slug, $parent_slug );
+            if( ! is_string( $menu_title ) || '' === trim( $menu_title ) ) $menu_title = $default;
+
+            /**
+             * Title of the News & Emails page (the browser tab title). Same arguments as above.
+             */
+            $page_title = apply_filters( 'gvectors_news_page_title', $default, $slug, $parent_slug );
+            if( ! is_string( $page_title ) || '' === trim( $page_title ) ) $page_title = $default;
+
             add_submenu_page(
                 $parent_slug,
-                __( 'News & Emails', 'gvectors' ),
-                __( 'News & Emails', 'gvectors' ),
+                $page_title,
+                $menu_title,
                 'activate_plugins',
                 $config->get_settings_page_slug(),
                 function() {
@@ -137,7 +159,7 @@ class AdminPage {
         foreach( PrefsService::CHANNELS as $channel ) {
             $enabled[ $channel ] = [];
             foreach( PrefsService::channel_categories( $channel ) as $category ) {
-                if( ! empty( $_POST[ 'gv_' . $scope . '_' . $channel . '_' . $category ] ) ) {
+                if( ! empty( $_POST[ 'gv_' . $scope . '_' . $channel . '_' . $category ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Helper for the save handlers, which call check_admin_referer() first.
                     $enabled[ $channel ][] = $category;
                 }
             }
@@ -151,7 +173,7 @@ class AdminPage {
      * submitted from (each registered plugin has its own menu entry).
      */
     private function get_return_url(): string {
-        $requested = isset( $_POST['gv_return'] ) ? sanitize_key( $_POST['gv_return'] ) : '';
+        $requested = isset( $_POST['gv_return'] ) ? sanitize_key( $_POST['gv_return'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Helper for the save handlers, which call check_admin_referer() first.
         foreach( NewsModule::get_contexts() as $config ) {
             if( $requested === $config->get_settings_page_slug() ) {
                 return $config->get_settings_page_url();
@@ -221,6 +243,7 @@ class AdminPage {
     }
 
     private function render_page(): void {
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request parameters that select what this admin screen displays.
         if( ! current_user_can( 'activate_plugins' ) ) return;
 
         $user       = wp_get_current_user();
@@ -307,5 +330,6 @@ class AdminPage {
             </form>
         </div>
         <?php
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 }

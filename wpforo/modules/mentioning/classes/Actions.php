@@ -106,7 +106,7 @@ class Actions {
 	public function mute() {
 		wpforo_verify_nonce( 'wpforo_mute_mentions' );
 		if( WPF()->current_userid && WPF()->current_object['user_is_same_current_user'] ) {
-			$is_mention_muted = ! (int) wpfval( $_POST, 'currentstate' );
+			$is_mention_muted = ! (int) wpfval( $_POST, 'currentstate' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in this function by wpforo_verify_nonce().
 			$r = WPF()->member->update_profile_field( WPF()->current_userid, 'is_mention_muted', $is_mention_muted );
 			if( $r !== false ) wp_send_json_success( [
 				'ico'          => WPF()->sbscrb->Mentioning->Template->get_currentstate_ico( $is_mention_muted ),

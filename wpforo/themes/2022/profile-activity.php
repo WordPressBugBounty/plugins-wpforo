@@ -32,7 +32,7 @@ $activities = (array) wpfval( WPF()->current_object, 'activities' );
                         <div class="wpf-activity-top">
                             <div class="wpf-activity-title">
                                 <a href="<?php echo esc_url_raw( WPF()->topic->get_url( $activity['topicid'] ) ) ?>">
-									<?php echo $activity['title'] ?>
+									<?php echo esc_html( $activity['title'] ) ?>
                                 </a>
                             </div>
                             <div class="wpf-activity-date">
@@ -44,17 +44,17 @@ $activities = (array) wpfval( WPF()->current_object, 'activities' );
                             <div class="wpf-activity-forum">
 								<?php $forum_icon = ( isset( $forum['icon'] ) && $forum['icon'] ) ? $forum['icon'] : 'fas fa-comments'; ?>
                                 <i class="<?php echo esc_attr( $forum_icon ) ?>" style="color: <?php echo esc_attr( $forum['color'] ) ?>"></i>
-                                <a href="<?php echo esc_url_raw( $forum['url'] ) ?>"><?php echo $forum['title'] ?></a>
+                                <a href="<?php echo esc_url_raw( $forum['url'] ) ?>"><?php echo esc_html( $forum['title'] ) ?></a>
                             </div>
                         </div>
                         <div class="wpf-activity-stat">
                             <div>
 								<?php wpforo_phrase( 'Replies:' ); ?>
-								<?php echo -- $topic['posts'] ?>
+								<?php echo esc_html( -- $topic['posts'] ) ?>
                             </div>
                             <div>
 								<?php wpforo_phrase( 'Views:' ); ?>
-								<?php echo $topic['views'] ?>
+								<?php echo esc_html( $topic['views'] ) ?>
                             </div>
                         </div>
                     </div>
@@ -71,9 +71,9 @@ $activities = (array) wpfval( WPF()->current_object, 'activities' );
                         <div class="wpf-activity-top">
                             <div class="wpf-activity-title">
                                 <a href="<?php echo esc_url_raw( WPF()->post->get_url( $activity['postid'] ) ) ?>">
-									<?php echo $activity['title'] ?>
+									<?php echo esc_html( $activity['title'] ) ?>
                                 </a>
-                                <p><?php echo wpforo_text( $activity['body'], 150, false ) ?></p>
+                                <p><?php echo esc_html( wpforo_text( $activity['body'], 150, false ) ) ?></p>
                             </div>
                             <div class="wpf-activity-date">
 								<?php wpforo_date( $activity['created'] ); ?>
@@ -84,7 +84,7 @@ $activities = (array) wpfval( WPF()->current_object, 'activities' );
                             <div class="wpf-activity-forum">
 								<?php $forum_icon = ( isset( $forum['icon'] ) && $forum['icon'] ) ? $forum['icon'] : 'fas fa-comments'; ?>
                                 <i class="<?php echo esc_attr( $forum_icon ) ?>" style="color: <?php echo esc_attr( $forum['color'] ) ?>"></i>
-                                <a href="<?php echo esc_url_raw( $forum['url'] ) ?>"><?php echo $forum['title'] ?></a>
+                                <a href="<?php echo esc_url_raw( $forum['url'] ) ?>"><?php echo esc_html( $forum['title'] ) ?></a>
                             </div>
                         </div>
                     </div>

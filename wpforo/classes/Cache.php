@@ -70,7 +70,7 @@ class Cache {
 		if( $type === 'html' ) {
 			$ug = WPF()->current_user_groupid;
 
-			return md5( preg_replace( '#(.+)\#.+?$#is', '$1', (string) $_SERVER['REQUEST_URI'] ) . $ug );
+			return md5( preg_replace( '#(.+)\#.+?$#is', '$1', (string) ( $_SERVER['REQUEST_URI'] ?? '' ) ) . $ug ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only hashed with md5() to build a cache key; never output or stored.
 		}
 	}
 
@@ -398,14 +398,14 @@ class Cache {
 		foreach( $glob as $item ) {
 			if( strpos( (string) $item, 'index.html' ) !== false || strpos( (string) $item, '.htaccess' ) !== false ) continue;
 			if( ! is_dir( $item ) && file_exists( $item ) ) {
-				@unlink( $item );
+				wp_delete_file( $item );
 			}
 		}
 	}
 
 	public function clean_file( $file ) {
 		if( ! is_dir( $file ) && file_exists( $file ) ) {
-			@unlink( $file );
+			wp_delete_file( $file );
 		}
 	}
 
@@ -478,15 +478,25 @@ class Cache {
 		if( empty( $files ) ) $files = glob( $directory_ws );
 		if( empty( $files ) ) return;
 
+		// Read each modification time once. Another request may delete a cache file between glob() and this
+		// line (two visitors can trigger the clean-up at the same moment): such a file is simply left out,
+		// instead of raising "filemtime(): stat failed" in the middle of the sort
+		$mtimes = [];
+		foreach( $files as $file ) {
+			if( ! file_exists( $file ) ) continue;
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- The file can vanish right after the check above; a missing file is not an error here.
+			$mtime = @filemtime( $file );
+			if( $mtime !== false ) $mtimes[ $file ] = $mtime;
+		}
+		if( ! $mtimes ) return;
+
 		// Sort by modification time (oldest first)
-		usort( $files, function( $a, $b ) {
-			return filemtime( $a ) - filemtime( $b );
-		});
+		asort( $mtimes, SORT_NUMERIC );
 
 		// Delete oldest 50%
-		foreach( array_slice( $files, 0, $delete_count ) as $file ) {
+		foreach( array_slice( array_keys( $mtimes ), 0, $delete_count ) as $file ) {
 			if( strpos( (string) $file, 'index.html' ) !== false || strpos( (string) $file, '.htaccess' ) !== false ) continue;
-			if( ! is_dir( $file ) && file_exists( $file ) ) @unlink( $file );
+			if( ! is_dir( $file ) && file_exists( $file ) ) wp_delete_file( $file );
 		}
 	}
 

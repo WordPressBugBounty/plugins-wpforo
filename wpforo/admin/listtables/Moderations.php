@@ -2,6 +2,8 @@
 
 namespace wpforo\admin\listtables;
 
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 use WP_List_Table;
 
 require_once( ABSPATH . 'wp-admin/includes/template.php' );
@@ -261,6 +263,7 @@ class Moderations extends WP_List_Table {
 	 * @uses $this->set_pagination_args()
 	 **************************************************************************/
 	function prepare_items() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 		/**
 		 * First, lets decide how many records per page to show
 		 */
@@ -321,10 +324,11 @@ class Moderations extends WP_List_Table {
 			                            'per_page'    => $per_page,                     //WE have to determine how many items to show on a page
 			                            'total_pages' => ceil( $items_count / $per_page )   //WE have to calculate the total number of pages
 		                            ] );
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 
 	public function get_filter_by_status_var() {
-		$filter_by_status = wpfval( $_REQUEST, 'filter_by_status' );
+		$filter_by_status = wpfval( $_REQUEST, 'filter_by_status' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 		if( ! is_null( $filter_by_status ) && $filter_by_status !== '-1' ) {
 			$status = intval( $filter_by_status );
 		} else {
@@ -335,13 +339,13 @@ class Moderations extends WP_List_Table {
 	}
 
     public function get_filter_by_type_var() {
-		$filter_by_type = wpfval( $_REQUEST, 'filter_by_type' );
+		$filter_by_type = wpfval( $_REQUEST, 'filter_by_type' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 
 	    return in_array( $filter_by_type, [ 'topic', 'reply' ], true ) ? $filter_by_type : '';
 	}
 
 	public function get_filter_by_userid_var() {
-		$filter_by_userid = wpfval( $_REQUEST, 'filter_by_userid' );
+		$filter_by_userid = wpfval( $_REQUEST, 'filter_by_userid' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only request parameter; nothing is changed based on it.
 		if( ! is_null( $filter_by_userid ) && $filter_by_userid !== '-1' ) {
 			$userid = wpforo_bigintval( $filter_by_userid );
 		} else {
@@ -355,7 +359,7 @@ class Moderations extends WP_List_Table {
 		?>
         <label>
             <select name="filter_by_userid">
-                <option value="-1">-- <?php _e( 'All Users', 'wpforo' ); ?> --</option>
+                <option value="-1">-- <?php esc_html_e( 'All Users', 'wpforo' ); ?> --</option>
 
 				<?php
 				if( $userids = WPF()->moderation->get_distinct_userids( $this->get_filter_by_status_var() ) ) {
@@ -364,7 +368,7 @@ class Moderations extends WP_List_Table {
 						$userid   = wpforo_bigintval( $userid );
 						$userdata = get_userdata( $userid );
 						?>
-                        <option value="<?php echo $userid ?>" <?php echo( $current_userid === $userid ? 'selected' : '' ) ?> > <?php echo( ! empty( $userdata->user_nicename ) ? urldecode( $userdata->user_nicename ) : $userid ) ?> </option>
+                        <option value="<?php echo esc_attr( $userid ) ?>" <?php echo( $current_userid === $userid ? 'selected' : '' ) ?> > <?php echo( ! empty( $userdata->user_nicename ) ? esc_html( urldecode( $userdata->user_nicename ) ) : esc_html( $userid ) ) ?> </option>
 						<?php
 					}
 				}
@@ -393,9 +397,9 @@ class Moderations extends WP_List_Table {
         ?>
 		<label>
             <select name="filter_by_type">
-                <option value="">-- <?php _e('All', 'wpforo') ?> --</option>
-                <option value="topic" <?php echo( $filter_by_type === 'topic' ? 'selected' : '' ) ?>><?php _e('Topic', 'wpforo') ?></option>
-                <option value="reply" <?php echo( $filter_by_type === 'reply' ? 'selected' : '' ) ?>><?php _e('Reply', 'wpforo') ?></option>
+                <option value="">-- <?php esc_html_e('All', 'wpforo') ?> --</option>
+                <option value="topic" <?php echo( $filter_by_type === 'topic' ? 'selected' : '' ) ?>><?php esc_html_e('Topic', 'wpforo') ?></option>
+                <option value="reply" <?php echo( $filter_by_type === 'reply' ? 'selected' : '' ) ?>><?php esc_html_e('Reply', 'wpforo') ?></option>
             </select>
         </label>
         <?php
@@ -600,7 +604,7 @@ class Moderations extends WP_List_Table {
 		<div class="wpf-mod-report wpf-mod-report-ai wpf-mod-status-<?php echo esc_attr( $status_class ); ?>" data-type="<?php echo esc_attr( $mod_type ); ?>">
 			<div class="wpf-mod-report-type">
 				<span class="wpf-mod-type-icon" style="color: <?php echo esc_attr( $config['color'] ); ?>">
-					<?php echo $config['icon']; ?>
+					<?php echo $config['icon']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static inline SVG icon defined in code. ?>
 				</span>
 				<span class="wpf-mod-type-label"><?php echo esc_html( $config['label'] ); ?></span>
 			</div>
@@ -608,23 +612,23 @@ class Moderations extends WP_List_Table {
 				<div class="wpf-mod-report-header">
 					<span class="wpf-mod-status wpf-mod-status-<?php echo esc_attr( $status_class ); ?>"><?php echo esc_html( $status_label ); ?></span>
 					<?php if( $is_ai ) : ?>
-						<span class="wpf-mod-score"><?php printf( __( 'Score: %d%%', 'wpforo' ), $score ); ?></span>
-						<span class="wpf-mod-confidence"><?php printf( __( 'Confidence: %d%%', 'wpforo' ), round( $confidence * 100 ) ); ?></span>
+						<span class="wpf-mod-score"><?php printf( /* translators: %d: score */ esc_html__( 'Score: %d%%', 'wpforo' ), esc_html( $score ) ); ?></span>
+						<span class="wpf-mod-confidence"><?php printf( /* translators: %d: round */ esc_html__( 'Confidence: %d%%', 'wpforo' ), esc_html( round( $confidence * 100 ) ) ); ?></span>
 					<?php else : ?>
-						<span class="wpf-mod-score"><?php _e( 'Score: -', 'wpforo' ); ?></span>
+						<span class="wpf-mod-score"><?php esc_html_e( 'Score: -', 'wpforo' ); ?></span>
 					<?php endif; ?>
-					<span class="wpf-mod-action"><?php printf( __( 'Action: %s', 'wpforo' ), $action_label ); ?></span>
+					<span class="wpf-mod-action"><?php printf( /* translators: %s: action label */ esc_html__( 'Action: %s', 'wpforo' ), esc_html( $action_label ) ); ?></span>
 				</div>
 
 				<?php if( ! empty( $summary ) ) : ?>
 				<div class="wpf-mod-report-summary">
-					<strong><?php _e( 'Summary:', 'wpforo' ); ?></strong> <?php echo esc_html( $summary ); ?>
+					<strong><?php esc_html_e( 'Summary:', 'wpforo' ); ?></strong> <?php echo esc_html( $summary ); ?>
 				</div>
 				<?php endif; ?>
 
 				<?php if( ! empty( $indicators ) && is_array( $indicators ) ) : ?>
 				<div class="wpf-mod-report-indicators">
-					<strong><?php _e( 'Indicators:', 'wpforo' ); ?></strong>
+					<strong><?php esc_html_e( 'Indicators:', 'wpforo' ); ?></strong>
 					<ul class="wpf-mod-indicator-list">
 						<?php foreach( $indicators as $indicator ) : ?>
 						<li class="wpf-mod-indicator wpf-mod-severity-<?php echo esc_attr( strtolower( $indicator['severity'] ?? 'medium' ) ); ?>">
@@ -640,12 +644,12 @@ class Moderations extends WP_List_Table {
 
 				<div class="wpf-mod-report-meta">
 					<?php if( $is_ai ) : ?>
-					<span class="wpf-mod-quality"><?php printf( __( 'AI executor: %s', 'wpforo' ), $quality_label ); ?></span>
+					<span class="wpf-mod-quality"><?php printf( /* translators: %s: quality label */ esc_html__( 'AI executor: %s', 'wpforo' ), esc_html( $quality_label ) ); ?></span>
 					<?php if( $credits > 0 ) : ?>
-					<span class="wpf-mod-credits"><?php printf( _n( '%d credit', '%d credits', $credits, 'wpforo' ), $credits ); ?></span>
+					<span class="wpf-mod-credits"><?php printf( /* translators: 1: credits, 2: number */ esc_html( _n( '%d credit', '%d credits', $credits, 'wpforo' ) ), esc_html( $credits ) ); ?></span>
 					<?php endif; ?>
 					<?php if( $context_used ) : ?>
-					<span class="wpf-mod-context"><?php _e( 'Context-aware', 'wpforo' ); ?></span>
+					<span class="wpf-mod-context"><?php esc_html_e( 'Context-aware', 'wpforo' ); ?></span>
 					<?php endif; ?>
 					<?php endif; ?>
 					<?php if( ! empty( $created ) ) : ?>
@@ -669,7 +673,7 @@ class Moderations extends WP_List_Table {
 				<span class="wpf-mod-type-icon" style="color: #0d6efd;">
 					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
 				</span>
-				<span class="wpf-mod-type-label"><?php _e( 'wpForo Antispam', 'wpforo' ); ?></span>
+				<span class="wpf-mod-type-label"><?php esc_html_e( 'wpForo Antispam', 'wpforo' ); ?></span>
 			</div>
 			<div class="wpf-mod-report-content">
 				<div class="wpf-mod-report-header">

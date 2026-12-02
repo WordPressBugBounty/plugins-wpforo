@@ -18,6 +18,8 @@
  *    unnecessary API calls to the old server and conflicting update checks.
  */
 
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 if( ! class_exists( 'GVT_API_Manager' ) ) {
 	/**
 	 * Dummy GVT_API_Manager class.

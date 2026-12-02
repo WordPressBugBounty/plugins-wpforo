@@ -11,22 +11,22 @@ class Template {
 	
 	private function init_hooks() {
 		add_action( 'wpforo_post_footer_start', function( $post ) {
-			echo $this->like_button( $post );
+			echo $this->like_button( $post ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
 		} );
 		add_action( 'wpforo_post_content_end', function( $post ) {
-			echo $this->like_button( $post );
+			echo $this->like_button( $post ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
 		} );
 		add_action( 'wpforo_post_bottom_start', function( $post, $topic, $forum, $layout ) {
-			if( $layout === 1 ) echo $this->like_button( $post ) . '&nbsp;&nbsp;&nbsp;';
+			if( $layout === 1 ) echo $this->like_button( $post ) . '&nbsp;&nbsp;&nbsp;'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
 		},          1, 4 );
 		add_action( 'wpforo_post_bottom_start', function( $post, $topic, $forum, $layout ) {
-			if( $layout === 1 ) echo '<div class="reacted-users">' . $this->likers( $post['postid'] ) . '</div>';
+			if( $layout === 1 ) echo '<div class="reacted-users">' . $this->likers( $post['postid'] ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
 		},          2, 4 );
 		add_action( 'wpforo_post_bottom_end', function( $post ) {
-			echo '<div class="reacted-users">' . $this->likers( $post['postid'] ) . '</div>';
+			echo '<div class="reacted-users">' . $this->likers( $post['postid'] ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
 		} );
 		add_action( 'wpforo_post_footer_bottom_start', function( $post ) {
-			echo '<div class="reacted-users">' . $this->likers( $post['postid'] ) . '</div>';
+			echo '<div class="reacted-users">' . $this->likers( $post['postid'] ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML markup built by the called method.
 		} );
 	}
 	

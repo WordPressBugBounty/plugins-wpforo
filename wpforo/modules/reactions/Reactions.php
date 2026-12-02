@@ -167,9 +167,9 @@ class Reactions {
 		$reaction['postid']      = wpforo_bigintval( $reaction['postid'] );
 		$reaction['post_userid'] = wpforo_bigintval( $reaction['post_userid'] );
 		$reaction['reaction']    = intval( $reaction['reaction'] );
-		$reaction['name']        = trim( strip_tags( (string) $reaction['name'] ) );
+		$reaction['name']        = trim( wp_strip_all_tags( (string) $reaction['name'] ) );
 		$reaction['email']       = sanitize_email( (string) $reaction['email'] );
-		if( ! ( $reaction['type'] = trim( strip_tags( (string) $reaction['type'] ) ) ) ) $reaction['type'] = 'up';
+		if( ! ( $reaction['type'] = trim( wp_strip_all_tags( (string) $reaction['type'] ) ) ) ) $reaction['type'] = 'up';
 		
 		return $reaction;
 	}
@@ -180,10 +180,10 @@ class Reactions {
 		if( isset( $reaction['postid'] ) ) $reaction['postid'] = wpforo_bigintval( $reaction['postid'] );
 		if( isset( $reaction['post_userid'] ) ) $reaction['post_userid'] = wpforo_bigintval( $reaction['post_userid'] );
 		if( isset( $reaction['reaction'] ) ) $reaction['reaction'] = intval( $reaction['reaction'] );
-		if( isset( $reaction['name'] ) ) $reaction['name'] = trim( strip_tags( (string) $reaction['name'] ) );
+		if( isset( $reaction['name'] ) ) $reaction['name'] = trim( wp_strip_all_tags( (string) $reaction['name'] ) );
 		if( isset( $reaction['email'] ) ) $reaction['email'] = sanitize_email( $reaction['email'] );
 		if( isset( $reaction['type'] ) ) {
-			if( ! ( $reaction['type'] = trim( strip_tags( (string) $reaction['type'] ) ) ) ) $reaction['type'] = 'up';
+			if( ! ( $reaction['type'] = trim( wp_strip_all_tags( (string) $reaction['type'] ) ) ) ) $reaction['type'] = 'up';
 		}
 		
 		return $reaction;

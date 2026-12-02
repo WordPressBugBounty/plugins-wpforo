@@ -92,7 +92,7 @@ if ( $wpf_ai_assistant_enabled ) {
 				<?php do_action( 'wpforo_before_search_toggle' ); ?>
 				<?php if( wpforo_setting( 'components', 'top_bar_search' ) && !$wpf_ai_assistant_open ): ?>
                     <div class="wpf-search-form">
-                        <form action="<?php echo wpforo_home_url() ?>" method="get">
+                        <form action="<?php echo esc_url( wpforo_home_url() ) ?>" method="get">
 							<?php wpforo_make_hidden_fields_from_url( wpforo_home_url() ) ?>
                             <i class="fas fa-search"></i><input class="wpf-search-field" name="wpfs" type="text" value="" style="margin-right:10px;"/>
                         </form>

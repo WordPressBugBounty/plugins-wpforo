@@ -16,10 +16,10 @@ $cover_styles = wpforo_get_forum_cover_styles( $cat );
 ?>
 
 <div class="wpfl-2 wpforo-section">
-    <div class="wpforo-category" <?php echo $cover_styles['cover'] ?>>
-        <div class="wpforo-cat-panel" <?php echo $cover_styles['blur'] ?>>
-            <div class="cat-title" title="<?php echo esc_attr( strip_tags( $cat['description'] ) ); ?>">
-                <span class="cat-name" <?php echo $cover_styles['title'] ?>><?php echo esc_html( $cat['title'] ); ?></span>
+    <div class="wpforo-category" <?php echo $cover_styles['cover'] // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Inline style attribute built in wpforo_get_forum_cover_styles(), URL passed through esc_attr(). ?>>
+        <div class="wpforo-cat-panel" <?php echo $cover_styles['blur'] // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Inline style attribute built in wpforo_get_forum_cover_styles(), URL passed through esc_attr(). ?>>
+            <div class="cat-title" title="<?php echo esc_attr( wp_strip_all_tags( $cat['description'] ) ); ?>">
+                <span class="cat-name" <?php echo $cover_styles['title'] ?>><?php echo esc_html( $cat['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Inline style attribute built in wpforo_get_forum_cover_styles(), URL passed through esc_attr(). ?></span>
             </div>
 			<?php if( WPF()->current_object['template'] === 'forum' ) wpforo_template_add_topic_button( $cat['forumid'] ); ?>
         </div>
@@ -42,7 +42,7 @@ $cover_styles = wpforo_get_forum_cover_styles( $cat );
 		$sum_of_topics_posts = wpforo_get_sum_of_topics_posts( $forum['forumid'] );
 		?>
 
-        <div id="wpf-forum-<?php echo $forum['forumid'] ?>" class="forum-wrap <?php wpforo_unread( $forum['forumid'], 'forum' ) ?>">
+        <div id="wpf-forum-<?php echo esc_attr( $forum['forumid'] ) ?>" class="forum-wrap <?php wpforo_unread( $forum['forumid'], 'forum' ) ?>">
             <div class="wpforo-forum">
                 <div class="wpforo-forum-icon" style="<?php echo ( ! is_rtl() ) ? 'border-left: 3px solid' : 'border-right: 3px solid'; ?> <?php echo esc_attr( $forum['color'] ) ?>"><i
                             class="<?php echo esc_attr( $forum_icon ) ?> wpfcl-0"></i></div>
@@ -86,11 +86,11 @@ $cover_styles = wpforo_get_forum_cover_styles( $cat );
                         <div class="wpforo-forum-details">
                             <div class="wpf-stat-box">
                                 <div class="wpf-sbl"><?php wpforo_phrase( 'Topics' ) ?></div>
-                                <div class="wpf-sbd"><?php echo wpforo_print_number( $sum_of_topics_posts['topics'] ) ?></div>
+                                <div class="wpf-sbd"><?php echo esc_html( wpforo_print_number( $sum_of_topics_posts['topics'] ) ) ?></div>
                             </div>
                             <div class="wpf-stat-box">
                                 <div class="wpf-sbl"><?php wpforo_phrase( 'Posts' ); ?></div>
-                                <div class="wpf-sbd"><?php echo wpforo_print_number( $sum_of_topics_posts['posts'] ) ?></div>
+                                <div class="wpf-sbd"><?php echo esc_html( wpforo_print_number( $sum_of_topics_posts['posts'] ) ) ?></div>
                             </div>
                             <div class="wpf-stat-box">
                                 <div class="wpf-sbl"><?php wpforo_phrase( 'Forum Participants' ); ?></div>

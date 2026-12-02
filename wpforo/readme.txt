@@ -2,9 +2,9 @@
 Contributors: gVectors Team
 Tags: forum, forums, forum plugin, bbpress, community
 Requires at least: 5.2
-Tested up to: 7.1
-Stable tag: 3.2.5
-Requires PHP: 7.1
+Tested up to: 7.2
+Stable tag: 3.2.6
+Requires PHP: 7.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -129,9 +129,15 @@ No data is sent to the AI API unless the forum administrator explicitly enables 
 [Terms of Service](https://wpforo.com/wpforo-ai-terms-of-service/)
 [Privacy Policy](https://wpforo.com/wpforo-ai-privacy-policy/)
 
-**gVectors Addons Store** (gvectors.com)
+**gVectors Addons Store** (store.gvectors.com)
 
-When using wpForo addons purchased from the gVectors store, the plugin communicates with gvectors.com to verify addon licenses and deliver automatic updates through the WordPress Dashboard. This includes sending your site URL and license key to validate your purchase and check for available addon updates.
+wpForo connects to store.gvectors.com only when the site uses the gVectors store, that is when one of the following is true:
+
+* An addon license has been activated on the site, or an addon purchase was started from it
+* A wpForo addon from the gVectors store is installed
+* An administrator is using the wpForo > Addons page (browsing addons, purchasing, managing licenses)
+
+A site that uses none of these sends nothing to the store. In the cases above the plugin verifies addon licenses and delivers addon updates through the WordPress Dashboard. The requests include your site address, an anonymous site identifier (a code created on your site and stored in its database), the WordPress, PHP and wpForo versions, the slugs of the installed gVectors addons and, where a license is involved, the license key.
 
 [Terms of Service](https://gvectors.com/terms-and-conditions/)
 [Privacy Policy](https://gvectors.com/privacy-policy/)
@@ -141,7 +147,7 @@ When using wpForo addons purchased from the gVectors store, the plugin communica
 If the forum administrator explicitly enables the addon news service (it is disabled by default and requires opt-in), wpForo connects to store.gvectors.com once per day to:
 
 * Fetch news about new addons, new features and announcements (endpoint: /news) — this request sends no site-specific data beyond standard HTTP request information
-* Check for addon licenses that are close to expiration (endpoint: /at-risk-licenses) — this request sends your site address, an anonymous site identifier (an HMAC hash generated from your site domain and your WordPress security salts), and the slugs and installed versions of your gVectors addons
+* Check for addon licenses that are close to expiration (endpoint: /at-risk-licenses) — this request sends your site address, an anonymous site identifier (a code created on your site and stored in its database), and the slugs and installed versions of your gVectors addons
 
 No personal data, no email addresses, and no forum content is ever sent to this service. News notifications are shown as dismissible messages in the WordPress admin, and summary emails are sent by your own site (via your own mail server) to site administrators. The service can be disabled at any time from the wpForo Addons page, which stops all outbound requests immediately.
 
@@ -246,6 +252,16 @@ IMPORTANT NOTES for UPDATE
 
 [wpForo Forum v3.2 Release Summary](https://wpforo.com/community/wpforo-announcements/wpforo-3-2-is-released/)
 
+
+
+= wpForo Forum 3.2.6 | 01.12.2026 =
+
+* Security: Fixed stored XSS in member signatures on profile and topic pages
+* Security: Fixed stored XSS through the post link "Share Urls" dialog
+* Security: Fixed stored XSS caused by removing leftover shortcodes from topic, reply and private message content
+* Security: Escaped admin and template output flagged by the WordPress Plugin Check
+* Fixed: PHP 8.6 deprecation warning
+* Fixed: Links and images in some content were saved broken on WordPress 7.2
 
 
 = wpForo Forum 3.2.5 | 11.13.2026 =

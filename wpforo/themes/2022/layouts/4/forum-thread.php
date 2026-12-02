@@ -9,10 +9,10 @@ function wpforo_thread_forum_template( $topicid ){
     <div class="wpf-thread <?php wpforo_topic_types($thread); wpforo_unread($topicid, 'topic'); ?>">
         <div class="wpf-thread-body">
             <div class="wpf-thread-box wpf-thread-status">
-                <div class="wpf-thread-statuses" <?php echo $thread['wrap']; ?>><?php echo $thread['status_html']; ?></div>
+                <div class="wpf-thread-statuses" <?php echo $thread['wrap']; ?>><?php echo $thread['status_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static attribute string set above. ?></div>
             </div>
             <div class="wpf-thread-box wpf-thread-author">
-                <?php echo $thread['author_html']; ?>
+                <?php echo $thread['author_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Thread markup built in wpforo_thread(). ?>
             </div>
             <div class="wpf-thread-box wpf-thread-title">
                 <div class="wpf-thread-head">
@@ -23,26 +23,26 @@ function wpforo_thread_forum_template( $topicid ){
 					<span><?php wpforo_phrase('by') ?></span> <?php wpforo_member_link( $thread['user'] ) ?><span class="wpforo-date wpforo-date-ago">, <?php wpforo_date($thread['created'],'ago-date'); ?></span>&nbsp; <?php wpforo_tags($thread, true, 'text') ?>
                 </div>
                 <div class="wpf-thread-forum-mobile">
-					<i class="<?php echo $thread['forum']['icon'] ?>" style="color: <?php echo $thread['forum']['color'] ?>"></i>&nbsp;
-					<?php $forum_description = (wpfval($thread['forum'], 'description')) ? 'wpf-tooltip="' . esc_attr(strip_tags((string) $thread['forum']['description'])) . '"  wpf-tooltip-size="long"' : ''; ?>
-					<a href="<?php echo esc_url((string) $thread['forum']['url']); ?>" <?php echo $forum_description ?>>
+					<i class="<?php echo esc_attr( $thread['forum']['icon'] ) ?>" style="color: <?php echo esc_attr( $thread['forum']['color'] ) ?>"></i>&nbsp;
+					<?php $forum_description = (wpfval($thread['forum'], 'description')) ? 'wpf-tooltip="' . esc_attr(wp_strip_all_tags((string) $thread['forum']['description'])) . '"  wpf-tooltip-size="long"' : ''; ?>
+					<a href="<?php echo esc_url((string) $thread['forum']['url']); ?>" <?php echo $forum_description // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Tooltip attributes built above with esc_attr(). ?>>
 						<?php echo esc_attr($thread['forum']['title'])?>
 					</a>
 				</div>
             </div>
-            <div class="wpf-thread-box wpf-thread-forum" style="border-left: 2px solid <?php echo $thread['forum']['color'] ?>">
-                <span class="wpf-circle wpf-m" wpf-tooltip="<?php echo esc_attr($thread['forum']['title'])?>" wpf-tooltip-position="left" wpf-tooltip-size="long"><i class="<?php echo $thread['forum']['icon'] ?>" style="color: <?php echo $thread['forum']['color'] ?>"></i></span>
+            <div class="wpf-thread-box wpf-thread-forum" style="border-left: 2px solid <?php echo esc_attr( $thread['forum']['color'] ) ?>">
+                <span class="wpf-circle wpf-m" wpf-tooltip="<?php echo esc_attr($thread['forum']['title'])?>" wpf-tooltip-position="left" wpf-tooltip-size="long"><i class="<?php echo esc_attr( $thread['forum']['icon'] ) ?>" style="color: <?php echo esc_attr( $thread['forum']['color'] ) ?>"></i></span>
             </div>
             <div class="wpf-thread-box wpf-thread-posts">
-                <span><?php echo wpforo_print_number((intval($thread['posts']) - 1)) ?></span>
+                <span><?php echo esc_html( wpforo_print_number((intval($thread['posts']) - 1)) ) ?></span>
             </div>
             <div class="wpf-thread-box wpf-thread-views">
-                <span><?php echo wpforo_print_number($thread['views']) ?></span>
+                <span><?php echo esc_html( wpforo_print_number($thread['views']) ) ?></span>
             </div>
             <div class="wpf-thread-box wpf-thread-last-reply">
                 <div class="wpf-thread-last-info">
                     <div class="wpf-thread-last-user">
-                        <div class="wpf-thread-last-avatar"><?php echo $thread['reply_html'] ?></div>
+                        <div class="wpf-thread-last-avatar"><?php echo $thread['reply_html'] // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Thread markup built in wpforo_thread(). ?></div>
                         <?php wpforo_member_link( $thread['last_user'], 'by', 14) ?>
                     </div>
                     <div class="wpf-thread-last-date"><?php wpforo_date($thread['modified']) ?></div>

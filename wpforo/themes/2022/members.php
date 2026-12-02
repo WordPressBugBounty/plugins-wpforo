@@ -30,7 +30,7 @@ $members = WPF()->current_object['members'];
                         <?php $ug = wpforo_member_title($member, false, '', '', ['custom-fields', 'rating-title', 'custom-title']) ?>
                         <?php if( $ug ): ?>
                             <div class="wpforo-member-ug">
-                                <?php echo $ug ?>
+                                <?php echo $ug // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Member title markup returned by wpforo_member_title(). ?>
                             </div>
                         <?php endif; ?>
                         <div class="wpforo-member-reputation">
